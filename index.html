@@ -1994,7 +1994,7 @@ tr.pc-var td:first-child { padding-left:34px; }
 }
 </style>
 <style id="portal-isis-css">
-/* ===== Portal de Pedidos (bloco novo; 1.0 de 20/12/2026: Clientes; 2.0: Orcamentos, Pedidos e Ajustes; segue as cores e cantos do painel) ===== */
+/* ===== Portal de Pedidos (bloco novo; 1.0 de 20/12/2026: Clientes; 2.0: Orcamentos, Pedidos e Ajustes; 2.2: Recompra; segue as cores e cantos do painel) ===== */
 .ptl { --ptl-azul:#2154A8; --ptl-marinho:#1A3580; --ptl-tinta:#1a2e4a; --ptl-rosa:#E5007D; --ptl-cinza:#64748b;
        --ptl-linha:#e2e8f0; --ptl-suave:#eef0f6; --ptl-fundo:#f8fafc; --ptl-ok:#15803d; --ptl-ok-fundo:#dcfce7;
        --ptl-at:#92400e; --ptl-at-fundo:#fffbeb; --ptl-bx:#991b1b; --ptl-bx-fundo:#fee2e2; }
@@ -2290,6 +2290,46 @@ html.ptl-trava { overflow:hidden; }
   .ptl-sv-itens td:nth-child(4)::before { content:'Total '; color:var(--ptl-cinza); }
   .ptl-tr-desde { width:100%; }
 }
+
+/* ===== 2.2 Recompra (quem deve comprar de novo): etiquetas, contas em cima da lista e a caixa da ficha ===== */
+.ptl-chip.ptl-rc-chegando { background:#fef3c7; color:#92400e; }
+.ptl-chip.ptl-rc-atrasado { background:var(--ptl-bx-fundo); color:var(--ptl-bx); }
+.ptl-chip.ptl-rc-parado { background:#e2e8f0; color:#475569; }
+.ptl-chip.ptl-rc-emdia { background:var(--ptl-ok-fundo); color:#166534; }
+.ptl-chip.ptl-rc-nunca { background:#f1f5f9; color:#64748b; }
+.ptl-chip.ptl-rc-falei { background:#e8edf9; color:var(--ptl-marinho); }
+.ptl-chip.ptl-rc-orc { background:var(--isis-rosa-claro, #fdf2f8); color:#9d174d; }
+.ptl-rc-resumo { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:12px 0 0; }
+.ptl-rc-rot { font-size:.72rem; font-weight:800; color:var(--ptl-rosa); text-transform:uppercase; letter-spacing:.08em; margin-right:2px; }
+.ptl-rc-n { border:1px solid var(--ptl-linha); background:#fff; color:var(--ptl-tinta); font:inherit; font-size:.8rem; line-height:1.3;
+            border-radius:999px; padding:4px 11px; cursor:pointer; min-height:30px; }
+.ptl-rc-n b { font-weight:800; }
+.ptl-rc-n.ptl-rc-chegando b { color:#b45309; }
+.ptl-rc-n.ptl-rc-atrasado b { color:var(--ptl-bx); }
+.ptl-rc-n.ptl-rc-parado b, .ptl-rc-n.ptl-rc-nunca b { color:#475569; }
+.ptl-rc-n.ptl-rc-emdia b { color:var(--ptl-ok); }
+.ptl-rc-n.ptl-rc-falei b { color:var(--ptl-marinho); }
+.ptl-rc-n:hover { border-color:var(--ptl-azul); }
+.ptl-rc-n[aria-pressed="true"] { background:var(--ptl-marinho); border-color:var(--ptl-marinho); color:#fff; }
+.ptl-rc-n[aria-pressed="true"] b { color:#fff; }
+.ptl-rc-n.ptl-rc-limpa { color:var(--ptl-azul); border-style:dashed; }
+.ptl-rc-n:focus-visible { outline:2px solid var(--ptl-marinho); outline-offset:2px; }
+.ptl-rc-caixa { border:1px solid var(--ptl-linha); border-left:4px solid var(--ptl-rosa); border-radius:12px; padding:12px 14px; background:var(--ptl-fundo); }
+.ptl-rc-caixa .ptl-bloco-titulo { margin-bottom:8px; }
+.ptl-rc-selos { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 6px; }
+.ptl-rc-texto { color:var(--ptl-tinta); font-size:.82rem; }
+.ptl-rc-falei-txt { color:var(--ptl-marinho); }
+.ptl-rc-acoes, .ptl-rc-pe { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.ptl-rc-pe { justify-content:flex-end; margin-top:0; }
+.ptl-rc-escondido { display:none !important; }
+.ptl-rc-form { margin-top:10px; display:flex; flex-direction:column; gap:8px; }
+.ptl-rc-rot2 { font-size:.8rem; font-weight:700; color:var(--ptl-tinta); }
+.ptl-rc-dias { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.ptl-rc-dias .ptl-btn[aria-pressed="true"] { background:var(--ptl-marinho); border-color:var(--ptl-marinho); color:#fff; }
+.ptl-rc-dias .ptl-rc-data { width:auto; flex:0 1 170px; padding:5px 10px; }
+#ptl-rc-msg:empty { display:none; }
+#ptl-rc-msg.ptl-ok { color:var(--ptl-ok); font-weight:600; margin-top:8px; }
+#ptl-rc-msg.ptl-erro { color:var(--ptl-bx); font-weight:600; margin-top:8px; }
 </style>
 </head>
 <body>
@@ -2717,7 +2757,7 @@ html.ptl-trava { overflow:hidden; }
     </div>
   </section>
   <!-- ===== fim do FINANCEIRO ===== -->
-  <!-- ===== PORTAL DE PEDIDOS (bloco novo; 1.0 Clientes; 2.0 Orcamentos, Pedidos e Ajustes) ===== -->
+  <!-- ===== PORTAL DE PEDIDOS (bloco novo; 1.0 Clientes; 2.0 Orcamentos, Pedidos e Ajustes; 2.2 Recompra) ===== -->
   <section id="secao-portal" class="ptl" style="display:none" aria-labelledby="ptl-titulo">
     <div class="card">
       <div class="ptl-cab">
@@ -2765,8 +2805,10 @@ html.ptl-trava { overflow:hidden; }
             <option value="">Ativos e inativos</option>
           </select>
           <select id="ptl-f-segmento" class="ptl-sel" aria-label="Segmento"></select>
+          <select id="ptl-f-recompra" class="ptl-sel" aria-label="Recompra: quem deve comprar" hidden></select>
           <select id="ptl-f-vendedora" class="ptl-sel" aria-label="Vendedora" hidden></select>
         </div>
+        <div class="ptl-rc-resumo" id="ptl-rc-resumo" hidden></div>
         <p class="ptl-contagem" id="ptl-contagem" aria-live="polite"></p>
         <div id="ptl-lista" class="ptl-lista"></div>
       </div>
@@ -2890,6 +2932,34 @@ html.ptl-trava { overflow:hidden; }
         </div>
         <div class="ptl-ficha-corpo" id="ptl-ficha-corpo">
           <div class="ptl-aviso" id="ptl-ficha-aviso" role="alert" hidden></div>
+
+          <!-- 2.2 Recompra: quando o cliente deve comprar de novo, e o "ja falei" da vendedora -->
+          <div class="ptl-bloco ptl-rc-caixa" id="ptl-rc" hidden>
+            <div class="ptl-bloco-titulo">Recompra</div>
+            <div class="ptl-rc-selos" id="ptl-rc-selos"></div>
+            <p class="ptl-ajuda ptl-rc-texto" id="ptl-rc-texto"></p>
+            <p class="ptl-ajuda ptl-rc-falei-txt" id="ptl-rc-falei" hidden></p>
+            <div class="ptl-rc-acoes" id="ptl-rc-acoes">
+              <button type="button" class="ptl-btn ptl-btn-mini" id="ptl-rc-abrir">Já falei com o cliente</button>
+              <button type="button" class="ptl-btn ptl-btn-mini" id="ptl-rc-tirar" hidden>Tirar o lembrete</button>
+            </div>
+            <div class="ptl-rc-form" id="ptl-rc-form" hidden>
+              <span class="ptl-rc-rot2" id="ptl-rc-rot2">Lembrar de novo em</span>
+              <div class="ptl-rc-dias" role="group" aria-labelledby="ptl-rc-rot2">
+                <button type="button" class="ptl-btn ptl-btn-mini" data-rc-dias="30" aria-pressed="false">30 dias</button>
+                <button type="button" class="ptl-btn ptl-btn-mini" data-rc-dias="60" aria-pressed="false">60 dias</button>
+                <button type="button" class="ptl-btn ptl-btn-mini" data-rc-dias="90" aria-pressed="false">90 dias</button>
+                <input type="date" id="ptl-rc-data" class="ptl-in ptl-rc-data" aria-label="Ou escolha o dia">
+              </div>
+              <input type="text" id="ptl-rc-nota" class="ptl-in" maxlength="300" autocomplete="off"
+                     placeholder="O que o cliente disse (opcional). Ex.: só compra em fevereiro" aria-label="O que o cliente disse">
+              <div class="ptl-rc-pe">
+                <button type="button" class="ptl-btn ptl-btn-mini" id="ptl-rc-cancelar">Cancelar</button>
+                <button type="button" class="ptl-btn ptl-btn-mini ptl-btn-pri" id="ptl-rc-salvar">Guardar</button>
+              </div>
+            </div>
+            <p class="ptl-ajuda" id="ptl-rc-msg" role="status"></p>
+          </div>
 
           <div class="ptl-bloco">
             <div class="ptl-bloco-titulo">Cliente</div>
@@ -10235,9 +10305,133 @@ function moldeResumoPrint() {
 })();
 </script>
 <script id="portal-isis-js">
+/* ===== Portal de Pedidos 2.2 (Recompra 1.0, 20/12/2026): os textos, o filtro e a ordem da Recompra ("quem deve
+   comprar"). A conta de verdade e do banco (portal_recompra, SQL 14); aqui so o que a tela mostra. Sem tela nem banco:
+   os testes rodam no Node (portal-suasvendas/recompra/testes/recompra.test.js). O nucleo (portal.js) usa daqui. ===== */
+(function () {
+  'use strict';
+  var FILTROS = [
+    ['chamar', 'Para chamar agora'], ['chegando', 'Chegando a hora'], ['atrasado', 'Atrasados'], ['parado', 'Parados'],
+    ['nunca', 'Nunca compraram'], ['em_dia', 'Em dia'], ['falei', 'Já falei (esperando)']
+  ];
+  function dataBr(d) { d = String(d || ''); return d.length >= 10 ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''; }
+  function diaMes(d) { return dataBr(d).slice(0, 5); }
+  function mesAno(d) { d = String(d || ''); return d.length >= 7 ? d.slice(5, 7) + '/' + d.slice(0, 4) : ''; }
+  function dias(n) { n = Math.abs(Number(n) || 0); return n + (n === 1 ? ' dia' : ' dias'); }
+
+  // quem passa no filtro. "Ja falei" (adiado) tira o cliente de todas as listas ate a data e so aparece em "falei".
+  function passa(r, filtro) {
+    if (!filtro) return true;
+    if (!r || r.situacao === 'inativo') return false;
+    if (filtro === 'falei') return !!r.adiado;
+    if (r.adiado) return false;
+    if (filtro === 'chamar') return r.situacao === 'chegando' || r.situacao === 'atrasado';
+    return r.situacao === filtro;
+  }
+
+  // a situacao com cor (a ficha mostra sempre; a lista so as que pedem acao)
+  function estado(r) {
+    if (!r || r.situacao === 'inativo') return null;
+    switch (r.situacao) {
+      case 'chegando': return { classe: 'ptl-rc-chegando', texto: r.dias === 0 ? 'compra prevista para hoje' : 'chegando a hora: faltam ~' + dias(r.dias) };
+      case 'atrasado': return { classe: 'ptl-rc-atrasado', texto: 'atrasado ' + dias(r.dias) };
+      case 'parado':   return { classe: 'ptl-rc-parado', texto: 'parado: mais de 2 ciclos sem comprar' };
+      case 'em_dia':   return { classe: 'ptl-rc-emdia', texto: 'em dia: faltam ~' + dias(r.dias) };
+      case 'nunca':    return { classe: 'ptl-rc-nunca', texto: 'nunca comprou' };
+    }
+    return null;
+  }
+
+  // a etiqueta da lista: so o que pede acao. Parado e em dia so aparecem com o filtro deles ligado (sao centenas e
+  // encheriam a lista de cor); nunca comprou nao tem etiqueta (a linha do cliente ja diz).
+  function etiqueta(r, filtro) {
+    if (!r || r.situacao === 'inativo') return null;
+    if (r.adiado) return { classe: 'ptl-rc-falei', texto: 'já falei · volta ' + diaMes(r.lembrar_em) };
+    if (r.situacao === 'chegando') return { classe: 'ptl-rc-chegando', texto: r.dias === 0 ? 'compra prevista hoje' : 'compra em ~' + dias(r.dias) };
+    if (r.situacao === 'atrasado') return { classe: 'ptl-rc-atrasado', texto: 'atrasado ' + dias(r.dias) };
+    if (r.situacao === 'parado' && filtro === 'parado') return { classe: 'ptl-rc-parado', texto: 'parado' };
+    if (r.situacao === 'em_dia' && filtro === 'em_dia') return { classe: 'ptl-rc-emdia', texto: 'compra em ~' + dias(r.dias) };
+    return null;
+  }
+  // o pedaco que entra na linha do cliente quando o filtro da Recompra esta ligado
+  function linhaLista(r) {
+    if (!r || r.situacao === 'inativo') return '';
+    return r.compras ? 'última compra ' + mesAno(r.ultima) : 'nunca comprou';
+  }
+
+  // o resumo da ficha, em portugues
+  function textoFicha(r) {
+    if (!r) return '';
+    if (r.situacao === 'inativo') return 'Cliente inativo: fica fora da Recompra. Para voltar, mude o Status para Ativo e salve.';
+    if (!r.compras) return 'Ainda não comprou nada (nem no SuasVendas, nem no portal).';
+    var p = [];
+    if (r.compras === 1) {
+      p.push('Comprou 1 vez, em ' + dataBr(r.ultima));
+      p.push('ainda sem ritmo próprio: a previsão usa 1 ano');
+    } else {
+      p.push('Comprou ' + r.compras + ' vezes desde ' + String(r.primeira).slice(0, 4));
+      p.push('costuma comprar a cada ~' + r.ciclo + ' dias');
+      p.push('última compra ' + dataBr(r.ultima));
+    }
+    p.push('próxima prevista ~' + dataBr(r.proxima));
+    return p.join(' · ') + '.';
+  }
+
+  // a linha do "Ja falei" (fmt: { nome(email), quando(ts) } do nucleo)
+  function textoFalei(r, fmt) {
+    if (!r || !r.lembrar_em) return '';
+    var quem = fmt && fmt.nome ? fmt.nome(r.nota_quem) : (r.nota_quem || '');
+    var em = fmt && fmt.quando ? fmt.quando(r.nota_quando) : '';
+    var t = (r.adiado ? 'Já falei: ' : 'Último "já falei": ') + quem + (em ? ', ' + em : '') +
+            (r.adiado ? ' · volta para a lista em ' + dataBr(r.lembrar_em) : ' · voltou para a lista em ' + dataBr(r.lembrar_em));
+    return t + (r.nota ? ' · "' + r.nota + '"' : '');
+  }
+
+  // ordem da lista com o filtro ligado: quem mais comprou nos ultimos 3 anos primeiro (sem conta vai para o fim)
+  function compara(ra, rb) {
+    var oa = ra && ra.ordem ? ra.ordem : 1e9, ob = rb && rb.ordem ? rb.ordem : 1e9;
+    return oa - ob;
+  }
+
+  // contas do resumo em cima da lista (a lista ja vem com os outros filtros: busca, status, segmento, vendedora)
+  function contar(lista, mapa) {
+    var c = { chamar: 0, chegando: 0, atrasado: 0, parado: 0, nunca: 0, em_dia: 0, falei: 0 };
+    (lista || []).forEach(function (cl) {
+      var r = mapa && mapa[cl.id];
+      if (!r || r.situacao === 'inativo') return;
+      if (r.adiado) { c.falei++; return; }
+      if (c[r.situacao] != null) c[r.situacao]++;
+      if (r.situacao === 'chegando' || r.situacao === 'atrasado') c.chamar++;
+    });
+    return c;
+  }
+
+  // datas do "Ja falei": hoje na Bahia, somar dias e a conferencia (de amanha a 400 dias, igual ao banco)
+  function hojeBahia(agora) {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bahia', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .format(agora || new Date());
+  }
+  function somaDias(iso, n) {
+    var p = String(iso).split('-').map(Number);
+    return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().slice(0, 10);
+  }
+  function confereData(iso, hoje) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))) return 'Escolha quando lembrar de novo.';
+    if (iso <= hoje) return 'A data de lembrar tem que ser de amanhã em diante.';
+    if (iso > somaDias(hoje, 400)) return 'Escolha uma data até 400 dias para a frente.';
+    return '';
+  }
+
+  window.__portalRecompra = { FILTROS: FILTROS, passa: passa, estado: estado, etiqueta: etiqueta, linhaLista: linhaLista,
+    textoFicha: textoFicha,
+    textoFalei: textoFalei, compara: compara, contar: contar, hojeBahia: hojeBahia, somaDias: somaDias,
+    confereData: confereData, dataBr: dataBr, mesAno: mesAno };
+})();
 /* ===== Portal de Pedidos (bloco novo) - 1.0 de 20/12/2026 (Etapa 2: Clientes); 2.0 (Etapa 3: Orcamentos, Pedidos e
    Ajustes, nas abas do Portal; o codigo destas abas fica no bloco "Orcamentos e Pedidos" logo abaixo); 2.1 (Etapa 4:
-   os pedidos antigos do SuasVendas na ficha do cliente, so para ler; o "Trazer do SuasVendas" e o bloco do fim) =====
+   os pedidos antigos do SuasVendas na ficha do cliente, so para ler; o "Trazer do SuasVendas" e o bloco do fim); 2.2
+   (Recompra: quem deve comprar de novo. Filtro e etiquetas na lista, caixa e "Ja falei" na ficha. A conta e do banco,
+   portal_recompra do SQL 14; os textos ficam no bloco recompra.js, antes deste. Sem o SQL 14 a Recompra some) =====
    O lugar das vendedoras no painel, no lugar do SuasVendas (pedido do Vini em 20/12). Este bloco: as abas do Portal, o
    codigo do celular e as fichas dos clientes (lista com busca sem acento, ficha PJ/PF, contatos, segmento).
    - Cada vendedora ve e muda so os clientes dela. O dono (o Vini) ve e muda todos, troca a vendedora, apaga e mantem a
@@ -10265,7 +10459,7 @@ function moldeResumoPrint() {
   function abertoPara(s) { return !!(s && s.liberado && (s.dono || ABERTO_PARA_TODAS)); }
   var st = { situacao: null, fator: null, ocupado: false, clientes: null, segmentos: [], equipe: [], mostrar: MOSTRA,
              pedido: 0, carregadoEm: 0, ficha: null, sujo: false, salvando: false, armado: null, consulta: 0,
-             rascunho: null, avisoTimer: null, aba: 'clientes' };
+             rascunho: null, avisoTimer: null, aba: 'clientes', rc: null, rcSalvando: false };
   // 2.0: as abas do Portal. A de Clientes e deste bloco; as outras se registram (bloco Orcamentos e Pedidos).
   var ABAS = {
     clientes:   { titulo: 'Clientes', caixa: 'ptl-conteudo', novo: '+ Novo cliente',
@@ -10509,6 +10703,36 @@ function moldeResumoPrint() {
     return todos;
   }
 
+  // 2.2 Recompra: a situacao de cada cliente visivel (o banco so devolve os clientes que o login ve). Sem o SQL 14 no
+  // banco, ou com qualquer erro, devolve null: a Recompra some da tela e o resto do Portal segue normal.
+  function RC() { return window.__portalRecompra; }
+  async function lerRecompra() {
+    try {
+      if (!RC()) return null;
+      var mapa = {}, de = 0;
+      for (;;) {
+        var r = await _supa.rpc('portal_recompra').order('cliente_id', { ascending: true }).range(de, de + PAGINA - 1);
+        if (r.error) return null;
+        var parte = r.data || [];
+        parte.forEach(function (x) { mapa[x.cliente_id] = x; });
+        if (parte.length < PAGINA) break;
+        de += PAGINA;
+      }
+      return mapa;
+    } catch (e) { return null; }
+  }
+  // le de novo so um cliente (depois de salvar a ficha ou o "ja falei"); a ordem fica a da lista inteira
+  async function atualizarRecompra(id) {
+    if (!st.rc) return null;
+    try {
+      var r = await _supa.rpc('portal_recompra', { p_cliente: id });
+      if (r.error || !st.rc) return null;
+      var velho = st.rc[id], novo = (r.data || [])[0] || null;
+      if (novo) { novo.ordem = velho && velho.ordem ? velho.ordem : null; st.rc[id] = novo; } else delete st.rc[id];
+      return novo;
+    } catch (e) { return null; }
+  }
+
   async function carregar() {
     var meu = ++st.pedido;
     st.situacao = await lerSituacao();
@@ -10524,12 +10748,14 @@ function moldeResumoPrint() {
       var res = await Promise.all([
         lerClientes(),
         _supa.from('portal_segmentos').select('id,nome,ativo').order('nome'),
-        _supa.rpc('portal_equipe')
+        _supa.rpc('portal_equipe'),
+        lerRecompra()
       ]);
       if (meu !== st.pedido || modoAtual !== 'portal') return;
       if (res[1].error) throw res[1].error;
       if (res[2].error) throw res[2].error;
       st.clientes = res[0];
+      st.rc = res[3];
       st.segmentos = res[1].data || [];
       st.equipe = (res[2].data || []).map(function (x) { return { email: String(x.email).toLowerCase(), nome: x.nome }; });
       st.carregadoEm = Date.now();
@@ -10561,6 +10787,14 @@ function moldeResumoPrint() {
 
   function renderFiltros() {
     opcoesSegmento($('ptl-f-segmento'), $('ptl-f-segmento').value, true);
+    var fr = $('ptl-f-recompra');
+    fr.hidden = !st.rc;
+    if (st.rc && !fr.options.length) {
+      fr.innerHTML = '<option value="">Recompra: todos</option>' + RC().FILTROS.map(function (f) {
+        return '<option value="' + f[0] + '">' + esc(f[1]) + '</option>';
+      }).join('');
+    }
+    if (!st.rc) fr.value = '';
     var fv = $('ptl-f-vendedora');
     fv.hidden = !souDono();
     if (souDono()) {
@@ -10572,7 +10806,8 @@ function moldeResumoPrint() {
     }
   }
 
-  function filtrados() {
+  function filtrados(semRecompra) {   // semRecompra: tudo menos o filtro da Recompra (para as contas do resumo)
+    var rcf = !semRecompra && st.rc ? $('ptl-f-recompra').value : '', R = RC();
     var termos = semAcento($('ptl-busca').value).split(/\s+/).filter(Boolean);
     var status = $('ptl-f-status').value, seg = $('ptl-f-segmento').value, vend = souDono() ? $('ptl-f-vendedora').value : '';
     var segNome = {}; st.segmentos.forEach(function (s) { segNome[s.id] = s.nome; });
@@ -10581,6 +10816,7 @@ function moldeResumoPrint() {
       if (seg === '0' && c.segmento_id) return false;
       if (seg && seg !== '0' && String(c.segmento_id) !== seg) return false;
       if (vend && c.vendedora !== vend) return false;
+      if (rcf && !R.passa(st.rc[c.id], rcf)) return false;
       if (!termos.length) return true;
       var alvo = semAcento([c.nome, c.fantasia, c.cidade, c.uf, segNome[c.segmento_id] || ''].join(' ')) + ' ' +
                  String(c.documento || '').toLowerCase() + ' ' + soNum(c.telefone);
@@ -10588,15 +10824,21 @@ function moldeResumoPrint() {
         var tDoc = soDoc(t).toLowerCase();
         return alvo.indexOf(t) >= 0 || (tDoc.length >= 4 && alvo.indexOf(tDoc) >= 0);
       });
-    }).sort(function (a, b) { return nomeVisivel(a).localeCompare(nomeVisivel(b), 'pt-BR', { sensitivity: 'base' }); });
+    }).sort(function (a, b) {
+      // com o filtro da Recompra: quem mais comprou nos ultimos 3 anos primeiro; empate, pelo nome
+      if (rcf) { var d = R.compara(st.rc[a.id], st.rc[b.id]); if (d) return d; }
+      return nomeVisivel(a).localeCompare(nomeVisivel(b), 'pt-BR', { sensitivity: 'base' });
+    });
   }
 
   function renderLista() {
     var lista = $('ptl-lista'), cont = $('ptl-contagem');
+    renderResumoRc();
     if (!st.clientes) { lista.innerHTML = ''; cont.textContent = ''; return; }
+    var rcf = st.rc ? $('ptl-f-recompra').value : '';
     var achados = filtrados();
     var total = st.clientes.length;
-    var algumFiltro = !!($('ptl-busca').value.trim() || $('ptl-f-segmento').value || (souDono() && $('ptl-f-vendedora').value));
+    var algumFiltro = !!($('ptl-busca').value.trim() || $('ptl-f-segmento').value || (souDono() && $('ptl-f-vendedora').value) || rcf);
     var status = $('ptl-f-status').value;
     var rotStatus = status === 'ativo' ? ' ativo' : status === 'inativo' ? ' inativo' : '';
     if (!total) {
@@ -10610,7 +10852,8 @@ function moldeResumoPrint() {
       : num(achados.length) + (achados.length === 1 ? ' cliente' + rotStatus : ' clientes' + rotStatus.replace(/o$/, 'os')) +
         (status ? ' (de ' + num(total) + ' no total)' : '');
     if (!achados.length) {
-      lista.innerHTML = '<p class="ptl-vazio">Nenhum cliente com essa busca. Confira o nome ou tente pelo CNPJ ou pela cidade.</p>';
+      lista.innerHTML = '<p class="ptl-vazio">' + (rcf ? 'Nenhum cliente nesta parte da Recompra com estes filtros.'
+        : 'Nenhum cliente com essa busca. Confira o nome ou tente pelo CNPJ ou pela cidade.') + '</p>';
       return;
     }
     var segNome = {}; st.segmentos.forEach(function (s) { segNome[s.id] = s.nome; });
@@ -10623,7 +10866,12 @@ function moldeResumoPrint() {
       if (c.documento) linha.push(esc(fmtDoc(c.tipo, c.documento)));
       if (c.cidade || c.uf) linha.push(esc([c.cidade, c.uf].filter(Boolean).join('/')));
       if (c.tipo === 'PF') linha.push('pessoa física');
+      var rr = st.rc ? st.rc[c.id] : null;
+      if (rcf && rr && RC().linhaLista(rr)) linha.push(esc(RC().linhaLista(rr)));
       var chips = '';
+      var et = st.rc ? RC().etiqueta(rr, rcf) : null;
+      if (et) chips += '<span class="ptl-chip ' + et.classe + '">' + esc(et.texto) + '</span>';
+      if (rcf && rr && rr.orcamento_aberto) chips += '<span class="ptl-chip ptl-rc-orc">orçamento aberto</span>';
       if (c.status === 'inativo') chips += '<span class="ptl-chip ptl-inativo">inativo</span>';
       if (c.segmento_id && segNome[c.segmento_id]) chips += '<span class="ptl-chip ptl-seg">' + esc(segNome[c.segmento_id]) + '</span>';
       if (mostrarVend) chips += '<span class="ptl-chip ptl-vend">' + esc(nomeDe(c.vendedora)) + '</span>';
@@ -10636,6 +10884,25 @@ function moldeResumoPrint() {
            num(Math.min(MOSTRA, achados.length - st.mostrar)) + ' (faltam ' + num(achados.length - st.mostrar) + ')</button>';
     }
     lista.innerHTML = h;
+  }
+
+  // 2.2: as contas da Recompra em cima da lista (com os outros filtros ligados); tocar numa conta liga o filtro dela
+  var RESUMO_RC = [['chegando', 'chegando a hora', 'chegando a hora', 'ptl-rc-chegando'],
+                   ['atrasado', 'atrasado', 'atrasados', 'ptl-rc-atrasado'],
+                   ['parado', 'parado', 'parados', 'ptl-rc-parado'],
+                   ['nunca', 'nunca comprou', 'nunca compraram', 'ptl-rc-nunca'],
+                   ['em_dia', 'em dia', 'em dia', 'ptl-rc-emdia'],
+                   ['falei', 'já falei', 'já falei', 'ptl-rc-falei']];
+  function renderResumoRc() {
+    var el = $('ptl-rc-resumo'); if (!el) return;
+    if (!st.rc || !st.clientes || !st.clientes.length) { el.hidden = true; el.innerHTML = ''; return; }
+    var c = RC().contar(filtrados(true), st.rc), atual = $('ptl-f-recompra').value;
+    el.innerHTML = '<span class="ptl-rc-rot">Recompra</span>' + RESUMO_RC.map(function (x) {
+      var n = c[x[0]], liga = atual === x[0];
+      return '<button type="button" class="ptl-rc-n ' + x[3] + '" data-rc="' + x[0] + '" aria-pressed="' + liga + '"><b>' +
+             num(n) + '</b> ' + esc(n === 1 ? x[1] : x[2]) + '</button>';
+    }).join('') + (atual ? '<button type="button" class="ptl-rc-n ptl-rc-limpa" data-rc="">ver todos</button>' : '');
+    el.hidden = false;
   }
 
   // --- segmentos (so o dono) -----------------------------------------------------------------------------------
@@ -10852,6 +11119,7 @@ function moldeResumoPrint() {
     $('ptl-apagar').hidden = !(id && souDono());
     $('ptl-rodape-ficha').textContent = '';
     $('ptl-sv').hidden = true; $('ptl-sv-lista').innerHTML = ''; $('ptl-sv-resumo').textContent = '';
+    rcFechaCaixa();
     $('ptl-ficha-titulo').textContent = id ? 'Carregando…' : 'Novo cliente';
     $('ptl-salvar').disabled = !!id;
     preencherFicha(rascunho ? { tipo: rascunho.tipo } : null, []);
@@ -10890,6 +11158,7 @@ function moldeResumoPrint() {
       $('ptl-rodape-ficha').textContent = rod;
       $('ptl-salvar').disabled = false;
       historico(id);
+      recompraFicha(id);
       if (c.tipo !== 'PF' && c.documento) ajudaDoc('Para atualizar com os dados da Receita, toque em "Buscar na Receita".');
       focoSemTeclado($('ptl-nome'));
     } catch (e) {
@@ -10939,6 +11208,90 @@ function moldeResumoPrint() {
     }).join('');
   }
 
+  // --- 2.2 a caixa Recompra da ficha e o "Ja falei" -----------------------------------------------------------------
+  function rcFechaCaixa() { $('ptl-rc').hidden = true; rcFormFechar(); rcMsg(''); }
+  function rcMsg(texto, tipo) { var m = $('ptl-rc-msg'); m.className = 'ptl-ajuda' + (tipo ? ' ptl-' + tipo : ''); m.textContent = texto || ''; }
+  function rcFormFechar() { $('ptl-rc-form').hidden = true; $('ptl-rc-acoes').classList.remove('ptl-rc-escondido'); }
+  function renderRcFicha(r) {
+    var box = $('ptl-rc');
+    if (!r) { box.hidden = true; return; }
+    var R = RC(), e = R.estado(r), selos = '';
+    if (e) selos += '<span class="ptl-chip ' + e.classe + '">' + esc(e.texto) + '</span>';
+    if (r.adiado) selos += '<span class="ptl-chip ptl-rc-falei">já falei · volta ' + esc(R.dataBr(r.lembrar_em)) + '</span>';
+    if (r.orcamento_aberto) selos += '<span class="ptl-chip ptl-rc-orc">orçamento aberto</span>';
+    if (r.situacao === 'inativo') selos += '<span class="ptl-chip ptl-inativo">inativo</span>';
+    $('ptl-rc-selos').innerHTML = selos;
+    $('ptl-rc-texto').textContent = R.textoFicha(r);
+    var f = R.textoFalei(r, { nome: nomeDe, quando: quando });
+    $('ptl-rc-falei').textContent = f; $('ptl-rc-falei').hidden = !f;
+    $('ptl-rc-acoes').hidden = r.situacao === 'inativo';
+    $('ptl-rc-tirar').hidden = !r.adiado;
+    $('ptl-rc-abrir').textContent = r.adiado ? 'Mudar a data' : 'Já falei com o cliente';
+    box.hidden = false;
+  }
+  async function recompraFicha(id) {
+    if (!st.rc) return;
+    if (st.rc[id]) renderRcFicha(st.rc[id]);
+    var r = await atualizarRecompra(id);   // le de novo: pode ter pedido novo desde que a lista abriu
+    if (!st.ficha || st.ficha.id !== id || $('ptl-rc-form').hidden === false) return;
+    if (r) renderRcFicha(r);
+  }
+  function rcFormAbrir() {
+    if (!st.ficha || !st.ficha.id || !st.rc) return;
+    var R = RC(), hoje = R.hojeBahia(), r = st.rc[st.ficha.id];
+    var d = $('ptl-rc-data');
+    d.min = R.somaDias(hoje, 1); d.max = R.somaDias(hoje, 400);
+    d.value = r && r.adiado ? r.lembrar_em : R.somaDias(hoje, 30);
+    $('ptl-rc-nota').value = r && r.adiado && r.nota ? r.nota : '';
+    rcMarcaDias(); rcMsg('');
+    $('ptl-rc-form').hidden = false; $('ptl-rc-acoes').classList.add('ptl-rc-escondido');
+    focoSemTeclado($('ptl-rc-nota'));
+  }
+  function rcMarcaDias() {   // acende o botao 30/60/90 que bate com a data escolhida
+    var R = RC(), hoje = R.hojeBahia(), v = $('ptl-rc-data').value;
+    document.querySelectorAll('#ptl-rc-form [data-rc-dias]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(R.somaDias(hoje, Number(b.getAttribute('data-rc-dias'))) === v));
+    });
+  }
+  async function rcGuardar(tirar) {
+    if (!st.ficha || !st.ficha.id || st.rcSalvando || !st.rc) return;
+    var R = RC(), id = st.ficha.id, hoje = R.hojeBahia();
+    var data = tirar ? null : $('ptl-rc-data').value;
+    var nota = tirar ? '' : $('ptl-rc-nota').value.replace(/\s+/g, ' ').trim();
+    if (!tirar) {
+      var erro = R.confereData(data, hoje);
+      if (erro) { rcMsg(erro, 'erro'); $('ptl-rc-data').focus(); return; }
+    }
+    var btn = tirar ? $('ptl-rc-tirar') : $('ptl-rc-salvar');
+    st.rcSalvando = true; btn.disabled = true;
+    try {
+      var r = await _supa.rpc('portal_recompra_falei', { p_cliente: id, p_lembrar_em: data, p_nota: nota || null });
+      if (!st.ficha || st.ficha.id !== id) return;
+      if (r.error) {
+        var c = r.error.code, m = r.error.message || '';
+        if (c === '42501' || /row-level security/i.test(m)) {
+          if (!(await semPermissao(st.sujo ? lerFicha() : null))) rcMsg('O banco não deixou guardar com este login.', 'erro');
+          return;
+        }
+        rcMsg('Não deu para guardar: ' + m.replace(/^portal: /, ''), 'erro');
+        return;
+      }
+      var novo = await atualizarRecompra(id);
+      if (!st.ficha || st.ficha.id !== id) return;
+      if (!novo) {   // o banco nao mostra mais o cliente: o codigo do celular venceu, ou ele mudou de vendedora
+        if (!(await semPermissao(st.sujo ? lerFicha() : null))) rcMsg('Este cliente não aparece mais para este login.', 'erro');
+        return;
+      }
+      rcFormFechar();
+      renderRcFicha(novo);
+      renderLista();
+      rcMsg(tirar ? 'Lembrete tirado: o cliente volta para a Recompra.'
+                  : 'Guardado. O cliente sai da Recompra e volta em ' + R.dataBr(data) + '.', 'ok');
+    } catch (e) {
+      rcMsg('Não deu para guardar: ' + (e && e.message ? e.message : e), 'erro');
+    } finally { st.rcSalvando = false; btn.disabled = false; }
+  }
+
   function fecharFicha(forcar) {
     if (!forcar && st.sujo) {
       $('ptl-sujo').hidden = false;
@@ -10949,6 +11302,7 @@ function moldeResumoPrint() {
     $('ptl-sujo').hidden = true;
     $('ptl-fundo').hidden = true; $('ptl-ficha').hidden = true;
     $('ptl-sv').hidden = true; $('ptl-sv-lista').innerHTML = ''; $('ptl-sv-resumo').textContent = '';
+    rcFechaCaixa();
     document.documentElement.classList.remove('ptl-trava');
     avisoFicha('');
   }
@@ -11006,6 +11360,7 @@ function moldeResumoPrint() {
       if (r.error) throw r.error;
       st.clientes = (st.clientes || []).filter(function (c) { return c.id !== id; });
       if (r.data) st.clientes.push(r.data);
+      if (st.rc) await atualizarRecompra(id);
       renderLista(); renderSegmentos();
     } catch (e) { carregar(); }
   }
@@ -11135,13 +11490,15 @@ function moldeResumoPrint() {
     st.rascunho = null;
     if ($('ptl-lista')) $('ptl-lista').innerHTML = '';
     if ($('ptl-contagem')) $('ptl-contagem').textContent = '';
+    if ($('ptl-rc-resumo')) { $('ptl-rc-resumo').hidden = true; $('ptl-rc-resumo').innerHTML = ''; }
     if ($('ptl-segs')) $('ptl-segs').innerHTML = '';
     if ($('ptl-codigo')) mostra(null);
     aviso('');
   }
   function zerar() {
     limpar();
-    st.situacao = null; st.fator = null; st.clientes = null; st.segmentos = []; st.equipe = []; st.carregadoEm = 0;
+    st.situacao = null; st.fator = null; st.clientes = null; st.segmentos = []; st.equipe = []; st.carregadoEm = 0; st.rc = null;
+    if ($('ptl-f-recompra')) { $('ptl-f-recompra').value = ''; $('ptl-f-recompra').hidden = true; }
     st.mostrar = MOSTRA; st.aba = 'clientes';
     Object.keys(MODULOS).forEach(function (k) { if (MODULOS[k].zerar) MODULOS[k].zerar(); });
     if ($('ptl-busca')) $('ptl-busca').value = '';
@@ -11171,8 +11528,28 @@ function moldeResumoPrint() {
     $('ptl-busca').addEventListener('input', function () {
       clearTimeout(espera); espera = setTimeout(function () { st.mostrar = MOSTRA; renderLista(); }, 120);
     });
-    ['ptl-f-status', 'ptl-f-segmento', 'ptl-f-vendedora'].forEach(function (id) {
+    ['ptl-f-status', 'ptl-f-segmento', 'ptl-f-vendedora', 'ptl-f-recompra'].forEach(function (id) {
       $(id).addEventListener('change', function () { st.mostrar = MOSTRA; renderLista(); });
+    });
+    // 2.2 Recompra: as contas em cima da lista ligam o filtro; a caixa da ficha guarda o "ja falei"
+    $('ptl-rc-resumo').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-rc]'); if (!b) return;
+      var f = b.getAttribute('data-rc'), sel = $('ptl-f-recompra');
+      sel.value = sel.value === f ? '' : f;
+      st.mostrar = MOSTRA; renderLista();
+    });
+    $('ptl-rc-abrir').addEventListener('click', rcFormAbrir);
+    $('ptl-rc-cancelar').addEventListener('click', function () { rcFormFechar(); rcMsg(''); $('ptl-rc-abrir').focus(); });
+    $('ptl-rc-salvar').addEventListener('click', function () { rcGuardar(false); });
+    $('ptl-rc-tirar').addEventListener('click', function () { rcGuardar(true); });
+    $('ptl-rc-form').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-rc-dias]'); if (!b) return;
+      $('ptl-rc-data').value = RC().somaDias(RC().hojeBahia(), Number(b.getAttribute('data-rc-dias')));
+      rcMarcaDias();
+    });
+    $('ptl-rc-form').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { ev.preventDefault(); rcGuardar(false); return; }   // nao salva a ficha
+      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); rcFormFechar(); rcMsg(''); $('ptl-rc-abrir').focus(); }
     });
     $('ptl-lista').addEventListener('click', function (ev) {
       if (ev.target.closest('#ptl-mais')) { st.mostrar += MOSTRA; renderLista(); return; }
@@ -11184,10 +11561,12 @@ function moldeResumoPrint() {
     $('ptl-form').addEventListener('submit', salvar);
     $('ptl-form').addEventListener('input', function (ev) {
       if (ev.target.id === 'ptl-codigo-in') return;
+      if (ev.target.closest && ev.target.closest('#ptl-rc')) return;   // 2.2: o "ja falei" nao e mudanca da ficha
       st.sujo = true;
       if (ev.target.id === 'ptl-doc') { ajudaDoc(tipoFicha() === 'PJ' ? 'Toque em "Buscar na Receita" para preencher o resto.' : ''); }
     });
     $('ptl-form').addEventListener('change', function (ev) {
+      if (ev.target.closest && ev.target.closest('#ptl-rc')) { if (ev.target.id === 'ptl-rc-data') rcMarcaDias(); return; }
       st.sujo = true;
       if (ev.target.name === 'ptl-tipo') aplicarTipo();
     });
@@ -11319,12 +11698,16 @@ function moldeResumoPrint() {
     atualizarCliente: atualizarUm,
     // 2.1: o que o bloco "Trazer do SuasVendas" usa daqui
     docOk: docOk, UFS: UFS, modulo: function (aba) { return MODULOS[aba]; },
-    recarregarClientes: async function () { st.clientes = await lerClientes(); st.carregadoEm = Date.now(); return st.clientes; }
+    recarregarClientes: async function () {
+      var r = await Promise.all([lerClientes(), lerRecompra()]);
+      st.clientes = r[0]; st.rc = r[1]; st.carregadoEm = Date.now(); return st.clientes;
+    }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
-  window.__portal = { versao: '2.1', docOk: docOk, fmtDoc: fmtDoc, titulo: titulo, fmtTel: fmtTel,
-                      estado: function () { return { clientes: st.clientes ? st.clientes.length : null, dono: souDono(), ficha: !!st.ficha, aba: st.aba }; } };
+  window.__portal = { versao: '2.2', docOk: docOk, fmtDoc: fmtDoc, titulo: titulo, fmtTel: fmtTel,
+                      estado: function () { return { clientes: st.clientes ? st.clientes.length : null, dono: souDono(), ficha: !!st.ficha, aba: st.aba,
+                                                           recompra: st.rc ? Object.keys(st.rc).length : null }; } };
 })();
 /* ===== Portal de Pedidos 2.0 - bloco Orcamentos e Pedidos (Etapa 3, 20/12/2026) =====
    As abas Orcamentos, Pedidos e Ajustes do Portal. Usa o mesmo login, o mesmo codigo do celular e a mesma lista de

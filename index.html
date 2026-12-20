@@ -1993,6 +1993,141 @@ tr.pc-var td:first-child { padding-left:34px; }
   .header-text { display: none; }
 }
 </style>
+<style id="portal-isis-css">
+/* ===== Portal de Pedidos (bloco novo; Etapa 2 de 20/12/2026: Clientes; segue as cores e cantos do painel) ===== */
+.ptl { --ptl-azul:#2154A8; --ptl-marinho:#1A3580; --ptl-tinta:#1a2e4a; --ptl-rosa:#E5007D; --ptl-cinza:#64748b;
+       --ptl-linha:#e2e8f0; --ptl-suave:#eef0f6; --ptl-fundo:#f8fafc; --ptl-ok:#15803d; --ptl-ok-fundo:#dcfce7;
+       --ptl-at:#92400e; --ptl-at-fundo:#fffbeb; --ptl-bx:#991b1b; --ptl-bx-fundo:#fee2e2; }
+.ptl .card { padding:18px 20px; min-width:0; }
+.ptl [hidden] { display:none !important; }
+.ptl-cab { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.ptl-kicker { font-size:.72rem; font-weight:700; color:var(--ptl-rosa); text-transform:uppercase; letter-spacing:.08em; margin:0 0 2px; }
+.ptl-titulo { font-size:1.2rem; font-weight:800; color:var(--ptl-tinta); margin:0; letter-spacing:-.01em; }
+.ptl-sub { font-size:.84rem; color:var(--ptl-cinza); margin:2px 0 0; }
+.ptl-acoes { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.ptl-btn { border:1px solid var(--ptl-linha); background:#fff; color:var(--ptl-tinta); font:inherit; font-size:.86rem;
+           font-weight:700; border-radius:8px; padding:8px 14px; min-height:40px; cursor:pointer; white-space:nowrap;
+           display:inline-flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; }
+.ptl-btn:hover:not(:disabled) { background:var(--ptl-fundo); color:var(--ptl-azul); }
+.ptl-btn:disabled { opacity:.55; cursor:default; }
+.ptl-btn-pri { background:var(--ptl-azul); border-color:var(--ptl-azul); color:#fff; }
+.ptl-btn-pri:hover:not(:disabled) { background:var(--ptl-marinho); border-color:var(--ptl-marinho); color:#fff; }
+.ptl-btn-perigo { color:var(--ptl-bx); border-color:#fecaca; }
+.ptl-btn-perigo:hover:not(:disabled) { background:var(--ptl-bx-fundo); color:var(--ptl-bx); }
+.ptl-btn-perigo.ptl-confirma { background:#b91c1c; border-color:#b91c1c; color:#fff; }
+.ptl-btn-mini { min-height:34px; padding:5px 10px; font-size:.8rem; }
+.ptl-btn:focus-visible, .ptl-in:focus-visible, .ptl-sel:focus-visible, .ptl-item:focus-visible, .ptl-x:focus-visible,
+.ptl-tipo label:focus-within { outline:3px solid var(--ptl-rosa); outline-offset:2px; }
+.ptl-in, .ptl-sel, .ptl-area { border:1px solid #cbd5e1; border-radius:8px; padding:8px 12px; font:inherit; font-size:.92rem;
+                               color:var(--ptl-tinta); background:#fff; min-height:40px; box-sizing:border-box; width:100%; }
+.ptl input.ptl-in[type="text"] { height:auto; }
+.ptl-in:focus, .ptl-sel:focus, .ptl-area:focus { border-color:var(--ptl-marinho); box-shadow:0 0 0 3px rgba(26,53,128,.18); outline:none; }
+.ptl-in[aria-invalid="true"] { border-color:#ef4444; background:#fff7f7; }
+.ptl-area { min-height:84px; resize:vertical; line-height:1.45; }
+.ptl-aviso { margin:12px 0 0; background:#eef4ff; border:1px solid #c7d7f5; color:var(--ptl-marinho); border-radius:10px;
+             padding:10px 14px; font-size:.86rem; line-height:1.45; }
+.ptl-aviso.ptl-erro { background:var(--ptl-bx-fundo); border-color:#fca5a5; color:var(--ptl-bx); }
+.ptl-aviso.ptl-alerta { background:var(--ptl-at-fundo); border-color:#fcd34d; color:var(--ptl-at); }
+.ptl-aviso.ptl-ok { background:var(--ptl-ok-fundo); border-color:#86efac; color:#14532d; }
+.ptl-h3 { margin:0 0 6px; font-size:1rem; font-weight:800; color:var(--ptl-tinta); }
+.ptl-txt { margin:0 0 10px; font-size:.88rem; color:#334155; line-height:1.5; }
+.ptl-miudo { font-size:.78rem; color:var(--ptl-cinza); margin:10px 0 0; line-height:1.45; }
+/* codigo do celular (igual ao Financeiro e as Vendas) */
+.ptl-qr { display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin:6px 0 12px; }
+.ptl-qr img { background:#fff; border:1px solid var(--ptl-linha); border-radius:10px; padding:8px; }
+.ptl-chave { font-size:.82rem; word-break:break-all; background:var(--ptl-fundo); border:1px solid var(--ptl-linha);
+             border-radius:6px; padding:2px 6px; user-select:all; }
+.ptl-form-codigo { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.ptl-in-codigo { width:150px; font-size:1.25rem; letter-spacing:.3em; text-align:center; font-weight:700; font-variant-numeric:tabular-nums; }
+/* lista */
+.ptl-filtros { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.ptl-filtros .ptl-busca { flex:1 1 280px; width:auto; }
+.ptl-filtros .ptl-sel { flex:0 1 180px; width:auto; }
+.ptl-contagem { margin:12px 0 4px; font-size:.8rem; color:var(--ptl-cinza); }
+.ptl-lista { display:flex; flex-direction:column; }
+.ptl-item { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; align-items:center; width:100%; text-align:left;
+            background:none; border:0; border-top:1px solid var(--ptl-suave); padding:11px 6px; font:inherit; color:inherit;
+            cursor:pointer; border-radius:8px; }
+.ptl-item:first-child { border-top:0; }
+.ptl-item:hover { background:var(--ptl-fundo); }
+.ptl-item-nome { font-weight:700; color:var(--ptl-tinta); font-size:.92rem; overflow-wrap:anywhere; }
+.ptl-item-linha { grid-column:1; font-size:.78rem; color:var(--ptl-cinza); overflow-wrap:anywhere; }
+.ptl-item-chips { grid-column:2; grid-row:1 / span 2; display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+.ptl-chip { font-size:.72rem; border-radius:999px; padding:2px 9px; background:var(--ptl-suave); color:var(--ptl-cinza); font-weight:700; white-space:nowrap; }
+.ptl-chip.ptl-inativo { background:#f1f5f9; color:#94a3b8; }
+.ptl-chip.ptl-vend { background:#e8edf9; color:var(--ptl-marinho); }
+.ptl-chip.ptl-seg { background:var(--isis-rosa-claro, #fdf2f8); color:#9d174d; }
+.ptl-vazio { color:var(--ptl-cinza); font-size:.88rem; padding:14px 6px; margin:0; line-height:1.5; }
+.ptl-mais { margin-top:8px; }
+.ptl-cadeado { font-size:.72rem; font-weight:700; text-transform:none; letter-spacing:0; color:var(--ptl-marinho); background:#e8edf9;
+               border-radius:999px; padding:2px 8px; }
+/* segmentos (so o dono) */
+.ptl-segs { display:flex; flex-direction:column; gap:6px; margin:4px 0 12px; }
+.ptl-seg-linha { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:8px; align-items:center; }
+.ptl-seg-novo { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+/* ficha (janela) */
+.ptl-fundo { position:fixed; inset:0; background:rgba(15,23,42,.45); z-index:9000; }
+.ptl-ficha { position:fixed; z-index:9001; top:4vh; left:50%; transform:translateX(-50%); width:min(820px, calc(100vw - 24px));
+             max-height:92vh; display:flex; flex-direction:column; background:#fff; border-radius:16px;
+             box-shadow:0 24px 64px rgba(15,23,42,.28); border-top:3px solid var(--ptl-rosa); }
+.ptl-ficha form { display:flex; flex-direction:column; min-height:0; flex:1; }
+.ptl-ficha-topo { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px 10px;
+                  border-bottom:1px solid var(--ptl-linha); }
+.ptl-ficha-topo h3 { margin:0; font-size:1.05rem; font-weight:800; color:var(--ptl-tinta); overflow-wrap:anywhere; }
+.ptl-x { border:0; background:none; font-size:1.5rem; line-height:1; color:var(--ptl-cinza); cursor:pointer; width:40px; height:40px;
+         border-radius:8px; flex:none; }
+.ptl-x:hover { background:var(--ptl-suave); color:var(--ptl-tinta); }
+.ptl-ficha-corpo { padding:14px 18px 6px; overflow-y:auto; flex:1; -webkit-overflow-scrolling:touch; }
+.ptl-ficha-pe { display:flex; gap:8px; align-items:center; padding:12px 18px; border-top:1px solid var(--ptl-linha);
+                background:#fff; border-radius:0 0 16px 16px; flex-wrap:wrap; }
+.ptl-espaco { flex:1; }
+.ptl-bloco { margin:0 0 16px; }
+.ptl-bloco-titulo { font-size:.74rem; font-weight:800; color:var(--ptl-cinza); text-transform:uppercase; letter-spacing:.06em;
+                    margin:0 0 8px; display:flex; align-items:center; gap:8px; }
+.ptl-grade { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:10px 12px; }
+.ptl-campo { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.ptl-campo > span, .ptl-campo > label { font-size:.78rem; font-weight:700; color:#334155; line-height:1.4; }
+.ptl-campo span em { font-style:normal; color:var(--ptl-rosa); }
+.ptl-c2 { grid-column:span 2; } .ptl-c3 { grid-column:span 3; } .ptl-c4 { grid-column:span 4; } .ptl-c6 { grid-column:span 6; }
+.ptl-com-botao { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+.ptl-ajuda { font-size:.76rem; color:var(--ptl-cinza); line-height:1.4; margin:2px 0 0; }
+.ptl-ajuda.ptl-erro-txt { color:var(--ptl-bx); font-weight:600; }
+.ptl-ajuda.ptl-alerta-txt { color:var(--ptl-at); font-weight:600; }
+.ptl-tipo { display:inline-flex; background:var(--ptl-suave); border-radius:10px; padding:3px; gap:3px; }
+.ptl-tipo label { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:8px; font-size:.86rem;
+                  font-weight:700; color:var(--ptl-cinza); cursor:pointer; }
+.ptl-tipo input { position:absolute; opacity:0; width:1px; height:1px; }
+.ptl-tipo label:has(input:checked) { background:#fff; color:var(--ptl-marinho); box-shadow:0 1px 2px rgba(15,23,42,.1); }
+.ptl-campo > .ptl-fixo { font-size:.92rem; font-weight:400; color:var(--ptl-tinta); padding:9px 0; line-height:1.4; }
+/* contatos dentro da ficha */
+.ptl-contatos { display:flex; flex-direction:column; gap:10px; }
+.ptl-contato { border:1px solid var(--ptl-linha); border-radius:12px; padding:10px 12px; background:var(--ptl-fundo); }
+.ptl-contato .ptl-grade { grid-template-columns:repeat(12, minmax(0,1fr)); }
+.ptl-contato .ptl-k-nome { grid-column:span 3; } .ptl-contato .ptl-k-cargo { grid-column:span 3; }
+.ptl-contato .ptl-k-cel { grid-column:span 3; } .ptl-contato .ptl-k-mail { grid-column:span 3; }
+.ptl-contato-pe { display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:8px; flex-wrap:wrap; }
+.ptl-check { display:inline-flex; align-items:center; gap:8px; font-size:.84rem; font-weight:700; color:#334155; cursor:pointer; }
+.ptl-check input { width:18px; height:18px; accent-color:var(--ptl-marinho); }
+.ptl-rodape-ficha { font-size:.76rem; color:var(--ptl-cinza); margin:4px 0 10px; line-height:1.5; }
+.ptl-sujo { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:.84rem; color:var(--ptl-at); font-weight:700; width:100%; }
+html.ptl-trava { overflow:hidden; }
+@media (max-width: 760px) {
+  .ptl .card { padding:16px; }
+  .ptl-filtros .ptl-busca { flex:1 1 100%; }
+  .ptl-filtros .ptl-sel { flex:1 1 40%; }
+  .ptl-ficha { top:0; left:0; transform:none; width:100vw; max-height:none; height:100%; border-radius:0; }
+  .ptl-ficha-pe { border-radius:0; padding-bottom:calc(12px + env(safe-area-inset-bottom)); }
+  .ptl-grade { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .ptl-c2, .ptl-c3, .ptl-c4, .ptl-c6 { grid-column:span 2; }
+  .ptl-grade .ptl-meia { grid-column:span 1; }
+  .ptl-contato .ptl-grade { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .ptl-contato .ptl-k-nome, .ptl-contato .ptl-k-cargo, .ptl-contato .ptl-k-cel, .ptl-contato .ptl-k-mail { grid-column:span 2; }
+  .ptl-item-chips { grid-column:1; grid-row:auto; justify-content:flex-start; }
+}
+@media print {
+  .ptl-acoes, #ptl-codigo, .ptl-filtros { display:none !important; }
+}
+</style>
 </head>
 <body>
 <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -2077,6 +2212,9 @@ tr.pc-var td:first-child { padding-left:34px; }
     </button>
     <button class="btn-modo" id="btnFinanceiro" onclick="setModo('financeiro')" style="display:none">
       💰 <span>Financeiro</span>
+    </button>
+    <button class="btn-modo" id="btnPortal" onclick="setModo('portal')" style="display:none">
+      📋 <span>Portal de Pedidos</span>
     </button>
   </div>
 
@@ -2416,6 +2554,203 @@ tr.pc-var td:first-child { padding-left:34px; }
     </div>
   </section>
   <!-- ===== fim do FINANCEIRO ===== -->
+  <!-- ===== PORTAL DE PEDIDOS (bloco novo; Etapa 2: Clientes) ===== -->
+  <section id="secao-portal" class="ptl" style="display:none" aria-labelledby="ptl-titulo">
+    <div class="card">
+      <div class="ptl-cab">
+        <div>
+          <p class="ptl-kicker">Portal de Pedidos</p>
+          <h2 class="ptl-titulo" id="ptl-titulo">Clientes</h2>
+          <p class="ptl-sub" id="ptl-sub">As fichas dos seus clientes: dados da empresa, endereço e quem compra.</p>
+        </div>
+        <div class="ptl-acoes" id="ptl-acoes" hidden>
+          <button type="button" class="ptl-btn ptl-btn-pri" id="ptl-novo">+ Novo cliente</button>
+        </div>
+      </div>
+      <div class="ptl-aviso" id="ptl-aviso" role="status" hidden></div>
+    </div>
+
+    <div class="card" id="ptl-codigo" hidden>
+      <h3 class="ptl-h3" id="ptl-codigo-titulo">Código do celular</h3>
+      <p class="ptl-txt" id="ptl-codigo-texto">Digite o código de 6 dígitos do app autenticador.</p>
+      <div class="ptl-qr" id="ptl-qr" hidden>
+        <img id="ptl-qr-img" alt="QR code para cadastrar o painel no app autenticador" width="180" height="180">
+        <a class="ptl-btn" id="ptl-qr-link" href="#" rel="noopener">Abrir no app autenticador deste celular</a>
+        <p class="ptl-txt">Se preferir digitar, a chave é: <code class="ptl-chave" id="ptl-qr-chave"></code></p>
+      </div>
+      <form id="ptl-codigo-form" class="ptl-form-codigo" autocomplete="off">
+        <input id="ptl-codigo-in" class="ptl-in ptl-in-codigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" aria-label="Código de 6 dígitos" required>
+        <button type="submit" class="ptl-btn ptl-btn-pri" id="ptl-codigo-ok">Confirmar</button>
+      </form>
+      <p class="ptl-miudo">É o mesmo código do Financeiro. Vale por 12 horas neste login; depois o site pede de novo.</p>
+    </div>
+
+    <div id="ptl-conteudo" hidden>
+      <div class="card">
+        <div class="ptl-filtros">
+          <input type="search" id="ptl-busca" class="ptl-in ptl-busca" placeholder="Buscar nome, CNPJ ou cidade" aria-label="Buscar cliente" autocomplete="off">
+          <select id="ptl-f-status" class="ptl-sel" aria-label="Status">
+            <option value="ativo">Ativos</option>
+            <option value="inativo">Inativos</option>
+            <option value="">Ativos e inativos</option>
+          </select>
+          <select id="ptl-f-segmento" class="ptl-sel" aria-label="Segmento"></select>
+          <select id="ptl-f-vendedora" class="ptl-sel" aria-label="Vendedora" hidden></select>
+        </div>
+        <p class="ptl-contagem" id="ptl-contagem" aria-live="polite"></p>
+        <div id="ptl-lista" class="ptl-lista"></div>
+      </div>
+
+      <div class="card" id="ptl-seg-card" hidden>
+        <h3 class="ptl-h3">Segmentos <span class="ptl-cadeado">só você muda</span></h3>
+        <p class="ptl-txt">A lista que as vendedoras escolhem na ficha (para o relatório por segmento). Segmento desligado some da escolha, mas fica nos clientes que já têm.</p>
+        <div class="ptl-segs" id="ptl-segs"></div>
+        <form class="ptl-seg-novo" id="ptl-seg-form" autocomplete="off">
+          <input type="text" id="ptl-seg-nome" class="ptl-in" maxlength="40" placeholder="Novo segmento (ex.: Lavanderia)" aria-label="Nome do novo segmento">
+          <button type="submit" class="ptl-btn" id="ptl-seg-add">Criar</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="ptl-fundo" id="ptl-fundo" hidden></div>
+    <div class="ptl-ficha" id="ptl-ficha" role="dialog" aria-modal="true" aria-labelledby="ptl-ficha-titulo" hidden>
+      <form id="ptl-form" novalidate autocomplete="off">
+        <div class="ptl-ficha-topo">
+          <h3 id="ptl-ficha-titulo">Novo cliente</h3>
+          <button type="button" class="ptl-x" id="ptl-fechar" aria-label="Fechar a ficha">×</button>
+        </div>
+        <div class="ptl-ficha-corpo" id="ptl-ficha-corpo">
+          <div class="ptl-aviso" id="ptl-ficha-aviso" role="alert" hidden></div>
+
+          <div class="ptl-bloco">
+            <div class="ptl-bloco-titulo">Cliente</div>
+            <div class="ptl-grade">
+              <div class="ptl-campo ptl-c6">
+                <div class="ptl-tipo" role="radiogroup" aria-label="Tipo de cliente">
+                  <label><input type="radio" name="ptl-tipo" value="PJ" checked> Empresa (CNPJ)</label>
+                  <label><input type="radio" name="ptl-tipo" value="PF"> Pessoa física (CPF)</label>
+                </div>
+              </div>
+              <div class="ptl-campo ptl-c3">
+                <label for="ptl-doc"><span id="ptl-l-doc">CNPJ</span></label>
+                <div class="ptl-com-botao">
+                  <input type="text" id="ptl-doc" class="ptl-in" maxlength="18" inputmode="text" autocapitalize="characters" spellcheck="false" aria-describedby="ptl-doc-ajuda">
+                  <button type="button" class="ptl-btn" id="ptl-buscar-cnpj">Buscar na Receita</button>
+                </div>
+                <small class="ptl-ajuda" id="ptl-doc-ajuda">Digite o CNPJ e toque em "Buscar na Receita": o resto da ficha se preenche.</small>
+              </div>
+              <label class="ptl-campo ptl-c3">
+                <span>Inscrição estadual</span>
+                <input type="text" id="ptl-ie" class="ptl-in" maxlength="20">
+              </label>
+              <label class="ptl-campo ptl-c6">
+                <span id="ptl-l-nome">Razão social <em>*</em></span>
+                <input type="text" id="ptl-nome" class="ptl-in" maxlength="150" required>
+              </label>
+              <label class="ptl-campo ptl-c3" id="ptl-campo-fantasia">
+                <span>Nome fantasia</span>
+                <input type="text" id="ptl-fantasia" class="ptl-in" maxlength="150">
+              </label>
+              <label class="ptl-campo ptl-c3">
+                <span>Segmento</span>
+                <select id="ptl-segmento" class="ptl-sel"></select>
+                <small class="ptl-ajuda" id="ptl-cnae" hidden></small>
+              </label>
+              <label class="ptl-campo ptl-c2 ptl-meia">
+                <span>Status</span>
+                <select id="ptl-status" class="ptl-sel">
+                  <option value="ativo">Ativo</option>
+                  <option value="inativo">Inativo</option>
+                </select>
+              </label>
+              <label class="ptl-campo ptl-c4 ptl-meia">
+                <span>Vendedora</span>
+                <select id="ptl-vendedora" class="ptl-sel" hidden></select>
+                <span class="ptl-fixo" id="ptl-vendedora-fixa"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="ptl-bloco">
+            <div class="ptl-bloco-titulo">Contato da empresa</div>
+            <div class="ptl-grade">
+              <label class="ptl-campo ptl-c3">
+                <span>Telefone</span>
+                <input type="tel" id="ptl-telefone" class="ptl-in" maxlength="40" autocomplete="off">
+              </label>
+              <label class="ptl-campo ptl-c3">
+                <span>E-mail</span>
+                <input type="email" id="ptl-email" class="ptl-in" maxlength="120" autocomplete="off" spellcheck="false">
+              </label>
+            </div>
+          </div>
+
+          <div class="ptl-bloco">
+            <div class="ptl-bloco-titulo">Endereço</div>
+            <div class="ptl-grade">
+              <div class="ptl-campo ptl-c2">
+                <label for="ptl-cep"><span>CEP</span></label>
+                <div class="ptl-com-botao">
+                  <input type="text" id="ptl-cep" class="ptl-in" maxlength="9" inputmode="numeric" aria-describedby="ptl-cep-ajuda">
+                  <button type="button" class="ptl-btn" id="ptl-buscar-cep">Buscar</button>
+                </div>
+                <small class="ptl-ajuda" id="ptl-cep-ajuda" hidden></small>
+              </div>
+              <label class="ptl-campo ptl-c4">
+                <span>Endereço</span>
+                <input type="text" id="ptl-endereco" class="ptl-in" maxlength="200">
+              </label>
+              <label class="ptl-campo ptl-c2 ptl-meia">
+                <span>Número</span>
+                <input type="text" id="ptl-numero" class="ptl-in" maxlength="20">
+              </label>
+              <label class="ptl-campo ptl-c2 ptl-meia">
+                <span>Complemento</span>
+                <input type="text" id="ptl-complemento" class="ptl-in" maxlength="100">
+              </label>
+              <label class="ptl-campo ptl-c2">
+                <span>Bairro</span>
+                <input type="text" id="ptl-bairro" class="ptl-in" maxlength="80">
+              </label>
+              <label class="ptl-campo ptl-c4">
+                <span>Cidade</span>
+                <input type="text" id="ptl-cidade" class="ptl-in" maxlength="80">
+              </label>
+              <label class="ptl-campo ptl-c2">
+                <span>UF</span>
+                <select id="ptl-uf" class="ptl-sel"></select>
+              </label>
+            </div>
+          </div>
+
+          <div class="ptl-bloco">
+            <div class="ptl-bloco-titulo">Pessoas de contato</div>
+            <div class="ptl-contatos" id="ptl-contatos"></div>
+            <button type="button" class="ptl-btn ptl-btn-mini" id="ptl-add-contato" style="margin-top:10px">+ Adicionar contato</button>
+          </div>
+
+          <div class="ptl-bloco">
+            <div class="ptl-bloco-titulo">Observações</div>
+            <textarea id="ptl-obs" class="ptl-area" maxlength="2000" aria-label="Observações"></textarea>
+          </div>
+          <p class="ptl-rodape-ficha" id="ptl-rodape-ficha"></p>
+        </div>
+        <div class="ptl-ficha-pe">
+          <div class="ptl-sujo" id="ptl-sujo" hidden>
+            <span>Há mudanças não salvas.</span>
+            <span class="ptl-espaco"></span>
+            <button type="button" class="ptl-btn ptl-btn-mini" id="ptl-descartar">Descartar</button>
+            <button type="button" class="ptl-btn ptl-btn-mini ptl-btn-pri" id="ptl-continuar">Continuar editando</button>
+          </div>
+          <button type="button" class="ptl-btn ptl-btn-perigo" id="ptl-apagar" hidden>Apagar cliente</button>
+          <span class="ptl-espaco"></span>
+          <button type="button" class="ptl-btn" id="ptl-cancelar">Cancelar</button>
+          <button type="submit" class="ptl-btn ptl-btn-pri" id="ptl-salvar">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </section>
+  <!-- ===== fim do PORTAL DE PEDIDOS ===== -->
 
   <div id="resultado">
     <div class="empty-state">
@@ -9485,8 +9820,951 @@ function moldeResumoPrint() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
 })();
 </script>
+<script id="portal-isis-js">
+/* ===== Portal de Pedidos (bloco novo) - versao 1.0, Etapa 2: Clientes, 20/12/2026 =====
+   O lugar das vendedoras no painel, no lugar do SuasVendas (pedido do Vini em 20/12). Esta etapa: as fichas dos
+   clientes (lista com busca sem acento, ficha PJ/PF, contatos, segmento). Orcamentos e Pedidos vem na Etapa 3.
+   - Cada vendedora ve e muda so os clientes dela. O dono (o Vini) ve e muda todos, troca a vendedora, apaga e mantem a
+     lista de segmentos. Quem decide isso e o banco (regras das tabelas portal_*): esta tela e so a porta.
+   - Tranca: estar na lista portal_acesso E ter digitado o codigo do app autenticador (MFA do Supabase, aal2) nas
+     ultimas 12 horas, igual ao Financeiro. O cadastro do codigo e o mesmo do Financeiro.
+   - "Buscar na Receita" e "Buscar CEP" perguntam a BrasilAPI (gratis, sem chave) direto do navegador, so com o numero
+     do CNPJ ou do CEP. Os socios que vem na resposta nao sao guardados nem mostrados.
+   - Salvar grava a ficha e os contatos de uma vez (portal_salvar_cliente): ou tudo, ou nada. Se outra pessoa salvou o
+     mesmo cliente enquanto a ficha estava aberta, o banco recusa e pede para abrir de novo.
+   Encaixe: embrulha setModo, aplicarPermissoes e fazerLogout. Fica DEPOIS do Financeiro e ANTES do Menu (o Menu
+   precisa ver a troca de aba). Para desligar, retire os blocos "portal-isis", a secao e o botao do Portal. */
+(function () {
+  'use strict';
+  var BRASILAPI = 'https://brasilapi.com.br/api';
+  var MOSTRA = 200;       // quantos clientes a lista desenha de cada vez
+  var PAGINA = 1000;      // o Supabase entrega no maximo 1000 linhas por leitura
+  var TZ = 'America/Bahia';
+  var UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ',
+             'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
+  var COLUNAS_LISTA = 'id,tipo,nome,fantasia,documento,cidade,uf,status,vendedora,segmento_id,telefone';
+  // Ate o dia da troca do SuasVendas (Etapa 4) so o dono ve o Portal: as vendedoras seguem no SuasVendas e nao digitam
+  // nada 2 vezes. No dia da troca esta linha vira true (publicacao pequena, com o ok do Vini).
+  var ABERTO_PARA_TODAS = false;
+  function abertoPara(s) { return !!(s && s.liberado && (s.dono || ABERTO_PARA_TODAS)); }
+  var st = { situacao: null, fator: null, ocupado: false, clientes: null, segmentos: [], equipe: [], mostrar: MOSTRA,
+             pedido: 0, carregadoEm: 0, ficha: null, sujo: false, salvando: false, armado: null, consulta: 0,
+             rascunho: null, avisoTimer: null };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function semAcento(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+  function soDoc(v) { return String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); }
+  function soNum(v) { return String(v || '').replace(/\D/g, ''); }
+  function souDono() { return !!(st.situacao && st.situacao.dono); }
+  function meuEmail() { try { return String(userEmail || '').toLowerCase(); } catch (e) { return ''; } }
+
+  // CNPJ (numerico ou o novo alfanumerico) e CPF: a mesma conta do banco (portal_doc_ok)
+  function docOk(tipo, d) {
+    var i, s, r;
+    if (!d) return true;
+    if (tipo === 'PF') {
+      if (!/^\d{11}$/.test(d) || /^(.)\1{10}$/.test(d)) return false;
+      s = 0; for (i = 0; i < 9; i++) s += Number(d[i]) * (10 - i);
+      r = (s * 10) % 11; if (r === 10) r = 0;
+      if (r !== Number(d[9])) return false;
+      s = 0; for (i = 0; i < 10; i++) s += Number(d[i]) * (11 - i);
+      r = (s * 10) % 11; if (r === 10) r = 0;
+      return r === Number(d[10]);
+    }
+    if (!/^[0-9A-Z]{12}\d{2}$/.test(d) || /^(.)\1{13}$/.test(d)) return false;
+    function dv(n, pesos) {
+      var soma = 0;
+      for (var k = 0; k < n; k++) soma += (d.charCodeAt(k) - 48) * pesos[k];
+      var resto = soma % 11;
+      return resto < 2 ? 0 : 11 - resto;
+    }
+    return dv(12, [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]) === Number(d[12]) &&
+           dv(13, [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]) === Number(d[13]);
+  }
+  function fmtDoc(tipo, d) {
+    d = soDoc(d);
+    if (tipo !== 'PF' && d.length === 14) return d.slice(0, 2) + '.' + d.slice(2, 5) + '.' + d.slice(5, 8) + '/' + d.slice(8, 12) + '-' + d.slice(12);
+    if (tipo === 'PF' && d.length === 11) return d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6, 9) + '-' + d.slice(9);
+    return d;
+  }
+  function fmtCep(c) { c = soNum(c); return c.length === 8 ? c.slice(0, 5) + '-' + c.slice(5) : c; }
+  function fmtTel(t) {
+    var n = soNum(t);
+    if (n.length > 11 && n.indexOf('55') === 0) n = n.slice(2);
+    if (n.length === 11) return '(' + n.slice(0, 2) + ') ' + n.slice(2, 7) + '-' + n.slice(7);
+    if (n.length === 10) return '(' + n.slice(0, 2) + ') ' + n.slice(2, 6) + '-' + n.slice(6);
+    return String(t || '').trim();
+  }
+  var PEQUENAS = ['de', 'da', 'do', 'das', 'dos', 'e', 'em', 'na', 'no', 'nas', 'nos', 'a', 'o', 'para', 'por', 'com'];
+  function titulo(s) {
+    return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim().split(' ').map(function (w, i) {
+      if (!w) return w;
+      if (i > 0 && PEQUENAS.indexOf(w) >= 0) return w;
+      if (/^(ii|iii|iv|vi|vii|viii|ix|xi|xii|xiii|xiv|xv)$/.test(w)) return w.toUpperCase();
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(' ');
+  }
+  function quando(ts) {
+    if (!ts) return '';
+    try {
+      return new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric',
+                                                hour: '2-digit', minute: '2-digit' }).format(new Date(ts)).replace(',', ' às');
+    } catch (e) { return ''; }
+  }
+  function nomeDe(email) {
+    var e = String(email || '').toLowerCase();
+    if (!e) return '';
+    for (var i = 0; i < st.equipe.length; i++) if (st.equipe[i].email === e) return st.equipe[i].nome;
+    if (e === 'postgres' || e === 'supabase_admin') return 'o painel do Supabase';
+    return e;
+  }
+  function nomeVisivel(c) { return (c.fantasia && String(c.fantasia).trim()) || c.nome || ''; }
+  function num(n) { return Number(n).toLocaleString('pt-BR'); }
+  function focoSemTeclado(el) {   // no celular, abrir a ficha nao levanta o teclado sozinho
+    if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) setTimeout(function () { el.focus(); }, 30);
+  }
+
+  // --- avisos e partes da tela ---------------------------------------------------------------------------------
+  function aviso(texto, tipo, some) {
+    var a = $('ptl-aviso');
+    if (!a) return;
+    clearTimeout(st.avisoTimer);
+    a.className = 'ptl-aviso' + (tipo ? ' ptl-' + tipo : '');
+    a.textContent = texto || '';
+    a.hidden = !texto;
+    if (texto && some) st.avisoTimer = setTimeout(function () { if (a.textContent === texto) aviso(''); }, some);
+  }
+  function avisoFicha(texto, tipo) {
+    var a = $('ptl-ficha-aviso');
+    a.className = 'ptl-aviso' + (tipo ? ' ptl-' + tipo : '');
+    a.textContent = texto || '';
+    a.hidden = !texto;
+    if (texto) { a.style.marginTop = '0'; a.style.marginBottom = '12px'; $('ptl-ficha-corpo').scrollTop = 0; }
+  }
+  function mostra(parte) {   // 'codigo' | 'conteudo' | null
+    $('ptl-codigo').hidden = parte !== 'codigo';
+    $('ptl-conteudo').hidden = parte !== 'conteudo';
+    $('ptl-acoes').hidden = parte !== 'conteudo';
+    if (parte !== 'codigo') { $('ptl-qr').hidden = true; $('ptl-qr-img').removeAttribute('src'); $('ptl-qr-chave').textContent = ''; }
+  }
+
+  async function lerSituacao() {
+    try {
+      var r = await _supa.rpc('portal_minha_situacao');
+      if (r.error) return null;
+      return r.data;
+    } catch (e) { return null; }
+  }
+
+  // --- codigo do celular (MFA TOTP do Supabase; o mesmo cadastro do Financeiro) ---------------------------------
+  async function pedirCodigo() {
+    mostra(null);
+    var f = await _supa.auth.mfa.listFactors();
+    if (f.error) { aviso('Não deu para ler o cadastro do código: ' + f.error.message, 'erro'); return; }
+    var todos = (f.data && f.data.all) || [];
+    var prontos = todos.filter(function (x) { return x.factor_type === 'totp' && x.status === 'verified'; });
+    $('ptl-codigo-in').value = '';
+    if (prontos.length) {
+      st.fator = prontos[0].id;
+      $('ptl-codigo-titulo').textContent = 'Código do celular';
+      $('ptl-codigo-texto').textContent = 'Digite o código de 6 dígitos que o app autenticador mostra para "Isis Bolsas".';
+    } else {
+      for (var i = 0; i < todos.length; i++) {   // cadastro que ficou pela metade: apaga antes de comecar outro
+        if (todos[i].factor_type === 'totp' && todos[i].status !== 'verified') {
+          try { await _supa.auth.mfa.unenroll({ factorId: todos[i].id }); } catch (e) { /* segue */ }
+        }
+      }
+      var e = await _supa.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Painel ' + Date.now().toString(36),
+                                             issuer: 'Isis Bolsas' });
+      if (e.error) { aviso('Não deu para começar o cadastro do código: ' + e.error.message, 'erro'); return; }
+      st.fator = e.data.id;
+      $('ptl-codigo-titulo').textContent = 'Primeira vez: cadastre o código no celular';
+      $('ptl-codigo-texto').textContent = 'No app autenticador (1Password, Google Authenticator ou outro), adicione ' +
+        'uma conta lendo este QR code com a câmera. Se você está no próprio celular, toque em "Abrir no app ' +
+        'autenticador" ou copie a chave. Depois digite aqui o código de 6 dígitos que o app mostrar.';
+      $('ptl-qr-img').src = e.data.totp.qr_code;
+      $('ptl-qr-chave').textContent = e.data.totp.secret;
+      var link = $('ptl-qr-link');
+      var toque = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      link.hidden = !(toque && e.data.totp.uri);
+      link.href = toque && e.data.totp.uri ? e.data.totp.uri : '#';
+      $('ptl-qr').hidden = false;
+    }
+    if (modoAtual !== 'portal') return;
+    aviso('');
+    mostra('codigo');
+    setTimeout(function () { try { $('ptl-codigo-in').focus(); } catch (x) { /* nada */ } }, 50);
+  }
+
+  async function confirmarCodigo(ev) {
+    ev.preventDefault();
+    var codigo = $('ptl-codigo-in').value.replace(/\D/g, '');
+    if (codigo.length !== 6) { aviso('O código tem 6 dígitos.', 'alerta'); return; }
+    if (!st.fator || st.ocupado) return;
+    st.ocupado = true; $('ptl-codigo-ok').disabled = true;
+    try {
+      var r = await _supa.auth.mfa.challengeAndVerify({ factorId: st.fator, code: codigo });
+      if (r.error) {
+        aviso('O código não confere. Confira se o relógio do celular está certo e digite o código novo.', 'erro');
+        $('ptl-codigo-in').value = ''; $('ptl-codigo-in').focus();
+        return;
+      }
+      aviso('');
+      mostra(null);
+      await carregar();
+    } finally { st.ocupado = false; $('ptl-codigo-ok').disabled = false; }
+  }
+
+  // --- abrir e carregar ---------------------------------------------------------------------------------------
+  async function abrir() {
+    if (st.clientes && Date.now() - st.carregadoEm < 120000 && st.situacao && st.situacao.codigo_valido) {
+      mostra('conteudo'); renderTudo(); return;     // voltou para a aba logo depois: nao le tudo de novo
+    }
+    aviso('Carregando…');
+    mostra(null);
+    return carregar();
+  }
+
+  async function lerClientes() {
+    var todos = [], de = 0;
+    for (;;) {
+      var r = await _supa.from('portal_clientes').select(COLUNAS_LISTA).order('id', { ascending: true })
+        .range(de, de + PAGINA - 1);
+      if (r.error) throw r.error;
+      var parte = r.data || [];
+      todos = todos.concat(parte);
+      if (parte.length < PAGINA) break;
+      de += PAGINA;
+    }
+    return todos;
+  }
+
+  async function carregar() {
+    var meu = ++st.pedido;
+    st.situacao = await lerSituacao();
+    if (meu !== st.pedido || modoAtual !== 'portal') return;
+    if (!abertoPara(st.situacao)) {
+      mostra(null);
+      aviso(st.situacao && st.situacao.liberado ? 'O Portal de Pedidos abre para as vendedoras no dia da troca do SuasVendas.'
+                                                : 'Este login não tem acesso ao Portal de Pedidos.', 'erro');
+      return;
+    }
+    if (!st.situacao.codigo_valido) return pedirCodigo();
+    try {
+      var res = await Promise.all([
+        lerClientes(),
+        _supa.from('portal_segmentos').select('id,nome,ativo').order('nome'),
+        _supa.rpc('portal_equipe')
+      ]);
+      if (meu !== st.pedido || modoAtual !== 'portal') return;
+      if (res[1].error) throw res[1].error;
+      if (res[2].error) throw res[2].error;
+      st.clientes = res[0];
+      st.segmentos = res[1].data || [];
+      st.equipe = (res[2].data || []).map(function (x) { return { email: String(x.email).toLowerCase(), nome: x.nome }; });
+      st.carregadoEm = Date.now();
+      aviso('');
+      mostra('conteudo');
+      renderTudo();
+      if (st.rascunho) { var r0 = st.rascunho; st.rascunho = null; abrirFicha(r0.id, r0); }
+    } catch (e) {
+      if (meu !== st.pedido) return;
+      mostra(null);
+      aviso('Não deu para ler os clientes agora: ' + (e && e.message ? e.message : e) + '. Tente de novo em instantes.', 'erro');
+    }
+  }
+
+  // --- lista ---------------------------------------------------------------------------------------------------
+  function renderTudo() { renderFiltros(); renderLista(); renderSegmentos(); }
+
+  function opcoesSegmento(sel, valor, comTodos) {
+    var h = comTodos ? '<option value="">Todos os segmentos</option><option value="0">Sem segmento</option>'
+                     : '<option value="">— sem segmento —</option>';
+    st.segmentos.slice().sort(function (a, b) { return (b.ativo - a.ativo) || a.nome.localeCompare(b.nome, 'pt-BR'); })
+      .forEach(function (s) {
+        if (!comTodos && !s.ativo && String(s.id) !== String(valor)) return;
+        h += '<option value="' + s.id + '">' + esc(s.nome) + (s.ativo ? '' : ' (desligado)') + '</option>';
+      });
+    sel.innerHTML = h;
+    sel.value = valor == null ? '' : String(valor);
+    if (sel.value !== (valor == null ? '' : String(valor))) sel.value = '';
+  }
+
+  function renderFiltros() {
+    opcoesSegmento($('ptl-f-segmento'), $('ptl-f-segmento').value, true);
+    var fv = $('ptl-f-vendedora');
+    fv.hidden = !souDono();
+    if (souDono()) {
+      var atual = fv.value;
+      fv.innerHTML = '<option value="">Todas as vendedoras</option>' + st.equipe.map(function (p) {
+        return '<option value="' + esc(p.email) + '">' + esc(p.nome) + '</option>';
+      }).join('');
+      fv.value = atual; if (fv.value !== atual) fv.value = '';
+    }
+  }
+
+  function filtrados() {
+    var termos = semAcento($('ptl-busca').value).split(/\s+/).filter(Boolean);
+    var status = $('ptl-f-status').value, seg = $('ptl-f-segmento').value, vend = souDono() ? $('ptl-f-vendedora').value : '';
+    var segNome = {}; st.segmentos.forEach(function (s) { segNome[s.id] = s.nome; });
+    return (st.clientes || []).filter(function (c) {
+      if (status && c.status !== status) return false;
+      if (seg === '0' && c.segmento_id) return false;
+      if (seg && seg !== '0' && String(c.segmento_id) !== seg) return false;
+      if (vend && c.vendedora !== vend) return false;
+      if (!termos.length) return true;
+      var alvo = semAcento([c.nome, c.fantasia, c.cidade, c.uf, segNome[c.segmento_id] || ''].join(' ')) + ' ' +
+                 String(c.documento || '').toLowerCase() + ' ' + soNum(c.telefone);
+      return termos.every(function (t) {
+        var tDoc = soDoc(t).toLowerCase();
+        return alvo.indexOf(t) >= 0 || (tDoc.length >= 4 && alvo.indexOf(tDoc) >= 0);
+      });
+    }).sort(function (a, b) { return nomeVisivel(a).localeCompare(nomeVisivel(b), 'pt-BR', { sensitivity: 'base' }); });
+  }
+
+  function renderLista() {
+    var lista = $('ptl-lista'), cont = $('ptl-contagem');
+    if (!st.clientes) { lista.innerHTML = ''; cont.textContent = ''; return; }
+    var achados = filtrados();
+    var total = st.clientes.length;
+    var algumFiltro = !!($('ptl-busca').value.trim() || $('ptl-f-segmento').value || (souDono() && $('ptl-f-vendedora').value));
+    var status = $('ptl-f-status').value;
+    var rotStatus = status === 'ativo' ? ' ativo' : status === 'inativo' ? ' inativo' : '';
+    if (!total) {
+      cont.textContent = '';
+      lista.innerHTML = '<p class="ptl-vazio">' + (souDono() ? 'Nenhum cliente no portal ainda.' : 'Você ainda não tem cliente no portal.') +
+        ' Toque em <b>+ Novo cliente</b> para cadastrar o primeiro.</p>';
+      return;
+    }
+    cont.textContent = algumFiltro
+      ? num(achados.length) + (achados.length === 1 ? ' cliente encontrado' : ' clientes encontrados') + ' (de ' + num(total) + ' no total)'
+      : num(achados.length) + (achados.length === 1 ? ' cliente' + rotStatus : ' clientes' + rotStatus.replace(/o$/, 'os')) +
+        (status ? ' (de ' + num(total) + ' no total)' : '');
+    if (!achados.length) {
+      lista.innerHTML = '<p class="ptl-vazio">Nenhum cliente com essa busca. Confira o nome ou tente pelo CNPJ ou pela cidade.</p>';
+      return;
+    }
+    var segNome = {}; st.segmentos.forEach(function (s) { segNome[s.id] = s.nome; });
+    var mostrarVend = souDono() && !$('ptl-f-vendedora').value;
+    var h = '';
+    achados.slice(0, st.mostrar).forEach(function (c) {
+      var nome = nomeVisivel(c);
+      var linha = [];
+      if (c.fantasia && c.nome && semAcento(c.fantasia) !== semAcento(c.nome)) linha.push(esc(c.nome));
+      if (c.documento) linha.push(esc(fmtDoc(c.tipo, c.documento)));
+      if (c.cidade || c.uf) linha.push(esc([c.cidade, c.uf].filter(Boolean).join('/')));
+      if (c.tipo === 'PF') linha.push('pessoa física');
+      var chips = '';
+      if (c.status === 'inativo') chips += '<span class="ptl-chip ptl-inativo">inativo</span>';
+      if (c.segmento_id && segNome[c.segmento_id]) chips += '<span class="ptl-chip ptl-seg">' + esc(segNome[c.segmento_id]) + '</span>';
+      if (mostrarVend) chips += '<span class="ptl-chip ptl-vend">' + esc(nomeDe(c.vendedora)) + '</span>';
+      h += '<button type="button" class="ptl-item" data-id="' + c.id + '"><span class="ptl-item-nome">' + esc(nome) + '</span>' +
+           (chips ? '<span class="ptl-item-chips">' + chips + '</span>' : '') +
+           '<span class="ptl-item-linha">' + (linha.join(' · ') || '&nbsp;') + '</span></button>';
+    });
+    if (achados.length > st.mostrar) {
+      h += '<button type="button" class="ptl-btn ptl-mais" id="ptl-mais">Mostrar mais ' +
+           num(Math.min(MOSTRA, achados.length - st.mostrar)) + ' (faltam ' + num(achados.length - st.mostrar) + ')</button>';
+    }
+    lista.innerHTML = h;
+  }
+
+  // --- segmentos (so o dono) -----------------------------------------------------------------------------------
+  function renderSegmentos() {
+    var card = $('ptl-seg-card');
+    card.hidden = !souDono();
+    if (!souDono()) return;
+    var uso = {}; (st.clientes || []).forEach(function (c) { if (c.segmento_id) uso[c.segmento_id] = (uso[c.segmento_id] || 0) + 1; });
+    var segs = st.segmentos.slice().sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
+    $('ptl-segs').innerHTML = segs.length ? segs.map(function (s) {
+      return '<div class="ptl-seg-linha" data-seg="' + s.id + '">' +
+        '<input type="text" class="ptl-in" maxlength="40" value="' + esc(s.nome) + '" aria-label="Nome do segmento ' + esc(s.nome) + '">' +
+        '<button type="button" class="ptl-btn ptl-btn-mini" data-acao="renomear">Salvar nome</button>' +
+        '<button type="button" class="ptl-btn ptl-btn-mini" data-acao="ligar">' + (s.ativo ? 'Desligar' : 'Ligar') + '</button>' +
+        '</div><p class="ptl-ajuda" style="margin:-2px 0 4px">' + (uso[s.id] ? uso[s.id] + (uso[s.id] === 1 ? ' cliente' : ' clientes') : 'nenhum cliente') +
+        (s.ativo ? '' : ' · desligado') + '</p>';
+    }).join('') : '<p class="ptl-vazio" style="padding:4px 0">Nenhum segmento ainda. Crie o primeiro aqui embaixo.</p>';
+  }
+
+  async function criarSegmento(ev) {
+    ev.preventDefault();
+    var nome = $('ptl-seg-nome').value.replace(/\s+/g, ' ').trim();
+    if (!nome) { $('ptl-seg-nome').focus(); return; }
+    $('ptl-seg-add').disabled = true;
+    try {
+      var r = await _supa.from('portal_segmentos').insert({ nome: nome }).select('id,nome,ativo');
+      if (r.error) { aviso(r.error.code === '23505' ? 'Já existe um segmento com esse nome.' : 'Não deu para criar: ' + r.error.message, 'erro'); return; }
+      if (!r.data || !r.data.length) { await semPermissao(); return; }
+      st.segmentos.push(r.data[0]);
+      $('ptl-seg-nome').value = '';
+      renderTudo();
+      aviso('Segmento "' + r.data[0].nome + '" criado.', 'ok', 4000);
+    } finally { $('ptl-seg-add').disabled = false; }
+  }
+
+  async function acaoSegmento(ev) {
+    var b = ev.target.closest('button[data-acao]'); if (!b) return;
+    var linha = b.closest('[data-seg]'); var id = Number(linha.getAttribute('data-seg'));
+    var s = st.segmentos.filter(function (x) { return x.id === id; })[0]; if (!s) return;
+    var mudanca = b.getAttribute('data-acao') === 'ligar' ? { ativo: !s.ativo }
+      : { nome: linha.querySelector('input').value.replace(/\s+/g, ' ').trim() };
+    if (mudanca.nome === '') { aviso('O segmento precisa de um nome.', 'alerta'); return; }
+    if (mudanca.nome === s.nome) return;
+    b.disabled = true;
+    try {
+      var r = await _supa.from('portal_segmentos').update(mudanca).eq('id', id).select('id,nome,ativo');
+      if (r.error) { aviso(r.error.code === '23505' ? 'Já existe um segmento com esse nome.' : 'Não deu para mudar: ' + r.error.message, 'erro'); return; }
+      if (!r.data || !r.data.length) { await semPermissao(); return; }
+      st.segmentos = st.segmentos.map(function (x) { return x.id === id ? r.data[0] : x; });
+      renderTudo();
+      aviso('Segmento salvo.', 'ok', 3000);
+    } finally { b.disabled = false; }
+  }
+
+  // o banco recusou sem erro (0 linhas): quase sempre e o codigo do celular que venceu
+  async function semPermissao(rascunho) {
+    st.situacao = await lerSituacao();
+    if (st.situacao && st.situacao.liberado && !st.situacao.codigo_valido) {
+      if (rascunho) st.rascunho = rascunho;
+      fecharFicha(true);
+      await pedirCodigo();
+      aviso('O código do celular venceu (vale 12 horas).' + (rascunho ? ' Digite o código e a ficha volta como estava.' : ''), 'alerta');
+      return true;
+    }
+    aviso('O banco não deixou fazer isso com este login.', 'erro');
+    return false;
+  }
+
+  // --- ficha ---------------------------------------------------------------------------------------------------
+  var CAMPOS = ['nome', 'fantasia', 'ie', 'telefone', 'email', 'endereco', 'numero', 'complemento', 'bairro', 'cidade', 'obs'];
+
+  function tipoFicha() { var r = document.querySelector('input[name="ptl-tipo"]:checked'); return r ? r.value : 'PJ'; }
+  function aplicarTipo() {
+    var pj = tipoFicha() === 'PJ';
+    $('ptl-l-doc').textContent = pj ? 'CNPJ' : 'CPF';
+    $('ptl-l-nome').innerHTML = (pj ? 'Razão social' : 'Nome') + ' <em>*</em>';
+    $('ptl-campo-fantasia').hidden = !pj;
+    $('ptl-buscar-cnpj').hidden = !pj;
+    $('ptl-doc').maxLength = pj ? 18 : 14;
+    if (!pj) $('ptl-cnae').hidden = true;
+    ajudaDoc(pj ? 'Digite o CNPJ e toque em "Buscar na Receita": o resto da ficha se preenche.' : 'CPF só com números ou com pontos e traço.');
+  }
+  function ajudaDoc(texto, tipo) {
+    var a = $('ptl-doc-ajuda');
+    a.textContent = texto || '';
+    a.className = 'ptl-ajuda' + (tipo === 'erro' ? ' ptl-erro-txt' : tipo === 'alerta' ? ' ptl-alerta-txt' : '');
+    $('ptl-doc').setAttribute('aria-invalid', tipo === 'erro' ? 'true' : 'false');
+  }
+  function ajudaCep(texto, tipo) {
+    var a = $('ptl-cep-ajuda');
+    a.textContent = texto || ''; a.hidden = !texto;
+    a.className = 'ptl-ajuda' + (tipo === 'erro' ? ' ptl-erro-txt' : '');
+  }
+
+  function linhaContato(c) {
+    c = c || {};
+    var div = document.createElement('div');
+    div.className = 'ptl-contato';
+    if (c.id) div.setAttribute('data-id', c.id);
+    var u = 'k' + Math.random().toString(36).slice(2, 8);
+    div.innerHTML =
+      '<div class="ptl-grade">' +
+      '<label class="ptl-campo ptl-k-nome"><span>Nome <em>*</em></span><input type="text" class="ptl-in" data-k="nome" maxlength="80"></label>' +
+      '<label class="ptl-campo ptl-k-cargo"><span>Cargo</span><input type="text" class="ptl-in" data-k="cargo" maxlength="60"></label>' +
+      '<label class="ptl-campo ptl-k-cel"><span>Celular</span><input type="tel" class="ptl-in" data-k="celular" maxlength="40"></label>' +
+      '<label class="ptl-campo ptl-k-mail"><span>E-mail</span><input type="email" class="ptl-in" data-k="email" maxlength="120" spellcheck="false"></label>' +
+      '</div><div class="ptl-contato-pe">' +
+      '<label class="ptl-check" for="' + u + '"><input type="checkbox" id="' + u + '" data-k="comprador"> É quem compra</label>' +
+      '<button type="button" class="ptl-btn ptl-btn-mini ptl-btn-perigo" data-acao="tirar">Tirar contato</button></div>';
+    ['nome', 'cargo', 'celular', 'email'].forEach(function (k) { div.querySelector('[data-k="' + k + '"]').value = c[k] || ''; });
+    div.querySelector('[data-k="comprador"]').checked = !!c.comprador;
+    return div;
+  }
+
+  function preencherFicha(c, contatos) {
+    c = c || {};
+    var tipo = c.tipo === 'PF' ? 'PF' : 'PJ';
+    document.querySelectorAll('input[name="ptl-tipo"]').forEach(function (r) { r.checked = r.value === tipo; });
+    aplicarTipo();
+    $('ptl-doc').value = c.documento ? fmtDoc(tipo, c.documento) : '';
+    CAMPOS.forEach(function (k) { $('ptl-' + k).value = c[k] || ''; });
+    $('ptl-telefone').value = c.telefone ? fmtTel(c.telefone) : '';
+    $('ptl-cep').value = c.cep ? fmtCep(c.cep) : '';
+    $('ptl-status').value = c.status === 'inativo' ? 'inativo' : 'ativo';
+    opcoesSegmento($('ptl-segmento'), c.segmento_id || '', false);
+    var uf = $('ptl-uf');
+    uf.innerHTML = '<option value="">—</option>' + UFS.map(function (u) { return '<option>' + u + '</option>'; }).join('');
+    uf.value = c.uf || '';
+    var sel = $('ptl-vendedora'), fixa = $('ptl-vendedora-fixa');
+    var vend = String(c.vendedora || meuEmail()).toLowerCase();
+    if (souDono()) {
+      var lista = st.equipe.slice();
+      if (vend && !lista.some(function (p) { return p.email === vend; })) lista.push({ email: vend, nome: vend + ' (fora da lista)' });
+      sel.innerHTML = lista.map(function (p) { return '<option value="' + esc(p.email) + '">' + esc(p.nome) + '</option>'; }).join('');
+      sel.value = vend; sel.hidden = false; fixa.hidden = true;
+    } else {
+      sel.hidden = true; sel.innerHTML = ''; fixa.hidden = false;
+      fixa.textContent = vend === meuEmail() ? 'Você (' + (st.situacao && st.situacao.nome || nomeDe(vend)) + ')' : nomeDe(vend);
+    }
+    var box = $('ptl-contatos'); box.innerHTML = '';
+    (contatos || []).forEach(function (k) { box.appendChild(linhaContato(k)); });
+    $('ptl-cnae').hidden = true; $('ptl-cnae').textContent = '';
+    ajudaCep('');
+    document.querySelectorAll('#ptl-form [aria-invalid="true"]').forEach(function (x) { x.setAttribute('aria-invalid', 'false'); });
+  }
+
+  function lerFicha() {
+    var tipo = tipoFicha();
+    var p = { tipo: tipo, documento: soDoc($('ptl-doc').value) || null, status: $('ptl-status').value,
+              segmento_id: $('ptl-segmento').value ? Number($('ptl-segmento').value) : null,
+              cep: soNum($('ptl-cep').value) || null, uf: $('ptl-uf').value || null };
+    CAMPOS.forEach(function (k) { var v = $('ptl-' + k).value; p[k] = k === 'obs' ? (v.trim() || null) : (v.replace(/\s+/g, ' ').trim() || null); });
+    if (tipo === 'PF') p.fantasia = null;
+    if (souDono()) p.vendedora = $('ptl-vendedora').value || null;
+    p.contatos = [];
+    $('ptl-contatos').querySelectorAll('.ptl-contato').forEach(function (d) {
+      var k = { nome: d.querySelector('[data-k="nome"]').value.replace(/\s+/g, ' ').trim(),
+                cargo: d.querySelector('[data-k="cargo"]').value.replace(/\s+/g, ' ').trim() || null,
+                celular: d.querySelector('[data-k="celular"]').value.trim() || null,
+                email: d.querySelector('[data-k="email"]').value.trim().toLowerCase() || null,
+                comprador: d.querySelector('[data-k="comprador"]').checked };
+      if (d.getAttribute('data-id')) k.id = Number(d.getAttribute('data-id'));
+      if (!k.id && !k.nome && !k.cargo && !k.celular && !k.email) return;   // linha nova deixada em branco: ignora
+      p.contatos.push(k);
+    });
+    if (st.ficha && st.ficha.id) { p.id = st.ficha.id; p.alterado_em = st.ficha.alterado_em; }
+    return p;
+  }
+
+  var EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  function validar(p) {
+    if (!p.nome) return { campo: 'ptl-nome', texto: p.tipo === 'PJ' ? 'Falta a razão social.' : 'Falta o nome.' };
+    if (p.documento && !docOk(p.tipo, p.documento)) {
+      return { campo: 'ptl-doc', texto: p.tipo === 'PJ' ? 'CNPJ inválido: confira os números (14 caracteres).' : 'CPF inválido: confira os 11 números.' };
+    }
+    if (p.email && !EMAIL_OK.test(p.email)) return { campo: 'ptl-email', texto: 'O e-mail da empresa não parece certo.' };
+    if (p.cep && p.cep.length !== 8) return { campo: 'ptl-cep', texto: 'O CEP tem 8 números.' };
+    for (var i = 0; i < p.contatos.length; i++) {
+      var k = p.contatos[i], el = $('ptl-contatos').querySelectorAll('.ptl-contato')[i];
+      if (!k.nome) return { el: el && el.querySelector('[data-k="nome"]'), texto: 'Um contato está sem nome.' };
+      if (k.email && !EMAIL_OK.test(k.email)) return { el: el && el.querySelector('[data-k="email"]'), texto: 'O e-mail do contato ' + k.nome + ' não parece certo.' };
+    }
+    return null;
+  }
+
+  // ja existe este CNPJ/CPF? 'meu:<id>' (esta na minha lista) | 'outra' (de outra vendedora) | '' (livre).
+  // O documento que a ficha aberta ja tinha e dela mesma: nao pergunta ao banco (ele acharia a propria ficha).
+  async function docEmUso(doc) {
+    if (!doc) return '';
+    var idAtual = st.ficha && st.ficha.id;
+    var meu = (st.clientes || []).filter(function (c) { return c.documento === doc && c.id !== idAtual; })[0];
+    if (meu) return 'meu:' + meu.id;
+    if (souDono() || (st.ficha && st.ficha.docOriginal === doc)) return '';
+    try {
+      var r = await _supa.rpc('portal_doc_em_uso', { p_doc: doc });
+      return !r.error && r.data === true ? 'outra' : '';
+    } catch (e) { return ''; }
+  }
+  function textoEmUso(uso, tipo) {
+    var nome = tipo === 'PF' ? 'CPF' : 'CNPJ';
+    if (uso.indexOf('meu:') === 0) {
+      var c = (st.clientes || []).filter(function (x) { return String(x.id) === uso.slice(4); })[0];
+      return 'Este ' + nome + ' já está no portal: é o cliente ' + (c ? nomeVisivel(c) : 'nº ' + uso.slice(4)) + '. Abra a ficha dele em vez de criar outro.';
+    }
+    if (souDono()) return 'Este ' + nome + ' já está em outro cliente do portal.';
+    return 'Este ' + nome + ' já está no portal com outra vendedora. Fale com o Vini antes de cadastrar.';
+  }
+
+  async function abrirFicha(id, rascunho) {
+    st.ficha = { id: id || null, alterado_em: null, docOriginal: null };
+    st.sujo = false; desarmar();
+    $('ptl-sujo').hidden = true;
+    avisoFicha('');
+    $('ptl-apagar').hidden = !(id && souDono());
+    $('ptl-rodape-ficha').textContent = '';
+    $('ptl-ficha-titulo').textContent = id ? 'Carregando…' : 'Novo cliente';
+    $('ptl-salvar').disabled = !!id;
+    preencherFicha(rascunho ? { tipo: rascunho.tipo } : null, []);
+    $('ptl-fundo').hidden = false; $('ptl-ficha').hidden = false;
+    document.documentElement.classList.add('ptl-trava');
+    if (!id) {
+      if (rascunho) { preencherFicha(rascunho, rascunho.contatos); st.sujo = true; avisoFicha('A ficha voltou como estava. Confira e toque em Salvar.', 'alerta'); }
+      focoSemTeclado($('ptl-doc'));
+      return;
+    }
+    try {
+      var r = await Promise.all([
+        _supa.from('portal_clientes').select('*').eq('id', id).maybeSingle(),
+        _supa.from('portal_contatos').select('id,nome,cargo,celular,email,comprador').eq('cliente_id', id).order('id')
+      ]);
+      if (!st.ficha || st.ficha.id !== id) return;
+      if (r[0].error || r[1].error) throw (r[0].error || r[1].error);
+      var c = r[0].data;
+      if (!c) { avisoFicha('Este cliente não está mais no portal (pode ter sido apagado ou passado para outra vendedora).', 'erro'); return; }
+      st.ficha.alterado_em = c.alterado_em;
+      st.ficha.docOriginal = c.documento || null;
+      if (rascunho) {
+        preencherFicha(rascunho, rascunho.contatos);
+        st.sujo = true;
+        if (rascunho.alterado_em !== c.alterado_em) {
+          avisoFicha('Atenção: este cliente foi mudado por outra pessoa enquanto o código estava vencido. A ficha mostra o que você tinha digitado; salvar vai por cima.', 'alerta');
+        } else {
+          avisoFicha('A ficha voltou como estava. Confira e toque em Salvar.', 'alerta');
+        }
+      } else {
+        preencherFicha(c, r[1].data || []);
+      }
+      $('ptl-ficha-titulo').textContent = nomeVisivel(c) + ' · nº ' + c.id;
+      var rod = 'Cliente nº ' + c.id + ' · criado por ' + nomeDe(c.criado_por) + ' em ' + quando(c.criado_em);
+      if (c.alterado_em && c.alterado_em !== c.criado_em) rod += ' · última mudança por ' + nomeDe(c.alterado_por) + ' em ' + quando(c.alterado_em);
+      $('ptl-rodape-ficha').textContent = rod;
+      $('ptl-salvar').disabled = false;
+      if (c.tipo !== 'PF' && c.documento) ajudaDoc('Para atualizar com os dados da Receita, toque em "Buscar na Receita".');
+      focoSemTeclado($('ptl-nome'));
+    } catch (e) {
+      avisoFicha('Não deu para abrir a ficha: ' + (e && e.message ? e.message : e), 'erro');
+    }
+  }
+
+  function fecharFicha(forcar) {
+    if (!forcar && st.sujo) {
+      $('ptl-sujo').hidden = false;
+      $('ptl-continuar').focus();
+      return;
+    }
+    st.ficha = null; st.sujo = false; st.consulta++; desarmar();
+    $('ptl-sujo').hidden = true;
+    $('ptl-fundo').hidden = true; $('ptl-ficha').hidden = true;
+    document.documentElement.classList.remove('ptl-trava');
+    avisoFicha('');
+  }
+
+  async function salvar(ev) {
+    ev.preventDefault();
+    if (st.salvando || !st.ficha) return;
+    var p = lerFicha();
+    document.querySelectorAll('#ptl-form [aria-invalid="true"]').forEach(function (x) { x.setAttribute('aria-invalid', 'false'); });
+    var erro = validar(p);
+    if (erro) {
+      avisoFicha(erro.texto, 'erro');
+      var alvo = erro.el || $(erro.campo);
+      if (alvo) { alvo.setAttribute('aria-invalid', 'true'); alvo.focus(); }
+      if (erro.campo === 'ptl-doc') ajudaDoc(erro.texto, 'erro');
+      return;
+    }
+    st.salvando = true; $('ptl-salvar').disabled = true; $('ptl-salvar').textContent = 'Salvando…';
+    try {
+      var uso = await docEmUso(p.documento);
+      if (uso) { avisoFicha(textoEmUso(uso, p.tipo), 'erro'); ajudaDoc(textoEmUso(uso, p.tipo), 'erro'); $('ptl-doc').focus(); return; }
+      var r = await _supa.rpc('portal_salvar_cliente', { p: p });
+      if (r.error) {
+        var c = r.error.code, m = r.error.message || '';
+        if (c === '42501' || /row-level security/i.test(m)) {
+          if (await semPermissao(p)) return;
+          avisoFicha('O banco não deixou salvar com este login.', 'erro'); return;
+        }
+        if (c === '23505') { avisoFicha(textoEmUso('outra', p.tipo), 'erro'); return; }
+        if (c === '40001') {
+          avisoFicha('Outra pessoa salvou este cliente enquanto a ficha estava aberta. Feche e abra de novo para ver a mudança (o que você digitou não foi salvo).', 'erro');
+          return;
+        }
+        if (c === '23514') { avisoFicha('Algum campo não passou na conferência do banco: confira CNPJ/CPF, e-mails, CEP e UF.', 'erro'); return; }
+        if (c === '23503') { avisoFicha('A vendedora escolhida não está na lista do portal.', 'erro'); return; }
+        if (c === 'P0002') { avisoFicha('Este cliente (ou um contato dele) não está mais no portal. Feche e abra de novo.', 'erro'); return; }
+        avisoFicha('Não deu para salvar: ' + m, 'erro');
+        return;
+      }
+      var id = r.data;
+      var novo = !p.id;
+      st.sujo = false;
+      fecharFicha(true);
+      await atualizarUm(id);
+      aviso(novo ? 'Cliente cadastrado (nº ' + id + ').' : 'Ficha salva.', 'ok', 5000);
+    } finally {
+      st.salvando = false; $('ptl-salvar').disabled = false; $('ptl-salvar').textContent = 'Salvar';
+    }
+  }
+
+  // le de novo so o cliente salvo (e o tira da lista se nao e mais visivel, ex.: o dono passou para outra)
+  async function atualizarUm(id) {
+    try {
+      var r = await _supa.from('portal_clientes').select(COLUNAS_LISTA).eq('id', id).maybeSingle();
+      if (r.error) throw r.error;
+      st.clientes = (st.clientes || []).filter(function (c) { return c.id !== id; });
+      if (r.data) st.clientes.push(r.data);
+      renderLista(); renderSegmentos();
+    } catch (e) { carregar(); }
+  }
+
+  // apagar (so o dono): primeiro toque arma, o segundo apaga
+  function desarmar() {
+    clearTimeout(st.armado); st.armado = null;
+    var b = $('ptl-apagar'); if (!b) return;
+    b.classList.remove('ptl-confirma'); b.textContent = 'Apagar cliente';
+  }
+  async function apagar() {
+    if (!st.ficha || !st.ficha.id || !souDono()) return;
+    var b = $('ptl-apagar');
+    if (!st.armado) {
+      b.classList.add('ptl-confirma'); b.textContent = 'Toque de novo para apagar de vez';
+      st.armado = setTimeout(desarmar, 6000);
+      return;
+    }
+    desarmar();
+    var id = st.ficha.id;
+    b.disabled = true;
+    try {
+      var r = await _supa.from('portal_clientes').delete().eq('id', id).select('id');
+      if (r.error) { avisoFicha('Não deu para apagar: ' + r.error.message, 'erro'); return; }
+      if (!r.data || !r.data.length) { await semPermissao(); return; }
+      st.clientes = (st.clientes || []).filter(function (c) { return c.id !== id; });
+      fecharFicha(true);
+      renderLista(); renderSegmentos();
+      aviso('Cliente nº ' + id + ' apagado. Uma cópia dele fica no registro do banco.', 'ok', 6000);
+    } finally { b.disabled = false; }
+  }
+
+  // --- Receita (CNPJ) e CEP pela BrasilAPI ----------------------------------------------------------------------
+  async function pegar(url) {
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var t = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
+    try {
+      return await fetch(url, { signal: ctrl ? ctrl.signal : undefined, credentials: 'omit', referrerPolicy: 'no-referrer',
+                                headers: { Accept: 'application/json' } });
+    } finally { if (t) clearTimeout(t); }
+  }
+  function poe(id, valor, soSeVazio) {
+    var el = $(id);
+    if (valor == null || String(valor).trim() === '') return;
+    if (soSeVazio && el.value.trim()) return;
+    el.value = String(valor).trim();
+  }
+
+  async function buscarCnpj() {
+    if (tipoFicha() !== 'PJ') return;
+    var doc = soDoc($('ptl-doc').value);
+    if (!doc) { ajudaDoc('Digite o CNPJ primeiro.', 'alerta'); $('ptl-doc').focus(); return; }
+    if (!docOk('PJ', doc)) { ajudaDoc('CNPJ inválido: confira os números (14 caracteres).', 'erro'); $('ptl-doc').focus(); return; }
+    $('ptl-doc').value = fmtDoc('PJ', doc);
+    var minha = ++st.consulta, btn = $('ptl-buscar-cnpj');
+    btn.disabled = true; ajudaDoc('Buscando na Receita…');
+    try {
+      var r = await pegar(BRASILAPI + '/cnpj/v1/' + encodeURIComponent(doc));
+      if (minha !== st.consulta) return;
+      if (r.status === 404) { ajudaDoc('A Receita não achou este CNPJ. Confira o número ou preencha a ficha à mão.', 'alerta'); return; }
+      if (r.status === 400) { ajudaDoc('A consulta recusou este CNPJ (número inválido). Confira o número.', 'erro'); return; }
+      if (!r.ok) { ajudaDoc('A consulta da Receita não respondeu agora (erro ' + r.status + '). Preencha à mão ou tente de novo.', 'alerta'); return; }
+      var d = await r.json();
+      if (minha !== st.consulta) return;
+      poe('ptl-nome', d.razao_social);
+      poe('ptl-fantasia', d.nome_fantasia);
+      var tipoLog = String(d.descricao_tipo_de_logradouro || '').trim(), log = String(d.logradouro || '').trim();
+      if (log) poe('ptl-endereco', titulo(tipoLog && semAcento(log).indexOf(semAcento(tipoLog)) !== 0 ? tipoLog + ' ' + log : log));
+      var num = String(d.numero || '').trim();
+      if (num) $('ptl-numero').value = /^s\/?n$/i.test(num) ? 'S/N' : num;
+      poe('ptl-complemento', d.complemento ? titulo(d.complemento) : '');
+      poe('ptl-bairro', d.bairro ? titulo(d.bairro) : '');
+      poe('ptl-cidade', d.municipio ? titulo(d.municipio) : '');
+      if (d.uf && UFS.indexOf(String(d.uf).toUpperCase()) >= 0) $('ptl-uf').value = String(d.uf).toUpperCase();
+      if (d.cep) $('ptl-cep').value = fmtCep(d.cep);
+      if (d.ddd_telefone_1) poe('ptl-telefone', fmtTel(d.ddd_telefone_1), true);
+      if (d.email) poe('ptl-email', String(d.email).toLowerCase(), true);
+      if (d.cnae_fiscal_descricao) { $('ptl-cnae').textContent = 'Atividade na Receita: ' + d.cnae_fiscal_descricao; $('ptl-cnae').hidden = false; }
+      st.sujo = true;
+      var sit = String(d.descricao_situacao_cadastral || '').toUpperCase();
+      if (sit && sit !== 'ATIVA') ajudaDoc('Atenção: na Receita esta empresa está ' + sit + '. Os dados foram preenchidos; confira antes de salvar.', 'alerta');
+      else ajudaDoc('Dados da Receita preenchidos' + (sit ? ' (empresa ATIVA)' : '') + '. Confira antes de salvar.');
+      var uso = await docEmUso(doc);
+      if (minha === st.consulta && uso) ajudaDoc(textoEmUso(uso, 'PJ'), 'erro');
+    } catch (e) {
+      if (minha !== st.consulta) return;
+      ajudaDoc(e && e.name === 'AbortError' ? 'A consulta da Receita demorou demais. Preencha à mão ou tente de novo.'
+                                            : 'Não deu para consultar a Receita agora (sem internet?). Preencha à mão ou tente de novo.', 'alerta');
+    } finally { btn.disabled = false; }
+  }
+
+  async function buscarCep() {
+    var cep = soNum($('ptl-cep').value);
+    if (cep.length !== 8) { ajudaCep('O CEP tem 8 números.', 'erro'); $('ptl-cep').focus(); return; }
+    $('ptl-cep').value = fmtCep(cep);
+    var minha = ++st.consulta, btn = $('ptl-buscar-cep');
+    btn.disabled = true; ajudaCep('Buscando o CEP…');
+    try {
+      var r = await pegar(BRASILAPI + '/cep/v1/' + cep);
+      if (minha !== st.consulta) return;
+      if (r.status === 404) { ajudaCep('CEP não encontrado. Confira ou preencha o endereço à mão.', 'erro'); return; }
+      if (!r.ok) { ajudaCep('A consulta do CEP não respondeu agora (erro ' + r.status + '). Preencha à mão.', 'erro'); return; }
+      var d = await r.json();
+      if (minha !== st.consulta) return;
+      poe('ptl-endereco', d.street);
+      poe('ptl-bairro', d.neighborhood);
+      poe('ptl-cidade', d.city);
+      if (d.state && UFS.indexOf(String(d.state).toUpperCase()) >= 0) $('ptl-uf').value = String(d.state).toUpperCase();
+      st.sujo = true;
+      ajudaCep(d.street ? 'Endereço preenchido. Falta o número.' : 'Cidade preenchida (este CEP não tem rua própria).');
+      $('ptl-numero').focus();
+    } catch (e) {
+      if (minha !== st.consulta) return;
+      ajudaCep('Não deu para consultar o CEP agora. Preencha o endereço à mão.', 'erro');
+    } finally { btn.disabled = false; }
+  }
+
+  // --- limpar (sair da aba, sair do login) ------------------------------------------------------------------------
+  function limpar() {
+    st.pedido++; st.consulta++;
+    if ($('ptl-ficha') && !$('ptl-ficha').hidden) fecharFicha(true);
+    st.rascunho = null;
+    if ($('ptl-lista')) $('ptl-lista').innerHTML = '';
+    if ($('ptl-contagem')) $('ptl-contagem').textContent = '';
+    if ($('ptl-segs')) $('ptl-segs').innerHTML = '';
+    if ($('ptl-codigo')) mostra(null);
+    aviso('');
+  }
+  function zerar() {
+    limpar();
+    st.situacao = null; st.fator = null; st.clientes = null; st.segmentos = []; st.equipe = []; st.carregadoEm = 0;
+    st.mostrar = MOSTRA;
+    if ($('ptl-busca')) $('ptl-busca').value = '';
+    var sec = $('secao-portal'); if (sec) sec.style.display = 'none';
+    var btn = $('btnPortal'); if (btn) { btn.classList.remove('ativo'); btn.style.display = 'none'; }
+  }
+
+  function ligar() {
+    $('ptl-codigo-form').addEventListener('submit', confirmarCodigo);
+    $('ptl-novo').addEventListener('click', function () { abrirFicha(null); });
+    var espera = null;
+    $('ptl-busca').addEventListener('input', function () {
+      clearTimeout(espera); espera = setTimeout(function () { st.mostrar = MOSTRA; renderLista(); }, 120);
+    });
+    ['ptl-f-status', 'ptl-f-segmento', 'ptl-f-vendedora'].forEach(function (id) {
+      $(id).addEventListener('change', function () { st.mostrar = MOSTRA; renderLista(); });
+    });
+    $('ptl-lista').addEventListener('click', function (ev) {
+      if (ev.target.closest('#ptl-mais')) { st.mostrar += MOSTRA; renderLista(); return; }
+      var it = ev.target.closest('.ptl-item'); if (it) abrirFicha(Number(it.getAttribute('data-id')));
+    });
+    $('ptl-seg-form').addEventListener('submit', criarSegmento);
+    $('ptl-segs').addEventListener('click', acaoSegmento);
+    // ficha
+    $('ptl-form').addEventListener('submit', salvar);
+    $('ptl-form').addEventListener('input', function (ev) {
+      if (ev.target.id === 'ptl-codigo-in') return;
+      st.sujo = true;
+      if (ev.target.id === 'ptl-doc') { ajudaDoc(tipoFicha() === 'PJ' ? 'Toque em "Buscar na Receita" para preencher o resto.' : ''); }
+    });
+    $('ptl-form').addEventListener('change', function (ev) {
+      st.sujo = true;
+      if (ev.target.name === 'ptl-tipo') aplicarTipo();
+    });
+    $('ptl-doc').addEventListener('blur', function () {
+      var d = soDoc($('ptl-doc').value); if (!d) return;
+      var t = tipoFicha();
+      $('ptl-doc').value = fmtDoc(t, d);
+      if (!docOk(t, d)) ajudaDoc(t === 'PJ' ? 'CNPJ inválido: confira os números (14 caracteres).' : 'CPF inválido: confira os 11 números.', 'erro');
+    });
+    $('ptl-doc').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); if (tipoFicha() === 'PJ') buscarCnpj(); }
+    });
+    $('ptl-cep').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); buscarCep(); } });
+    $('ptl-cep').addEventListener('blur', function () { var c = soNum($('ptl-cep').value); if (c.length === 8) $('ptl-cep').value = fmtCep(c); });
+    $('ptl-telefone').addEventListener('blur', function () { $('ptl-telefone').value = fmtTel($('ptl-telefone').value); });
+    $('ptl-contatos').addEventListener('focusout', function (ev) {
+      if (ev.target.getAttribute('data-k') === 'celular') ev.target.value = fmtTel(ev.target.value);
+    });
+    $('ptl-buscar-cnpj').addEventListener('click', buscarCnpj);
+    $('ptl-buscar-cep').addEventListener('click', buscarCep);
+    $('ptl-add-contato').addEventListener('click', function () {
+      var d = linhaContato({}); $('ptl-contatos').appendChild(d); st.sujo = true;
+      d.querySelector('[data-k="nome"]').focus();
+    });
+    $('ptl-contatos').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-acao="tirar"]'); if (!b) return;
+      var d = b.closest('.ptl-contato'); if (d) { d.remove(); st.sujo = true; }
+    });
+    $('ptl-fechar').addEventListener('click', function () { fecharFicha(false); });
+    $('ptl-cancelar').addEventListener('click', function () { fecharFicha(false); });
+    $('ptl-fundo').addEventListener('click', function () { fecharFicha(false); });
+    $('ptl-descartar').addEventListener('click', function () { fecharFicha(true); });
+    $('ptl-continuar').addEventListener('click', function () { $('ptl-sujo').hidden = true; });
+    $('ptl-apagar').addEventListener('click', apagar);
+    $('ptl-ficha').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') { ev.preventDefault(); fecharFicha(false); return; }
+      if (ev.key !== 'Tab') return;
+      var f = [].slice.call($('ptl-ficha').querySelectorAll('button, input, select, textarea, a[href]'))
+        .filter(function (x) { return !x.disabled && x.offsetParent !== null; });
+      if (!f.length) return;
+      var i = f.indexOf(document.activeElement);
+      if (ev.shiftKey && i <= 0) { ev.preventDefault(); f[f.length - 1].focus(); }
+      else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); }
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible' || modoAtual !== 'portal' || !st.clientes || !$('ptl-ficha').hidden) return;
+      if (Date.now() - st.carregadoEm > 5 * 60000) carregar();
+    });
+  }
+
+  // --- encaixe no painel (embrulha 3 funcoes que ja existem) ---------------------------------------------------
+  var _setModo = window.setModo, _aplicarPermissoes = window.aplicarPermissoes, _fazerLogout = window.fazerLogout;
+
+  window.setModo = function (modo) {
+    var sec = $('secao-portal'), btn = $('btnPortal');
+    if (modo === 'portal') {
+      // as outras abas saem da tela do jeito delas (o Financeiro e a Agenda limpam os dados); depois o Portal assume
+      var r = _setModo.apply(this, arguments);
+      modoAtual = 'portal';
+      ['btnRapido', 'btnAvancado', 'btnCostura', 'btnCostureiras', 'btnAgenda', 'btnFinanceiro'].forEach(function (id) {
+        var b = $(id); if (b) b.classList.remove('ativo');
+      });
+      if (btn) btn.classList.add('ativo');
+      document.querySelectorAll('.card.avancado').forEach(function (c) { c.classList.remove('visivel'); });
+      ['secao-costura', 'secao-costureiras', 'card-busca', 'secao-agenda', 'secao-financeiro'].forEach(function (id) {
+        var x = $(id); if (x) x.style.display = 'none';
+      });
+      var res = $('resultado'); if (res) res.innerHTML = '';
+      if (sec) sec.style.display = 'block';
+      abrir();
+      return r;
+    }
+    if (sec) sec.style.display = 'none';
+    if (btn) btn.classList.remove('ativo');
+    limpar();   // nada de cliente fica na tela de outra aba
+    return _setModo.apply(this, arguments);
+  };
+
+  window.aplicarPermissoes = function () {
+    var r = _aplicarPermissoes.apply(this, arguments);
+    var btn = $('btnPortal');
+    lerSituacao().then(function (s) {
+      st.situacao = s;
+      var tem = abertoPara(s);
+      if (btn) btn.style.display = tem ? '' : 'none';
+      if (!tem && modoAtual === 'portal') {
+        window.setModo(temPermissao('produtos') ? 'rapido' : (temPermissao('costura') ? 'costura' : 'rapido'));
+      } else if (tem && (modoAtual === 'rapido' || modoAtual === 'avancado') && !temPermissao('produtos') &&
+                 !temPermissao('costura') && !temPermissao('agenda')) {
+        window.setModo('portal');   // quem so tem o Portal cai direto nele
+      }
+    });
+    return r;
+  };
+
+  window.fazerLogout = async function () {
+    zerar();
+    if (modoAtual === 'portal') { try { _setModo('rapido'); } catch (e) { /* tela de login cobre tudo */ } }
+    return _fazerLogout.apply(this, arguments);
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
+  window.__portal = { versao: '1.0', docOk: docOk, fmtDoc: fmtDoc, titulo: titulo, fmtTel: fmtTel,
+                      estado: function () { return { clientes: st.clientes ? st.clientes.length : null, dono: souDono(), ficha: !!st.ficha }; } };
+})();
+</script>
 <script id="menu-isis-js">
-/* ===== Menu do painel (Menu 1.0 de 22/11/2026) =====
+/* ===== Menu do painel (Menu 1.0 de 22/11/2026; 1.1 de 20/12/2026: o grupo Portal de Pedidos, protegido como o Financeiro) =====
    Quem tem acesso a mais de uma area (Financeiro, Precos, Fabrica) ganha o botao "Menu" no cabecalho, e a
    fileira de abas passa a mostrar so as abas da area aberta. Quem tem uma area so (as vendedoras) ve o painel
    como antes. Nao muda dados nem permissoes: le quais botoes de aba o proprio painel deixou visiveis.
@@ -9506,13 +10784,16 @@ function moldeResumoPrint() {
     'mn-fabrica': '<path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1M12 18h1M7 18h1"/>',
     'mn-calendario': '<path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
     'mn-pessoas': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
-    'mn-cadeado': '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
+    'mn-cadeado': '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    'mn-prancheta': '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/>'
   };
   // a ordem aqui e a ordem do menu: o Financeiro vem primeiro
   var GRUPOS = [
     { id: 'financeiro', titulo: 'Financeiro', icone: 'mn-carteira', itens: [
       { ir: 'fin:boletos', nome: 'Boletos a pagar', icone: 'mn-recibo', botao: 'btnFinanceiro' },
       { ir: 'fin:rep', nome: 'Representantes', icone: 'mn-maleta', botao: 'btnFinanceiro' }] },
+    { id: 'portal', titulo: 'Portal de Pedidos', icone: 'mn-prancheta', itens: [
+      { ir: 'portal', nome: 'Clientes', icone: 'mn-pessoas', botao: 'btnPortal' }] },
     { id: 'precos', titulo: 'Preços', icone: 'mn-etiqueta', itens: [
       { ir: 'rapido', nome: 'Preços Rápidos', icone: '#icon-badge-dollar', botao: 'btnRapido' },
       { ir: 'avancado', nome: 'Preços Avançados', icone: '#icon-sliders', botao: 'btnAvancado' }] },
@@ -9521,8 +10802,9 @@ function moldeResumoPrint() {
       { ir: 'costura', nome: 'Costura', icone: '#icon-scissors', botao: 'btnCostura' },
       { ir: 'agenda', nome: 'Agenda da Fábrica', icone: 'mn-calendario', botao: 'btnAgenda' }] }
   ];
-  var GRUPO_DO_MODO = { financeiro: 'financeiro', rapido: 'precos', avancado: 'precos', agenda: 'fabrica', costura: 'fabrica',
+  var GRUPO_DO_MODO = { financeiro: 'financeiro', portal: 'portal', rapido: 'precos', avancado: 'precos', agenda: 'fabrica', costura: 'fabrica',
                         costureiras: 'fabrica' };
+  var PROTEGIDO = { financeiro: true, portal: true };   // 1.1: os grupos que pedem o codigo do celular
   var BOTOES = {};
   GRUPOS.forEach(function (g) {
     BOTOES[g.id] = g.itens.map(function (i) { return i.botao; }).filter(function (b, k, l) { return l.indexOf(b) === k; });
@@ -9646,9 +10928,9 @@ function moldeResumoPrint() {
       '<button type="button" class="menu-fechar" id="menu-fechar" aria-label="Fechar o menu">' + icone('mn-x') + '</button></div>' +
       '<nav aria-label="Áreas do painel">';
     GRUPOS.forEach(function (g) {
-      html += '<div class="menu-grupo' + (g.id === 'financeiro' ? ' menu-grupo-fin' : '') + '" data-grupo="' + g.id + '">' +
+      html += '<div class="menu-grupo' + (PROTEGIDO[g.id] ? ' menu-grupo-fin' : '') + '" data-grupo="' + g.id + '">' +
         '<div class="menu-grupo-titulo">' + icone(g.icone) + '<span>' + g.titulo + '</span>' +
-        (g.id === 'financeiro' ? '<span class="menu-tranca" title="Pede o código do celular">' + icone('mn-cadeado') +
+        (PROTEGIDO[g.id] ? '<span class="menu-tranca" title="Pede o código do celular">' + icone('mn-cadeado') +
           'protegido</span>' : '') + '</div>';
       g.itens.forEach(function (i) {
         html += '<button type="button" class="menu-item" data-ir="' + i.ir + '" data-botao="' + i.botao + '">' +

@@ -2242,6 +2242,54 @@ html.ptl-trava { overflow:hidden; }
 @media print {
   .ptl-acoes, #ptl-codigo, .ptl-filtros { display:none !important; }
 }
+/* 2.1: pedidos antigos do SuasVendas na ficha e o "Trazer do SuasVendas" em Ajustes */
+.ptl-sv-lista { display:flex; flex-direction:column; border:1px solid var(--ptl-linha); border-radius:12px; overflow:hidden; }
+.ptl-sv-item { border-top:1px solid var(--ptl-linha); background:#fff; }
+.ptl-sv-item:first-child { border-top:0; }
+.ptl-sv-item > summary { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:4px 10px; align-items:center;
+  padding:9px 12px; cursor:pointer; list-style:none; font-size:.86rem; }
+.ptl-sv-item > summary::-webkit-details-marker { display:none; }
+.ptl-sv-item > summary:hover { background:var(--ptl-fundo); }
+.ptl-sv-item > summary:focus-visible { outline:3px solid var(--ptl-rosa); outline-offset:-3px; }
+.ptl-sv-item[open] > summary { background:var(--ptl-fundo); }
+.ptl-sv-linha { color:var(--ptl-cinza); font-size:.8rem; overflow-wrap:anywhere; }
+.ptl-sv-corpo { padding:4px 12px 10px; background:var(--ptl-fundo); }
+.ptl-sv-itens { width:100%; min-width:0; border-collapse:collapse; font-size:.8rem; font-variant-numeric:tabular-nums; }
+.ptl-sv-itens th { text-align:left; font-size:.72rem; color:var(--ptl-cinza); font-weight:700; padding:4px 6px; border-bottom:1px solid var(--ptl-linha); }
+.ptl-sv-itens td { padding:4px 6px; border-bottom:1px solid var(--ptl-linha); vertical-align:top; overflow-wrap:anywhere; }
+.ptl-sv-itens td:not(:first-child), .ptl-sv-itens th:not(:first-child) { text-align:right; white-space:nowrap; }
+.ptl-sv-obs { white-space:pre-wrap; }
+.ptl-tr-como { margin:0 0 12px; font-size:.86rem; }
+.ptl-tr-como > summary { cursor:pointer; font-weight:700; color:var(--ptl-marinho); }
+.ptl-tr-passos { margin:8px 0 0; padding-left:20px; line-height:1.55; color:#334155; }
+.ptl-tr-passos li { margin:0 0 6px; }
+.ptl-tr-escolher { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; }
+.ptl-tr-desde { width:180px; }
+.ptl-tr-arquivos { display:flex; flex-direction:column; gap:6px; margin:12px 0 0; }
+.ptl-tr-arq { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:.84rem; color:#334155; }
+.ptl-tr-arq b { color:var(--ptl-tinta); }
+.ptl-tr-mapa { margin:14px 0 0; display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:10px 12px; }
+.ptl-tr-contas { margin:14px 0 0; display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:10px; }
+.ptl-tr-caixa { border:1px solid var(--ptl-linha); border-radius:12px; padding:10px 12px; background:var(--ptl-fundo); }
+.ptl-tr-caixa h4 { margin:0 0 6px; font-size:.84rem; font-weight:800; color:var(--ptl-tinta); }
+.ptl-tr-caixa ul { margin:0; padding:0; list-style:none; font-size:.82rem; line-height:1.6; color:#334155; }
+.ptl-tr-caixa li b { font-variant-numeric:tabular-nums; color:var(--ptl-tinta); }
+.ptl-tr-alerta { color:var(--ptl-at); font-weight:600; }
+.ptl-tr-resultado { margin:12px 0 0; }
+.ptl-tr-resultado ul { margin:6px 0 0; padding-left:18px; font-size:.8rem; color:#334155; line-height:1.5; max-height:240px; overflow:auto; }
+.ptl-tr-ultimas { margin:12px 0 0; display:flex; flex-direction:column; gap:6px; }
+.ptl-tr-lote { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:.8rem; color:var(--ptl-cinza); }
+@media (max-width: 760px) {
+  .ptl-sv-itens thead { display:none; }
+  .ptl-sv-itens, .ptl-sv-itens tbody { display:block; width:100%; }
+  .ptl-sv-itens tr { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:2px 8px; padding:6px 0; border-bottom:1px solid var(--ptl-linha); }
+  .ptl-sv-itens td, .ptl-sv-itens td:not(:first-child) { display:block; border:0; padding:0; text-align:left; white-space:normal; }
+  .ptl-sv-itens td:first-child { grid-column:1 / -1; font-weight:700; color:var(--ptl-tinta); }
+  .ptl-sv-itens td:nth-child(2)::before { content:'Qtd '; color:var(--ptl-cinza); }
+  .ptl-sv-itens td:nth-child(3)::before { content:'Preço '; color:var(--ptl-cinza); }
+  .ptl-sv-itens td:nth-child(4)::before { content:'Total '; color:var(--ptl-cinza); }
+  .ptl-tr-desde { width:100%; }
+}
 </style>
 </head>
 <body>
@@ -2800,6 +2848,37 @@ html.ptl-trava { overflow:hidden; }
         <input type="file" id="ptl-aj-modelo-in" accept="application/pdf,image/jpeg,image/png" multiple hidden>
         <button type="button" class="ptl-btn" id="ptl-aj-modelo-por">Trocar as páginas 1 e 2</button>
       </div>
+      <!-- 2.1: Trazer do SuasVendas (so o Vini; os arquivos sao lidos aqui no navegador) -->
+      <div class="card" id="ptl-tr" hidden>
+        <h3 class="ptl-h3">Trazer do SuasVendas <span class="ptl-cadeado">só você vê</span></h3>
+        <p class="ptl-txt">Os clientes (com os contatos) e os pedidos dos últimos 2 anos. Os pedidos antigos ficam na ficha do cliente só para consultar: sem comissão, sem número novo, ninguém muda. Os arquivos são lidos aqui no seu navegador e não sobem para lugar nenhum. Primeiro o portal confere e mostra as contas; só grava quando você tocar em Importar.</p>
+        <details class="ptl-tr-como">
+          <summary>Como exportar do SuasVendas (até 4 arquivos CSV)</summary>
+          <ol class="ptl-tr-passos">
+            <li><b>Clientes</b>: na lista de Clientes, "Personalizar Colunas", adicione CNPJ, Vendedor, Nome Fantasia, Bairro, CEP, E-mail, Inscrição Estadual, Observações e WhatsApp, e salve. Depois "Relatório Rápido" e CSV. Isso muda a lista de quem está logado no SuasVendas; no fim, "Restaurar Padrões" volta como era.</li>
+            <li><b>Contatos</b> (se quiser): na lista de Contatos, adicione as colunas CNPJ e Cargo; depois "Relatório Rápido" e CSV.</li>
+            <li><b>Pedidos</b>: em Pedidos, aba "Todos Pedidos", "Relatório Rápido" e CSV.</li>
+            <li><b>Bolsas de cada pedido</b>: Relatórios, "Produtos Vendidos", período dos últimos 2 anos, Filtrar e CSV.</li>
+          </ol>
+          <p class="ptl-miudo">Depois de importar, apague esses arquivos da pasta Downloads.</p>
+        </details>
+        <div class="ptl-tr-escolher">
+          <input type="file" id="ptl-tr-in" accept=".csv,text/csv" multiple hidden>
+          <button type="button" class="ptl-btn" id="ptl-tr-escolher">Escolher os arquivos CSV</button>
+          <label class="ptl-campo ptl-tr-desde"><span>Pedidos a partir de</span><input type="date" id="ptl-tr-desde" class="ptl-in"></label>
+        </div>
+        <div id="ptl-tr-arquivos" class="ptl-tr-arquivos" aria-live="polite"></div>
+        <div id="ptl-tr-mapa" class="ptl-tr-mapa" hidden></div>
+        <div id="ptl-tr-contas" class="ptl-tr-contas" hidden></div>
+        <div class="ptl-aj-pe">
+          <span class="ptl-miudo" id="ptl-tr-situacao" aria-live="polite"></span>
+          <span class="ptl-espaco"></span>
+          <button type="button" class="ptl-btn" id="ptl-tr-limpar" hidden>Tirar os arquivos</button>
+          <button type="button" class="ptl-btn ptl-btn-pri" id="ptl-tr-importar" hidden>Importar</button>
+        </div>
+        <div id="ptl-tr-resultado" class="ptl-tr-resultado" hidden></div>
+        <div id="ptl-tr-ultimas" class="ptl-tr-ultimas"></div>
+      </div>
     </div>
 
     <div class="ptl-fundo" id="ptl-fundo" hidden></div>
@@ -2922,6 +3001,12 @@ html.ptl-trava { overflow:hidden; }
           <div class="ptl-bloco">
             <div class="ptl-bloco-titulo">Observações</div>
             <textarea id="ptl-obs" class="ptl-area" maxlength="2000" aria-label="Observações"></textarea>
+          </div>
+
+          <div class="ptl-bloco" id="ptl-sv" hidden>
+            <div class="ptl-bloco-titulo">Pedidos antigos (SuasVendas)</div>
+            <p class="ptl-ajuda ptl-ajuda-bloco" id="ptl-sv-resumo"></p>
+            <div class="ptl-sv-lista" id="ptl-sv-lista"></div>
           </div>
           <p class="ptl-rodape-ficha" id="ptl-rodape-ficha"></p>
         </div>
@@ -10151,7 +10236,8 @@ function moldeResumoPrint() {
 </script>
 <script id="portal-isis-js">
 /* ===== Portal de Pedidos (bloco novo) - 1.0 de 20/12/2026 (Etapa 2: Clientes); 2.0 (Etapa 3: Orcamentos, Pedidos e
-   Ajustes, nas abas do Portal; o codigo destas abas fica no bloco "Orcamentos e Pedidos" logo abaixo) =====
+   Ajustes, nas abas do Portal; o codigo destas abas fica no bloco "Orcamentos e Pedidos" logo abaixo); 2.1 (Etapa 4:
+   os pedidos antigos do SuasVendas na ficha do cliente, so para ler; o "Trazer do SuasVendas" e o bloco do fim) =====
    O lugar das vendedoras no painel, no lugar do SuasVendas (pedido do Vini em 20/12). Este bloco: as abas do Portal, o
    codigo do celular e as fichas dos clientes (lista com busca sem acento, ficha PJ/PF, contatos, segmento).
    - Cada vendedora ve e muda so os clientes dela. O dono (o Vini) ve e muda todos, troca a vendedora, apaga e mantem a
@@ -10765,6 +10851,7 @@ function moldeResumoPrint() {
     avisoFicha('');
     $('ptl-apagar').hidden = !(id && souDono());
     $('ptl-rodape-ficha').textContent = '';
+    $('ptl-sv').hidden = true; $('ptl-sv-lista').innerHTML = ''; $('ptl-sv-resumo').textContent = '';
     $('ptl-ficha-titulo').textContent = id ? 'Carregando…' : 'Novo cliente';
     $('ptl-salvar').disabled = !!id;
     preencherFicha(rascunho ? { tipo: rascunho.tipo } : null, []);
@@ -10802,11 +10889,54 @@ function moldeResumoPrint() {
       if (c.alterado_em && c.alterado_em !== c.criado_em) rod += ' · última mudança por ' + nomeDe(c.alterado_por) + ' em ' + quando(c.alterado_em);
       $('ptl-rodape-ficha').textContent = rod;
       $('ptl-salvar').disabled = false;
+      historico(id);
       if (c.tipo !== 'PF' && c.documento) ajudaDoc('Para atualizar com os dados da Receita, toque em "Buscar na Receita".');
       focoSemTeclado($('ptl-nome'));
     } catch (e) {
       avisoFicha('Não deu para abrir a ficha: ' + (e && e.message ? e.message : e), 'erro');
     }
+  }
+
+  // --- 2.1: pedidos antigos do SuasVendas (historico, so para ler; quem ve o cliente ve o historico dele) ------------
+  var COLS_SV = 'sv_numero,data_venda,previsao_entrega,tipo_sv,situacao_sv,vendedora_sv,valor,frete,qtd_bolsas,obs,' +
+                'portal_sv_itens(ordem,codigo,produto,qtd,preco_unit,total)';
+  function dinheiro(v) {
+    return v == null || v === '' ? '' : 'R$\u00a0' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function qtdBr(v) { return v == null || v === '' ? '' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 }); }
+  function dataBr(d) { d = String(d || ''); return d.length >= 10 ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''; }
+  async function historico(id) {
+    try {
+      var r = await _supa.from('portal_sv_pedidos').select(COLS_SV).eq('cliente_id', id)
+        .order('data_venda', { ascending: false }).order('sv_numero', { ascending: false }).limit(300);
+      // sem historico (ou o SQL 13 ainda nao esta no banco): o bloco fica escondido e a ficha segue normal
+      if (!st.ficha || st.ficha.id !== id || r.error || !r.data || !r.data.length) return;
+      renderHistorico(r.data);
+      $('ptl-sv').hidden = false;
+    } catch (e) { /* sem historico */ }
+  }
+  function renderHistorico(lista) {
+    var total = lista.reduce(function (s, h) { return s + (Number(h.valor) || 0); }, 0);
+    $('ptl-sv-resumo').textContent = lista.length + (lista.length === 1 ? ' pedido' : ' pedidos') + ' de ' +
+      dataBr(lista[lista.length - 1].data_venda) + ' a ' + dataBr(lista[0].data_venda) + ' · ' + dinheiro(total) +
+      '. Só para consultar: vieram do SuasVendas na troca e não contam comissão.';
+    $('ptl-sv-lista').innerHTML = lista.map(function (h) {
+      var itens = (h.portal_sv_itens || []).slice().sort(function (a, b) { return a.ordem - b.ordem; });
+      var linha = [dataBr(h.data_venda), h.vendedora_sv, h.qtd_bolsas != null ? qtdBr(h.qtd_bolsas) + (Number(h.qtd_bolsas) === 1 ? ' item' : ' itens') : '',
+                   h.situacao_sv || (h.tipo_sv && h.tipo_sv !== 'Pedido' ? h.tipo_sv : '')].filter(Boolean).join(' · ');
+      var pe = [h.frete ? 'Frete ' + dinheiro(h.frete) : '', h.previsao_entrega ? 'Previsão de entrega ' + dataBr(h.previsao_entrega) : '']
+        .filter(Boolean).join(' · ');
+      return '<details class="ptl-sv-item"><summary><span class="ptl-item-num">SV ' + esc(h.sv_numero) + '</span>' +
+        '<span class="ptl-sv-linha">' + esc(linha) + '</span><span class="ptl-item-valor">' + esc(dinheiro(h.valor)) + '</span></summary>' +
+        '<div class="ptl-sv-corpo">' + (itens.length ?
+          '<table class="ptl-sv-itens"><thead><tr><th>Bolsa</th><th>Qtd</th><th>Preço</th><th>Total</th></tr></thead><tbody>' +
+          itens.map(function (i) {
+            return '<tr><td>' + esc((i.codigo ? i.codigo + ' · ' : '') + i.produto) + '</td><td>' + esc(qtdBr(i.qtd)) + '</td><td>' +
+              esc(dinheiro(i.preco_unit)) + '</td><td>' + esc(dinheiro(i.total)) + '</td></tr>';
+          }).join('') + '</tbody></table>' : '<p class="ptl-ajuda">Sem a lista de bolsas deste pedido.</p>') +
+        (pe ? '<p class="ptl-ajuda">' + esc(pe) + '</p>' : '') +
+        (h.obs ? '<p class="ptl-ajuda ptl-sv-obs">' + esc(h.obs) + '</p>' : '') + '</div></details>';
+    }).join('');
   }
 
   function fecharFicha(forcar) {
@@ -10818,6 +10948,7 @@ function moldeResumoPrint() {
     st.ficha = null; st.sujo = false; st.consulta++; desarmar();
     $('ptl-sujo').hidden = true;
     $('ptl-fundo').hidden = true; $('ptl-ficha').hidden = true;
+    $('ptl-sv').hidden = true; $('ptl-sv-lista').innerHTML = ''; $('ptl-sv-resumo').textContent = '';
     document.documentElement.classList.remove('ptl-trava');
     avisoFicha('');
   }
@@ -11185,11 +11316,14 @@ function moldeResumoPrint() {
       }
       return false;
     },
-    atualizarCliente: atualizarUm
+    atualizarCliente: atualizarUm,
+    // 2.1: o que o bloco "Trazer do SuasVendas" usa daqui
+    docOk: docOk, UFS: UFS, modulo: function (aba) { return MODULOS[aba]; },
+    recarregarClientes: async function () { st.clientes = await lerClientes(); st.carregadoEm = Date.now(); return st.clientes; }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
-  window.__portal = { versao: '2.0', docOk: docOk, fmtDoc: fmtDoc, titulo: titulo, fmtTel: fmtTel,
+  window.__portal = { versao: '2.1', docOk: docOk, fmtDoc: fmtDoc, titulo: titulo, fmtTel: fmtTel,
                       estado: function () { return { clientes: st.clientes ? st.clientes.length : null, dono: souDono(), ficha: !!st.ficha, aba: st.aba }; } };
 })();
 /* ===== Portal de Pedidos 2.0 - bloco Orcamentos e Pedidos (Etapa 3, 20/12/2026) =====
@@ -13351,6 +13485,562 @@ function moldeResumoPrint() {
   }
 
   window.__ptlPdf = { versao: '2.0', proposta: proposta, fabrica: fabrica, carregarLib: carregarLib, _tx: tx };
+})();
+/* ===== Portal de Pedidos 2.1 - bloco "Trazer do SuasVendas" (Etapa 4, 20/12/2026) =====
+   So o dono (o Vini), no fim da aba Ajustes. Le aqui no navegador os CSV que ele exportou do SuasVendas (Clientes,
+   Contatos, Pedidos e "Produtos Vendidos"), mostra as contas ANTES de gravar e so grava quando ele toca em Importar,
+   pelas funcoes do SQL 13 (portal_sv_*), em remessas. O arquivo nao sobe para lugar nenhum: so as linhas arrumadas.
+   Decidido pelo Vini em 20/12: todos os clientes entram ativos; os da Jaiele ficam com ele; os pedidos dos ultimos
+   2 anos entram como historico (so para ler, na ficha do cliente; sem comissao, sem numero novo).
+   - Cliente com o mesmo CNPJ/CPF de um que ja esta no portal nao entra (nada do que ja esta la muda). Sem documento:
+     o mesmo nome + cidade + UF + telefone conta como o mesmo cliente. Por isso importar de novo nao duplica.
+   - CNPJ/CPF ou e-mail que nao confere com a regra do portal: o cliente entra sem ele e o texto do SuasVendas vai para
+     as observacoes (nada se perde).
+   - O pedido acha o cliente pelo CNPJ/CPF; sem isso, pelo nome (ou nome fantasia), so se houver um so com esse nome.
+   - Depois de importar, a tela esquece os arquivos; "Desfazer esta importacao" tira o que ela trouxe (o banco recusa
+     se algum desses clientes ja foi mudado no portal). */
+(function () {
+  'use strict';
+  var N = window.__ptlNucleo;
+  if (!N) return;
+  var $ = N.$, esc = N.esc, semAcento = N.semAcento, soDoc = N.soDoc, soNum = N.soNum;
+  var REMESSA_CLI = 200, REMESSA_PED = 150, MOSTRA_PROBLEMAS = 80;   // remessas pequenas: cada chamada fica bem abaixo do limite de tempo do banco
+  var EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  var NOME_TIPO = { clientes: 'Clientes', contatos: 'Contatos', pedidos: 'Pedidos', itens: 'Bolsas de cada pedido' };
+  var ts = { arqs: {}, mapa: {}, plano: null, ocupado: false, armado: null, lidos: 0 };
+
+  // --- ler o CSV -------------------------------------------------------------------------------------------------
+  function decodificar(buf) {   // UTF-8 (o SuasVendas manda assim, sem BOM); se nao for UTF-8, Windows-1252 (Excel)
+    var u8 = new Uint8Array(buf);
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(u8).replace(/^\ufeff/, ''); }
+    catch (e) { return new TextDecoder('windows-1252').decode(u8); }
+  }
+  function lerCsv(texto) {   // RFC 4180: aspas, "" dentro de aspas, quebra de linha dentro de aspas, CRLF ou LF
+    texto = String(texto || '').replace(/^\ufeff/, '');
+    var fim1 = texto.search(/\r?\n/), prim = fim1 < 0 ? texto : texto.slice(0, fim1);
+    var sep = ',', max = -1;
+    [',', ';', '\t'].forEach(function (c) { var n = prim.split(c).length; if (n > max) { max = n; sep = c; } });
+    var linhas = [], linha = [], campo = '', aspas = false, i, ch;
+    for (i = 0; i < texto.length; i++) {
+      ch = texto.charAt(i);
+      if (aspas) {
+        if (ch === '"') { if (texto.charAt(i + 1) === '"') { campo += '"'; i++; } else aspas = false; } else campo += ch;
+      } else if (ch === '"' && campo === '') aspas = true;
+      else if (ch === sep) { linha.push(campo); campo = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && texto.charAt(i + 1) === '\n') i++;
+        linha.push(campo); campo = ''; linhas.push(linha); linha = [];
+      } else campo += ch;
+    }
+    if (campo !== '' || linha.length) { linha.push(campo); linhas.push(linha); }
+    linhas = linhas.filter(function (l) { return l.some(function (x) { return String(x).trim() !== ''; }); });
+    if (!linhas.length) return { cab: [], linhas: [], sep: sep };
+    return { cab: linhas[0].map(function (h) { return String(h).trim(); }), linhas: linhas.slice(1), sep: sep };
+  }
+  function chave(h) { return semAcento(h).replace(/[^a-z0-9]+/g, ' ').trim(); }   // "CNPJ/CPF" -> "cnpj cpf"
+  var COLS = {
+    clientes: { nome: ['razao social'], tipo: ['tipo pessoa'], doc: ['cnpj', 'cnpj cpf', 'cpf cnpj', 'cpf', 'documento'],
+                fantasia: ['nome fantasia', 'fantasia'], ie: ['inscricao estadual', 'ie'], vendedor: ['vendedor', 'vendedora'],
+                telefone: ['telefone'], tel2: ['telefone adicional'], whatsapp: ['whatsapp'], email: ['e mail', 'email'],
+                cep: ['cep'], endereco: ['endereco'], numero: ['numero'], complemento: ['complemento'], bairro: ['bairro'],
+                cidade: ['cidade'], uf: ['uf', 'estado'], obs: ['observacoes', 'observacao'], segmento: ['segmento'] },
+    contatos: { nome: ['nome'], vinculo: ['vinculo com'], email: ['e mail do contato', 'e mail', 'email'], celular: ['celular'],
+                whatsapp: ['whatsapp'], cargo: ['cargo'], doc: ['cnpj', 'cnpj cpf', 'cpf cnpj'], razao: ['razao social'] },
+    pedidos: { numero: ['numero'], tipo: ['tipo'], cliente: ['cliente'], razao: ['razao social'], doc: ['cnpj cpf', 'cnpj', 'cpf'],
+               valor: ['valor'], data: ['dt venda', 'data de venda', 'data da venda'],
+               previsao: ['previsao entrega', 'previsao de entrega'], bolsas: ['itens', 'qtde itens'], vendedor: ['vendedor'],
+               obs: ['observacoes'], frete: ['valor frete'], cancelado: ['cancelado'], status: ['status'] },
+    itens: { pedido: ['n pedido', 'no pedido', 'numero do pedido', 'numero pedido'], codigo: ['codigo'], produto: ['produto'],
+             qtd: ['qtde', 'quantidade', 'qtd'], preco: ['preco unit r', 'preco unit', 'preco unitario'],
+             total: ['total item r', 'total item'] }
+  };
+  function tipoDoArquivo(cab) {
+    var k = cab.map(chave), tem = function (x) { return k.indexOf(x) >= 0; };
+    if (tem('produto') && (tem('qtde') || tem('quantidade')) && (tem('n pedido') || tem('no pedido') || tem('numero do pedido'))) return 'itens';
+    if (tem('vinculo com')) return 'contatos';
+    if ((tem('dt venda') || tem('data de venda')) && tem('vendedor') && tem('valor') && tem('numero')) return 'pedidos';
+    if (tem('razao social') && tem('tipo pessoa')) return 'clientes';
+    return null;
+  }
+  function indices(tipo, cab) {   // campo -> posicao da coluna (-1 = o arquivo nao tem)
+    var k = cab.map(chave), m = {};
+    Object.keys(COLS[tipo]).forEach(function (campo) {
+      var pos = -1;
+      COLS[tipo][campo].some(function (a) { pos = k.indexOf(a); return pos >= 0; });
+      m[campo] = pos;
+    });
+    return m;
+  }
+  function pegador(ix, l) { return function (campo) { return ix[campo] >= 0 && l[ix[campo]] != null ? String(l[ix[campo]]) : ''; }; }
+
+  // --- arrumar os valores --------------------------------------------------------------------------------------
+  function limpo(v, max) {
+    var s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+    if (max && s.length > max) s = s.slice(0, max).trim();
+    return s || null;
+  }
+  function formato(t, idxs) {   // o arquivo usa virgula decimal (1.234,50) ou ponto (1234.50000)?
+    var br = false;
+    t.linhas.some(function (l) { idxs.forEach(function (ix) { if (ix >= 0 && String(l[ix] || '').indexOf(',') >= 0) br = true; }); return br; });
+    return br ? 'br' : 'ponto';
+  }
+  function numero(v, fmt) {
+    var s = String(v == null ? '' : v).replace(/R\$|\s/g, '');
+    if (!s) return null;
+    if (fmt === 'br' || (fmt !== 'ponto' && s.indexOf(',') >= 0)) s = s.replace(/\./g, '').replace(',', '.');
+    var n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+  function data(v) {   // "dd/mm/aaaa[ hh:mm[:ss]]" ou "aaaa-mm-dd" -> "aaaa-mm-dd"; data que nao existe -> null
+    var s = String(v || '').trim(), m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/), a, me, d;
+    if (m) { d = +m[1]; me = +m[2]; a = +m[3]; }
+    else if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) { a = +m[1]; me = +m[2]; d = +m[3]; }
+    else return null;
+    var dt = new Date(Date.UTC(a, me - 1, d));
+    if (dt.getUTCFullYear() !== a || dt.getUTCMonth() !== me - 1 || dt.getUTCDate() !== d) return null;
+    return a + '-' + (me < 10 ? '0' : '') + me + '-' + (d < 10 ? '0' : '') + d;
+  }
+  function emailsBons(v) {
+    return String(v || '').split(/[;,\s\/]+/).map(function (x) { return x.trim().toLowerCase(); })
+      .filter(function (x) { return x && EMAIL.test(x) && x.length <= 120; });
+  }
+  function chaveNome(s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }   // como o banco: lower(portal_limpo())
+  function chaveSemDoc(nome, cidade, uf, tel) {
+    return [semAcento(nome).replace(/\s+/g, ' '), semAcento(cidade).replace(/\s+/g, ' '), String(uf || '').trim().toUpperCase(),
+            soNum(tel)].join('|');
+  }
+  function padraoVend(nomeSv, equipe, dono) {   // nome da vendedora no SuasVendas -> e-mail no portal
+    var k = semAcento(nomeSv).replace(/\s+/g, ' ');
+    if (!k || /jaiele/.test(k)) return dono;   // decidido pelo Vini em 20/12: os clientes da Jaiele ficam com ele
+    var p = equipe.filter(function (x) {
+      var pk = semAcento(x.nome).replace(/\s+/g, ' ');
+      return pk && (k === pk || k.indexOf(pk + ' ') === 0);
+    })[0];
+    return p ? p.email : dono;
+  }
+
+  // --- montar o que vai para o banco (sem gravar nada) ---------------------------------------------------------
+  function montaClientes(t, mapa, dono, existentes) {
+    var ix = indices('clientes', t.cab), docOk = N.docOk, UFS = N.UFS;
+    var c = { lidos: 0, novos: 0, ja_no_portal: 0, repetidos: 0, sem_nome: 0, sem_doc: 0, doc_ruim: 0, email_ruim: 0, por_vend: {} };
+    var docsPortal = {}, chavesPortal = {}, vistosDoc = {}, vistosChave = {}, lista = [];
+    existentes.forEach(function (e) {
+      if (e.documento) docsPortal[e.documento] = 1; else chavesPortal[chaveSemDoc(e.nome, e.cidade, e.uf, e.telefone)] = 1;
+    });
+    t.linhas.forEach(function (l, i) {
+      var v = pegador(ix, l), notas = [];
+      c.lidos++;
+      var nome = limpo(v('nome'), 150);
+      if (!nome) { c.sem_nome++; return; }
+      var tp = semAcento(v('tipo')), doc = soDoc(v('doc')), docRuim = false;
+      var tipo = /fisica/.test(tp) ? 'PF' : /juridica/.test(tp) ? 'PJ' : (doc.length === 11 ? 'PF' : 'PJ');
+      if (doc && !docOk(tipo, doc)) {
+        notas.push((tipo === 'PF' ? 'CPF' : 'CNPJ') + ' do SuasVendas que não conferiu: ' + limpo(v('doc')));
+        doc = ''; docRuim = true;
+      }
+      var tels = [limpo(v('telefone')), limpo(v('whatsapp')), limpo(v('tel2'))].filter(Boolean);
+      var telefone = tels.length ? tels[0].slice(0, 40).trim() : null;
+      var cidade = limpo(v('cidade'), 80), uf = String(v('uf')).trim().toUpperCase();
+      if (UFS.indexOf(uf) < 0) uf = null;
+      if (doc) {
+        if (docsPortal[doc]) { c.ja_no_portal++; return; }
+        if (vistosDoc[doc]) { c.repetidos++; return; }
+        vistosDoc[doc] = 1;
+      } else {   // sem documento: o mesmo nome + cidade + UF + telefone e o mesmo cliente (importar de novo nao duplica)
+        var k = chaveSemDoc(nome, cidade, uf, telefone);
+        if (chavesPortal[k]) { c.ja_no_portal++; return; }
+        if (vistosChave[k]) { c.repetidos++; return; }
+        vistosChave[k] = 1; c.sem_doc++;
+      }
+      if (docRuim) c.doc_ruim++;
+      var outros = tels.slice(1).filter(function (x, j, a) {
+        return soNum(x) && soNum(x) !== soNum(tels[0]) && a.map(soNum).indexOf(soNum(x)) === j;
+      });
+      if (outros.length) notas.push('Outros telefones: ' + outros.join(' / '));
+      var boas = emailsBons(v('email'));
+      if (boas.length > 1) notas.push('Outros e-mails: ' + boas.slice(1).join(', '));
+      if (!boas.length && limpo(v('email'))) { notas.push('E-mail do SuasVendas que não conferiu: ' + limpo(v('email'))); c.email_ruim++; }
+      var cep = soNum(v('cep')), ie = limpo(v('ie'));
+      if (ie && ie.length > 20) { notas.push('Inscrição estadual: ' + ie); ie = null; }
+      var vend = mapa[limpo(v('vendedor')) || ''] || dono;
+      c.por_vend[vend] = (c.por_vend[vend] || 0) + 1;
+      var obs = [String(v('obs')).trim()].concat(notas).filter(Boolean).join('\n');
+      lista.push({ linha: i + 2, tipo: tipo, nome: nome, fantasia: limpo(v('fantasia'), 150), documento: doc || null, ie: ie,
+                   segmento: limpo(v('segmento'), 40), vendedora: vend, telefone: telefone, email: boas[0] || null,
+                   cep: cep.length === 8 ? cep : null, endereco: limpo(v('endereco'), 200), numero: limpo(v('numero'), 20),
+                   complemento: limpo(v('complemento'), 100), bairro: limpo(v('bairro'), 80), cidade: cidade,
+                   uf: uf, obs: obs ? obs.slice(0, 2000) : null, contatos: [] });
+      c.novos++;
+    });
+    return { lista: lista, contas: c, faltam: ['doc', 'vendedor'].filter(function (x) { return ix[x] < 0; }) };
+  }
+  function ligaContatos(lista, t) {   // poe os contatos dentro dos clientes que vao entrar
+    var ix = indices('contatos', t.cab), porDoc = {}, porNome = {}, c = { lidos: 0, ligados: 0, sem_cliente: 0 };
+    lista.forEach(function (cli) {
+      if (cli.documento) porDoc[cli.documento] = cli;
+      var ks = {};
+      [cli.nome, cli.fantasia].forEach(function (n) { if (n) ks[chaveNome(n)] = 1; });
+      Object.keys(ks).forEach(function (k) { porNome[k] = porNome.hasOwnProperty(k) ? null : cli; });
+    });
+    t.linhas.forEach(function (l) {
+      var v = pegador(ix, l);
+      c.lidos++;
+      var nome = limpo(v('nome'), 80);
+      if (!nome) return;
+      var doc = soDoc(v('doc')), cli = doc ? porDoc[doc] : null;
+      if (!cli) cli = porNome[chaveNome(v('vinculo') || v('razao'))] || null;
+      if (!cli) { c.sem_cliente++; return; }
+      cli.contatos.push({ nome: nome, cargo: limpo(v('cargo'), 60), celular: limpo(v('celular') || v('whatsapp'), 40),
+                          email: emailsBons(v('email'))[0] || null });
+      c.ligados++;
+    });
+    return c;
+  }
+  function montaPedidos(tp, ti, desde, novos, existentes, svJa) {
+    var ix = indices('pedidos', tp.cab), fmt = formato(tp, [ix.valor, ix.frete, ix.bolsas]);
+    var c = { lidos: 0, no_periodo: 0, antes: 0, rascunhos: 0, cancelados: 0, sem_data: 0, sem_numero: 0, repetidos: 0,
+              ja_importados: 0, acham: 0, sem_cliente: 0, com_itens: 0, itens: 0, itens_lidos: 0 };
+    var itensPor = {};
+    if (ti) {
+      var ii = indices('itens', ti.cab), fi = formato(ti, [ii.qtd, ii.preco, ii.total]);
+      ti.linhas.forEach(function (l) {
+        var v = pegador(ii, l), num = soNum(v('pedido'));
+        c.itens_lidos++;
+        if (!num) return;
+        (itensPor[num] = itensPor[num] || []).push({ codigo: limpo(v('codigo'), 60), produto: limpo(v('produto'), 200) || '(sem nome)',
+                                                     qtd: numero(v('qtd'), fi), preco_unit: numero(v('preco'), fi),
+                                                     total: numero(v('total'), fi) });
+      });
+    }
+    var docs = {}, nomes = {};
+    existentes.concat(novos).forEach(function (cl) {
+      if (cl.documento) docs[cl.documento] = 1;
+      var ks = {};
+      [cl.nome, cl.fantasia].forEach(function (n) { if (n) ks[chaveNome(n)] = 1; });
+      Object.keys(ks).forEach(function (k) { nomes[k] = (nomes[k] || 0) + 1; });
+    });
+    var vistos = {}, lista = [];
+    tp.linhas.forEach(function (l, i) {
+      var v = pegador(ix, l);
+      c.lidos++;
+      var tipo = limpo(v('tipo')) || 'Pedido', tk = semAcento(tipo);
+      if (/rascunho|orcamento/.test(tk)) { c.rascunhos++; return; }
+      if (/^(sim|s|true|1|x)$/.test(semAcento(v('cancelado')))) { c.cancelados++; return; }
+      var num = soNum(v('numero'));
+      if (!num || num.length > 9 || Number(num) < 1) { c.sem_numero++; return; }
+      var dv = data(v('data'));
+      if (!dv) { c.sem_data++; return; }
+      if (desde && dv < desde) { c.antes++; return; }
+      if (vistos[num]) { c.repetidos++; return; }
+      vistos[num] = 1;
+      if (svJa && svJa[Number(num)]) { c.ja_importados++; return; }   // ja esta no historico: importar de novo nao repete
+      c.no_periodo++;
+      var doc = soDoc(v('doc')) || null, nome = limpo(v('razao')) || limpo(v('cliente'));
+      if ((doc && docs[doc]) || (nome && nomes[chaveNome(nome)] === 1)) c.acham++; else c.sem_cliente++;
+      var its = itensPor[num] || [];
+      if (its.length) { c.com_itens++; c.itens += its.length; }
+      lista.push({ linha: i + 2, sv_numero: Number(num), documento: doc, cliente_nome: nome, data_venda: dv,
+                   previsao_entrega: data(v('previsao')), tipo_sv: tipo.slice(0, 40), situacao_sv: limpo(v('status'), 60),
+                   vendedora_sv: limpo(v('vendedor'), 60), valor: numero(v('valor'), fmt), frete: numero(v('frete'), fmt),
+                   qtd_bolsas: numero(v('bolsas'), fmt), obs: String(v('obs')).trim().slice(0, 2000) || null, itens: its });
+    });
+    return { lista: lista, contas: c, faltam: ['doc'].filter(function (x) { return ix[x] < 0; }) };
+  }
+  function planejar(arqs, mapa, dono, desde, existentes, svJa) {
+    var p = { clientes: [], pedidos: [], cc: null, ct: null, cp: null, faltaCli: [], faltaPed: [], avisos: [] };
+    if (arqs.clientes) {
+      var mc = montaClientes(arqs.clientes.t, mapa, dono, existentes);
+      p.clientes = mc.lista; p.cc = mc.contas; p.faltaCli = mc.faltam;
+    }
+    if (arqs.contatos) {
+      if (arqs.clientes) p.ct = ligaContatos(p.clientes, arqs.contatos.t);
+      else p.avisos.push('O arquivo de Contatos só entra junto com o de Clientes.');
+    }
+    if (arqs.pedidos) {
+      var mp = montaPedidos(arqs.pedidos.t, arqs.itens ? arqs.itens.t : null, desde, p.clientes, existentes, svJa);
+      p.pedidos = mp.lista; p.cp = mp.contas; p.faltaPed = mp.faltam;
+    } else if (arqs.itens) p.avisos.push('O arquivo de bolsas ("Produtos Vendidos") só entra junto com o de Pedidos.');
+    if (p.faltaCli.length) {
+      p.bloqueio = 'Falta no arquivo de Clientes a coluna ' + p.faltaCli.map(function (x) { return x === 'doc' ? 'CNPJ' : 'Vendedor'; }).join(' e a coluna ') +
+        '. Ligue em "Personalizar Colunas" no SuasVendas e exporte de novo (sem ela, cliente repetido não é achado' +
+        (p.faltaCli.indexOf('vendedor') >= 0 ? ' e todos os clientes ficariam com você' : '') + ').';
+    }
+    if (p.faltaPed.length) p.avisos.push('O arquivo de Pedidos está sem a coluna CNPJ/CPF: o pedido vai achar o cliente só pelo nome.');
+    return p;
+  }
+
+  // --- tela ------------------------------------------------------------------------------------------------------
+  function num(n) { return N.num(n || 0); }
+  function situacao(t) { $('ptl-tr-situacao').textContent = t || ''; }
+  function hojeMenos2() {
+    var h = new Intl.DateTimeFormat('en-CA', { timeZone: N.TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    var md = h.slice(4) === '-02-29' ? '-02-28' : h.slice(4);
+    return (Number(h.slice(0, 4)) - 2) + md;
+  }
+  function desfazerArmar() { if (ts.armado) { clearTimeout(ts.armado.t); ts.armado.b.textContent = ts.armado.texto; ts.armado.b.classList.remove('ptl-confirma'); ts.armado = null; } }
+  function armar(b, texto) {
+    if (ts.armado && ts.armado.b === b) { desfazerArmar(); return true; }
+    desfazerArmar();
+    ts.armado = { b: b, texto: b.textContent, t: setTimeout(desfazerArmar, 6000) };
+    b.textContent = texto; b.classList.add('ptl-confirma');
+    return false;
+  }
+  function esquecer() {   // tira da memoria o que veio dos arquivos
+    ts.arqs = {}; ts.plano = null; ts.mapa = {}; ts.svJa = null; desfazerArmar();
+    if ($('ptl-tr-in')) {
+      $('ptl-tr-in').value = '';
+      $('ptl-tr-arquivos').innerHTML = ''; $('ptl-tr-mapa').innerHTML = ''; $('ptl-tr-mapa').hidden = true;
+      $('ptl-tr-contas').innerHTML = ''; $('ptl-tr-contas').hidden = true;
+      $('ptl-tr-importar').hidden = true; $('ptl-tr-limpar').hidden = true; situacao('');
+    }
+  }
+  async function escolher(files) {
+    if (!N.souDono() || ts.ocupado || !files || !files.length) return;
+    $('ptl-tr-resultado').hidden = true;
+    var msgs = [];
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      try {
+        if (f.size > 40 * 1024 * 1024) { msgs.push(f.name + ': grande demais (mais de 40 MB).'); continue; }
+        var t = lerCsv(decodificar(await f.arrayBuffer())), tipo = tipoDoArquivo(t.cab);
+        if (!tipo) { msgs.push(f.name + ': não reconheci este arquivo (não parece Clientes, Contatos, Pedidos nem Produtos Vendidos do SuasVendas).'); continue; }
+        if (ts.arqs[tipo]) msgs.push(NOME_TIPO[tipo] + ': ficou o arquivo ' + f.name + ' (no lugar de ' + ts.arqs[tipo].nome + ').');
+        ts.arqs[tipo] = { nome: f.name, t: t };
+      } catch (e) { msgs.push(f.name + ': não deu para ler (' + (e && e.message ? e.message : e) + ').'); }
+    }
+    $('ptl-tr-in').value = '';
+    situacao('Lendo o que já está no portal…');
+    try { await N.recarregarClientes(); ts.svJa = await lerSvJa(); }
+    catch (e) {   // sem a lista fresca nao da para saber o que ja esta no portal: nao confere
+      ts.arqs = {}; renderArquivos(msgs); situacao('');
+      if (!(await N.codigoVencido())) N.aviso('Não deu para ler o que já está no portal agora. Tente de novo.', 'erro');
+      return;
+    }
+    if (ts.arqs.clientes) {   // as vendedoras do SuasVendas que aparecem no arquivo de Clientes
+      var ix = indices('clientes', ts.arqs.clientes.t.cab), conta = {};
+      ts.arqs.clientes.t.linhas.forEach(function (l) { var k = limpo(pegador(ix, l)('vendedor')) || ''; conta[k] = (conta[k] || 0) + 1; });
+      Object.keys(conta).forEach(function (k) { if (!ts.mapa.hasOwnProperty(k)) ts.mapa[k] = padraoVend(k, N.equipe(), N.meuEmail()); });
+      ts.contaVend = conta;
+    }
+    renderArquivos(msgs);
+    renderMapa();
+    conferir();
+  }
+  async function lerSvJa() {   // os numeros do SuasVendas que ja estao no historico
+    var ja = {}, de = 0;
+    for (;;) {
+      var r = await _supa.from('portal_sv_pedidos').select('sv_numero').order('sv_numero', { ascending: true }).range(de, de + 999);
+      if (r.error) throw r.error;
+      (r.data || []).forEach(function (x) { ja[x.sv_numero] = 1; });
+      if (!r.data || r.data.length < 1000) break;
+      de += 1000;
+    }
+    return ja;
+  }
+  function renderArquivos(msgs) {
+    var h = ['clientes', 'contatos', 'pedidos', 'itens'].filter(function (k) { return ts.arqs[k]; }).map(function (k) {
+      var a = ts.arqs[k];
+      return '<div class="ptl-tr-arq"><span class="ptl-chip ptl-vend">' + esc(NOME_TIPO[k]) + '</span><b>' + esc(a.nome) + '</b><span>' +
+        num(a.t.linhas.length) + ' linhas · ' + num(a.t.cab.length) + ' colunas</span></div>';
+    }).join('');
+    h += (msgs || []).map(function (m) { return '<div class="ptl-tr-arq ptl-tr-alerta">' + esc(m) + '</div>'; }).join('');
+    $('ptl-tr-arquivos').innerHTML = h;
+    $('ptl-tr-limpar').hidden = !Object.keys(ts.arqs).length;
+  }
+  function renderMapa() {
+    var box = $('ptl-tr-mapa'), nomes = ts.arqs.clientes ? Object.keys(ts.contaVend || {}) : [];
+    if (!nomes.length) { box.hidden = true; box.innerHTML = ''; return; }
+    var equipe = N.equipe();
+    box.innerHTML = nomes.sort().map(function (k, i) {
+      var id = 'ptl-tr-v' + i;
+      return '<label class="ptl-campo" for="' + id + '"><span>Clientes de "' + esc(k || 'sem vendedora') + '" no SuasVendas (' +
+        num(ts.contaVend[k]) + ') ficam com</span><select class="ptl-sel" id="' + id + '" data-sv="' + esc(k) + '">' +
+        equipe.map(function (p) { return '<option value="' + esc(p.email) + '"' + (ts.mapa[k] === p.email ? ' selected' : '') + '>' + esc(p.nome) + '</option>'; }).join('') +
+        '</select></label>';
+    }).join('');
+    box.hidden = false;
+  }
+  function conferir() {
+    desfazerArmar();
+    if (!Object.keys(ts.arqs).length) { esquecer(); return; }
+    var desde = data($('ptl-tr-desde').value) || null;
+    ts.plano = planejar(ts.arqs, ts.mapa, N.meuEmail(), desde, N.clientes(), ts.svJa || {});
+    var p = ts.plano, caixas = [];
+    if (p.cc) {
+      var porV = Object.keys(p.cc.por_vend).map(function (e) { return esc(N.nomeDe(e) || e) + ' <b>' + num(p.cc.por_vend[e]) + '</b>'; }).join(' · ');
+      caixas.push('<div class="ptl-tr-caixa"><h4>Clientes</h4><ul>' +
+        '<li>No arquivo: <b>' + num(p.cc.lidos) + '</b></li>' +
+        '<li>Vão entrar (ativos): <b>' + num(p.cc.novos) + '</b>' + (porV ? ' (' + porV + ')' : '') + '</li>' +
+        (p.cc.ja_no_portal ? '<li>Já estão no portal (ficam como estão): <b>' + num(p.cc.ja_no_portal) + '</b></li>' : '') +
+        (p.cc.repetidos ? '<li>Repetidos no arquivo (entra um): <b>' + num(p.cc.repetidos) + '</b></li>' : '') +
+        (p.cc.sem_doc ? '<li>Sem CNPJ/CPF: <b>' + num(p.cc.sem_doc) + '</b></li>' : '') +
+        (p.cc.doc_ruim ? '<li class="ptl-tr-alerta">CNPJ/CPF que não confere: <b>' + num(p.cc.doc_ruim) + '</b> (entram sem ele; o número vai para as observações)</li>' : '') +
+        (p.cc.email_ruim ? '<li class="ptl-tr-alerta">E-mail que não confere: <b>' + num(p.cc.email_ruim) + '</b> (vai para as observações)</li>' : '') +
+        (p.cc.sem_nome ? '<li class="ptl-tr-alerta">Sem nome (ficam de fora): <b>' + num(p.cc.sem_nome) + '</b></li>' : '') +
+        (p.ct ? '<li>Contatos dos clientes que vão entrar: <b>' + num(p.ct.ligados) + '</b>' + (p.ct.sem_cliente ? ' (' + num(p.ct.sem_cliente) + ' ficam de fora: o cliente já está no portal ou não foi achado)' : '') + '</li>' : '') +
+        '</ul></div>');
+    }
+    if (p.cp) {
+      caixas.push('<div class="ptl-tr-caixa"><h4>Pedidos antigos (histórico)</h4><ul>' +
+        '<li>No arquivo: <b>' + num(p.cp.lidos) + '</b></li>' +
+        '<li>Vão entrar: <b>' + num(p.cp.no_periodo) + '</b>' + (p.cp.antes ? ' (' + num(p.cp.antes) + ' mais antigos que a data ficam de fora)' : '') + '</li>' +
+        (p.cp.ja_importados ? '<li>Já importados antes (não repetem): <b>' + num(p.cp.ja_importados) + '</b></li>' : '') +
+        '<li>Acham o cliente: <b>' + num(p.cp.acham) + '</b></li>' +
+        (p.cp.sem_cliente ? '<li class="ptl-tr-alerta">Sem cliente no portal (ficam de fora): <b>' + num(p.cp.sem_cliente) + '</b></li>' : '') +
+        (p.cp.rascunhos ? '<li>Rascunhos e orçamentos (não entram): <b>' + num(p.cp.rascunhos) + '</b></li>' : '') +
+        (p.cp.cancelados ? '<li>Cancelados (não entram): <b>' + num(p.cp.cancelados) + '</b></li>' : '') +
+        (p.cp.repetidos ? '<li>Número repetido no arquivo (entra um): <b>' + num(p.cp.repetidos) + '</b></li>' : '') +
+        (p.cp.sem_data + p.cp.sem_numero ? '<li class="ptl-tr-alerta">Sem número ou sem data (ficam de fora): <b>' + num(p.cp.sem_data + p.cp.sem_numero) + '</b></li>' : '') +
+        (ts.arqs.itens ? '<li>Com a lista de bolsas: <b>' + num(p.cp.com_itens) + '</b> (' + num(p.cp.itens) + ' linhas de bolsa)</li>'
+                       : '<li class="ptl-tr-alerta">Sem o arquivo "Produtos Vendidos": os pedidos entram sem a lista de bolsas.</li>') +
+        '</ul></div>');
+    }
+    var av = (p.bloqueio ? ['<b>' + esc(p.bloqueio) + '</b>'] : []).concat(p.avisos.map(esc));
+    if (av.length) caixas.push('<div class="ptl-tr-caixa"><h4>Atenção</h4><ul>' + av.map(function (a) { return '<li class="ptl-tr-alerta">' + a + '</li>'; }).join('') + '</ul></div>');
+    $('ptl-tr-contas').innerHTML = caixas.join('');
+    $('ptl-tr-contas').hidden = !caixas.length;
+    var algo = p.clientes.length + p.pedidos.length;
+    $('ptl-tr-importar').hidden = !algo || !!p.bloqueio;
+    $('ptl-tr-importar').disabled = ts.ocupado;
+    situacao(p.bloqueio ? '' : algo ? 'Conferido. Nada foi gravado ainda.' : 'Nada novo para importar.');
+  }
+  function motivoBr(m) {   // o texto do banco, em portugues de gente
+    m = String(m || '');
+    var c = m.match(/check constraint "portal_[a-z]+?_([a-z_]+)_check"/);
+    if (c) return ({ email: 'e-mail fora do formato', documento: 'CNPJ/CPF não confere', nome: 'nome vazio ou longo demais',
+                     cep: 'CEP fora do formato', uf: 'UF fora da lista' })[c[1]] || 'campo fora da regra do portal (' + c[1] + ')';
+    if (/cliente nao achado/.test(m)) return 'o cliente não está no portal';
+    if (/type date|date\/time/.test(m)) return 'data que não existe';
+    if (/numeric/.test(m)) return 'número fora do formato';
+    if (/sem numero/.test(m)) return 'sem número do pedido';
+    return m;
+  }
+  async function rpc(nome, args) {
+    var r = await _supa.rpc(nome, args);
+    if (r.error) { var e = new Error(r.error.message); e.banco = r.error; throw e; }
+    return r.data;
+  }
+  async function importar() {
+    var b = $('ptl-tr-importar'), p = ts.plano;
+    if (!N.souDono() || ts.ocupado || !p || p.bloqueio) return;
+    if (!armar(b, 'Confirmar: gravar ' + num(p.clientes.length) + ' clientes e ' + num(p.pedidos.length) + ' pedidos')) return;
+    ts.ocupado = true; b.disabled = true; $('ptl-tr-limpar').disabled = true; $('ptl-tr-escolher').disabled = true;
+    var res = { lote: null, cli: { novos: 0, ja_existiam: 0, erros: 0, contatos: 0 }, ped: { novos: 0, ja_existiam: 0, sem_cliente: 0, erros: 0, itens: 0 },
+                problemas: [], parou: null };
+    var somar = function (alvo, r, nomeParte, base) {
+      Object.keys(alvo).forEach(function (k) { alvo[k] += Number(r[k] || 0); });
+      (r.problemas || []).forEach(function (x) { if (res.problemas.length < MOSTRA_PROBLEMAS) res.problemas.push(nomeParte + ', linha ' + (x.linha || '?') + ': ' + motivoBr(x.motivo)); });
+    };
+    try {
+      res.lote = await rpc('portal_sv_novo_lote', {});
+      for (var i = 0; i < p.clientes.length; i += REMESSA_CLI) {
+        situacao('Gravando clientes: ' + num(Math.min(i + REMESSA_CLI, p.clientes.length)) + ' de ' + num(p.clientes.length) + '…');
+        somar(res.cli, await rpc('portal_sv_importar_clientes', { p_lote: res.lote, p_clientes: p.clientes.slice(i, i + REMESSA_CLI) }), 'Clientes');
+      }
+      for (var j = 0; j < p.pedidos.length; j += REMESSA_PED) {
+        situacao('Gravando pedidos antigos: ' + num(Math.min(j + REMESSA_PED, p.pedidos.length)) + ' de ' + num(p.pedidos.length) + '…');
+        somar(res.ped, await rpc('portal_sv_importar_pedidos', { p_lote: res.lote, p_pedidos: p.pedidos.slice(j, j + REMESSA_PED) }), 'Pedidos');
+      }
+    } catch (e) {
+      res.parou = e && e.message ? e.message : String(e);
+    }
+    ts.ocupado = false; b.disabled = false; $('ptl-tr-limpar').disabled = false; $('ptl-tr-escolher').disabled = false;
+    try { await N.recarregarClientes(); } catch (e2) { /* a lista se acerta na proxima vez que abrir */ }
+    if (res.parou && !res.lote) {
+      if (await N.codigoVencido()) return;
+      situacao(''); N.aviso('Não deu para começar a importação: ' + res.parou, 'erro'); return;
+    }
+    esquecer();
+    renderResultado(res);
+    ultimas();
+    if (res.parou && await N.codigoVencido()) return;
+    N.aviso(res.parou ? 'A importação parou no meio. Veja o quadro em "Trazer do SuasVendas".' : 'Importação nº ' + res.lote + ' feita.', res.parou ? 'erro' : 'ok', res.parou ? 0 : 8000);
+  }
+  function renderResultado(res) {
+    var h = '<div class="ptl-aviso ' + (res.parou ? 'ptl-erro' : 'ptl-ok') + '" style="margin:0">' +
+      (res.parou ? '<b>Parou no meio:</b> ' + esc(res.parou) + '. O que já entrou está na importação nº ' + esc(res.lote) +
+                   '. Pode escolher os arquivos de novo e importar (o que já entrou não se repete) ou desfazer abaixo.<br>'
+                 : '<b>Importação nº ' + esc(res.lote) + ' feita.</b> ') +
+      'Clientes novos: ' + num(res.cli.novos) + (res.cli.ja_existiam ? ' · já estavam: ' + num(res.cli.ja_existiam) : '') +
+      (res.cli.erros ? ' · com erro: ' + num(res.cli.erros) : '') + ' · contatos: ' + num(res.cli.contatos) +
+      '. Pedidos antigos: ' + num(res.ped.novos) + (res.ped.ja_existiam ? ' · já estavam: ' + num(res.ped.ja_existiam) : '') +
+      (res.ped.sem_cliente ? ' · sem cliente: ' + num(res.ped.sem_cliente) : '') + (res.ped.erros ? ' · com erro: ' + num(res.ped.erros) : '') +
+      ' · linhas de bolsa: ' + num(res.ped.itens) + '.' +
+      (res.parou ? '' : ' Agora apague os arquivos do SuasVendas da pasta Downloads.') + '</div>';
+    if (res.problemas.length) h += '<ul>' + res.problemas.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    $('ptl-tr-resultado').innerHTML = h;
+    $('ptl-tr-resultado').hidden = false;
+  }
+  async function ultimas() {
+    var box = $('ptl-tr-ultimas');
+    if (!N.souDono()) { box.innerHTML = ''; return; }
+    var r = await _supa.from('portal_importacoes').select('*').order('id', { ascending: false }).limit(5);
+    if (r.error || !r.data) { box.innerHTML = ''; return; }   // o SQL 13 ainda nao esta no banco
+    box.innerHTML = r.data.map(function (x) {
+      return '<div class="ptl-tr-lote"><span><b>Importação nº ' + esc(x.id) + '</b> · ' + esc(N.quando(x.quando)) + ' · clientes ' + num(x.clientes_novos) +
+        ' · contatos ' + num(x.contatos) + ' · pedidos antigos ' + num(x.pedidos_novos) + ' · bolsas ' + num(x.itens) +
+        (x.clientes_erros + x.pedidos_erros + x.pedidos_sem_cliente ? ' · ficaram de fora ' + num(x.clientes_erros + x.pedidos_erros + x.pedidos_sem_cliente) : '') +
+        (x.desfeita_em ? ' · <span class="ptl-tr-alerta">desfeita em ' + esc(N.quando(x.desfeita_em)) + '</span>' : '') + '</span>' +
+        (x.desfeita_em ? '' : '<button type="button" class="ptl-btn ptl-btn-mini ptl-btn-perigo" data-desfazer="' + esc(x.id) + '">Desfazer esta importação</button>') +
+        '</div>';
+    }).join('');
+  }
+  async function desfazer(b) {
+    var lote = Number(b.getAttribute('data-desfazer'));
+    if (!N.souDono() || ts.ocupado || !lote) return;
+    if (!armar(b, 'Tirar os clientes e pedidos antigos que ela trouxe?')) return;
+    ts.ocupado = true; b.disabled = true;
+    try {
+      var r = await rpc('portal_sv_desfazer', { p_lote: lote });
+      try { await N.recarregarClientes(); } catch (e2) { /* nada */ }
+      N.aviso('Importação nº ' + lote + ' desfeita: saíram ' + num(r.clientes_tirados) + ' clientes e ' + num(r.pedidos_tirados) + ' pedidos antigos' +
+              (r.clientes_ficaram ? '; ' + num(r.clientes_ficaram) + ' clientes ficaram porque já têm orçamento, pedido ou histórico de outra importação' : '') + '.', 'ok', 10000);
+    } catch (e) {
+      if (!(await N.codigoVencido())) {
+        var m = e && e.message ? e.message : String(e);
+        N.aviso(/ja foram mudados/.test(m) ? 'Não deu para desfazer: ' + m.replace(/^portal: /, '').replace('desta importacao', 'desta importação').replace('ja foram mudados', 'já foram mudados').replace('desfazer apagaria a mudanca', 'desfazer apagaria a mudança') + '.'
+                                           : 'Não deu para desfazer: ' + m, 'erro');
+      }
+    } finally { ts.ocupado = false; b.disabled = false; ultimas(); }
+  }
+  function abrirTroca() {
+    var card = $('ptl-tr');
+    if (!card) return;
+    card.hidden = !N.souDono();
+    if (!N.souDono()) { esquecer(); return; }
+    if (!$('ptl-tr-desde').value) $('ptl-tr-desde').value = hojeMenos2();
+    ultimas();
+  }
+  function ligar() {
+    if (!$('ptl-tr')) return;
+    $('ptl-tr-escolher').addEventListener('click', function () { $('ptl-tr-in').click(); });
+    $('ptl-tr-in').addEventListener('change', function (ev) { escolher(ev.target.files); });
+    $('ptl-tr-desde').addEventListener('change', function () { if (Object.keys(ts.arqs).length) conferir(); });
+    $('ptl-tr-mapa').addEventListener('change', function (ev) {
+      var s = ev.target.closest('select[data-sv]'); if (!s) return;
+      ts.mapa[s.getAttribute('data-sv')] = s.value; conferir();
+    });
+    $('ptl-tr-importar').addEventListener('click', importar);
+    $('ptl-tr-limpar').addEventListener('click', function () { if (!ts.ocupado) { esquecer(); $('ptl-tr-resultado').hidden = true; } });
+    $('ptl-tr-ultimas').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-desfazer]'); if (b) desfazer(b); });
+    window.addEventListener('beforeunload', function (ev) { if (ts.ocupado) { ev.preventDefault(); ev.returnValue = ''; } });
+  }
+
+  // entra na aba Ajustes (registrada pelo bloco Orcamentos e Pedidos) sem mexer nela: so acrescenta
+  var m = N.modulo && N.modulo('ajustes');
+  if (m) {
+    var abrir0 = m.abrir, limpar0 = m.limpar, zerar0 = m.zerar;
+    m.abrir = function () { var r = abrir0 ? abrir0.apply(this, arguments) : undefined; abrirTroca(); return r; };
+    m.limpar = function () { esquecer(); return limpar0 ? limpar0.apply(this, arguments) : undefined; };
+    m.zerar = function () {   // saiu do login: some tambem o quadro do resultado e a lista das importacoes
+      esquecer();
+      if ($('ptl-tr')) { $('ptl-tr').hidden = true; $('ptl-tr-ultimas').innerHTML = ''; $('ptl-tr-resultado').innerHTML = ''; $('ptl-tr-resultado').hidden = true; }
+      return zerar0 ? zerar0.apply(this, arguments) : undefined;
+    };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
+  window.__portalTroca = { versao: '2.1', lerCsv: lerCsv, decodificar: decodificar, tipoDoArquivo: tipoDoArquivo, data: data,
+                           numero: numero, formato: formato, padraoVend: padraoVend, planejar: planejar, motivoBr: motivoBr };
 })();
 </script>
 <script id="menu-isis-js">

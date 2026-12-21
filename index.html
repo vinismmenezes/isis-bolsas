@@ -1994,7 +1994,7 @@ tr.pc-var td:first-child { padding-left:34px; }
 }
 </style>
 <style id="portal-isis-css">
-/* ===== Portal de Pedidos (bloco novo; 1.0 de 20/12/2026: Clientes; 2.0: Orcamentos, Pedidos e Ajustes; 2.2: Recompra; segue as cores e cantos do painel) ===== */
+/* ===== Portal de Pedidos (bloco novo; 1.0 de 20/12/2026: Clientes; 2.0: Orcamentos, Pedidos e Ajustes; 2.2: Recompra; 2.3: Metas; segue as cores e cantos do painel) ===== */
 .ptl { --ptl-azul:#2154A8; --ptl-marinho:#1A3580; --ptl-tinta:#1a2e4a; --ptl-rosa:#E5007D; --ptl-cinza:#64748b;
        --ptl-linha:#e2e8f0; --ptl-suave:#eef0f6; --ptl-fundo:#f8fafc; --ptl-ok:#15803d; --ptl-ok-fundo:#dcfce7;
        --ptl-at:#92400e; --ptl-at-fundo:#fffbeb; --ptl-bx:#991b1b; --ptl-bx-fundo:#fee2e2; }
@@ -2330,6 +2330,97 @@ html.ptl-trava { overflow:hidden; }
 #ptl-rc-msg:empty { display:none; }
 #ptl-rc-msg.ptl-ok { color:var(--ptl-ok); font-weight:600; margin-top:8px; }
 #ptl-rc-msg.ptl-erro { color:var(--ptl-bx); font-weight:600; margin-top:8px; }
+
+/* ===== 2.3 Metas: os cartoes com barra, o ano e o quadro "Metas do ano" em Ajustes ===== */
+.ptl-mt-cab { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.ptl-mt-seta { min-width:40px; padding:5px 0; }
+.ptl-mt-mes { margin:0; min-width:11ch; text-align:center; }
+.ptl-mt-dias { font-size:.84rem; font-weight:700; color:var(--ptl-cinza); }
+.ptl-mt-corpo { display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:12px; margin-top:14px; }
+.ptl-mt-corpo > .ptl-txt { grid-column:1 / -1; margin:0; }
+.ptl-mt-cartao { border:1px solid var(--ptl-linha); border-radius:12px; padding:14px 16px; background:#fff; min-width:0; }
+.ptl-mt-fabrica { border-left:4px solid var(--ptl-azul); }
+.ptl-mt-outros { background:var(--ptl-fundo); }
+.ptl-mt-cartao.ptl-mt-ok { border-color:#86efac; background:#f0fdf4; }
+.ptl-mt-fabrica.ptl-mt-ok { border-left-color:var(--ptl-ok); }
+.ptl-mt-topo { display:flex; align-items:baseline; gap:4px 8px; flex-wrap:wrap; }
+.ptl-mt-rot { flex:1 0 100%; font-size:.72rem; font-weight:800; color:var(--ptl-rosa); text-transform:uppercase; letter-spacing:.08em; }
+.ptl-mt-valor { font-size:1.15rem; font-weight:800; color:var(--ptl-tinta); font-variant-numeric:tabular-nums; }
+.ptl-mt-valor small { font-size:.82rem; font-weight:600; color:var(--ptl-cinza); }
+.ptl-mt-pct { margin-left:auto; font-size:1rem; font-weight:800; color:var(--ptl-azul); }
+.ptl-mt-ok .ptl-mt-pct { color:var(--ptl-ok); }
+.ptl-mt-barra { position:relative; height:12px; border-radius:999px; background:var(--ptl-suave); margin:8px 0 6px; }
+.ptl-mt-barra span { display:block; height:100%; border-radius:999px; background:var(--ptl-azul); }
+.ptl-mt-ok .ptl-mt-barra span { background:var(--ptl-ok); }
+.ptl-mt-linha { margin:4px 0 0; font-size:.84rem; line-height:1.45; color:var(--ptl-tinta); }
+.ptl-mt-aberto { color:var(--ptl-at); }
+.ptl-mt-super { color:#9d174d; font-weight:600; }
+.ptl-mt-bonus { margin:8px 0 0; font-size:.8rem; font-weight:700; color:var(--ptl-marinho); }
+.ptl-mt-ok .ptl-mt-bonus { color:#166534; }
+.ptl-mt-resumo { grid-column:1 / -1; margin:0; padding:10px 14px; border-radius:10px; background:var(--ptl-ok-fundo); color:#166534;
+                 font-size:.88rem; font-weight:700; }
+.ptl-mt-ano { display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; margin-top:16px; padding-top:12px; border-top:1px solid var(--ptl-linha); }
+.ptl-mt-ano-rot { font-size:.72rem; font-weight:800; color:var(--ptl-rosa); text-transform:uppercase; letter-spacing:.08em; }
+.ptl-mt-ano-meses { display:flex; gap:4px; flex-wrap:wrap; }
+.ptl-mt-m { border:1px solid var(--ptl-linha); background:#fff; border-radius:8px; min-width:44px; min-height:44px; padding:3px 4px;
+            display:flex; flex-direction:column; align-items:center; justify-content:center; font:inherit; font-size:.72rem;
+            line-height:1.15; color:var(--ptl-cinza); cursor:pointer; }
+.ptl-mt-m b { font-size:.92rem; }
+.ptl-mt-bateu b { color:var(--ptl-ok); }
+.ptl-mt-nao b { color:var(--ptl-bx); }
+.ptl-mt-agora b { color:var(--ptl-azul); }
+.ptl-mt-futuro b, .ptl-mt-sem b { color:#94a3b8; }
+.ptl-mt-m.ptl-mt-atual { border-color:var(--ptl-azul); }
+.ptl-mt-m:hover { border-color:var(--ptl-azul); }
+.ptl-mt-m[aria-pressed="true"] { background:var(--ptl-marinho); border-color:var(--ptl-marinho); color:#fff; }
+.ptl-mt-m[aria-pressed="true"] b { color:#fff; }
+.ptl-mt-m:focus-visible { outline:3px solid var(--ptl-rosa); outline-offset:2px; }
+.ptl-mt-legenda { margin:0 0 0 auto; }
+.ptl-mt-regra { margin-top:12px; }
+/* 2.3 Metas 1.1: o cartao grande de cima, com o ziper liso (o Vini escolheu entre 3 opcoes em 20/12), e o traco do ritmo */
+.ptl-mt-heroi { grid-column:1 / -1; padding:16px 18px 14px; border-left:4px solid var(--ptl-marinho); }
+.ptl-mt-heroi.ptl-mt-ok { border-left-color:var(--ptl-ok); }
+.ptl-mt-cab2 { display:flex; align-items:center; gap:6px 10px; flex-wrap:wrap; }
+.ptl-mt-cab2 .ptl-mt-rot { flex:0 1 auto; }
+.ptl-mt-chip { margin-left:auto; font-size:.78rem; font-weight:800; padding:4px 10px; border-radius:999px; white-space:nowrap; border:1px solid transparent; }
+.ptl-mt-chip.ptl-mt-r-atras { background:var(--ptl-at-fundo); color:var(--ptl-at); border-color:#fcd9a8; }
+.ptl-mt-chip.ptl-mt-r-frente { background:var(--ptl-ok-fundo); color:#166534; border-color:#a7e3b9; }
+.ptl-mt-chip.ptl-mt-r-ritmo { background:#eef2fb; color:var(--ptl-marinho); border-color:#cfd9ef; }
+.ptl-mt-chip.ptl-mt-r-batida { background:var(--ptl-ok); color:#fff; border-color:var(--ptl-ok); }
+.ptl-mt-num { display:flex; align-items:baseline; gap:4px 10px; flex-wrap:wrap; margin:6px 0 2px; }
+.ptl-mt-num b { font-size:2rem; font-weight:800; color:var(--ptl-tinta); letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
+.ptl-mt-num small { font-size:.95rem; font-weight:600; color:var(--ptl-cinza); }
+.ptl-mt-ziper { width:100%; min-height:66px; margin:4px 0 2px; }
+.ptl-mt-zsvg { display:block; overflow:visible; font-family:inherit; }
+.ptl-mt-tique { position:absolute; top:-4px; bottom:-4px; width:2px; margin-left:-1px; background:#334155; border-radius:2px; }
+.ptl-mt-linha.ptl-mt-r-atras { color:var(--ptl-at); font-weight:600; }
+.ptl-mt-linha.ptl-mt-r-frente { color:#166534; font-weight:600; }
+.ptl-mt-linha.ptl-mt-r-ritmo { color:var(--ptl-marinho); font-weight:600; }
+.ptl-mq-ano { display:flex; align-items:center; gap:10px; margin:6px 0 10px; }
+.ptl-mq-ano b { min-width:4ch; text-align:center; font-size:1.05rem; color:var(--ptl-tinta); }
+.ptl-mq-rolo { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.ptl-mq-tab { width:100%; min-width:560px; border-collapse:collapse; }
+.ptl-mq-tab th { padding:6px; font-size:.78rem; font-weight:700; color:var(--ptl-cinza); text-align:left; white-space:nowrap; }
+.ptl-mq-tab tbody th { color:var(--ptl-tinta); }
+.ptl-mq-tab td { padding:3px 4px; }
+.ptl-mq-tab .ptl-mq-in { min-height:36px; padding:5px 9px; text-align:right; font-variant-numeric:tabular-nums; }
+.ptl-mq-ok { color:var(--ptl-ok); font-weight:700; }
+.ptl-mq-erro { color:var(--ptl-bx); font-weight:700; }
+@media (max-width: 640px) {
+  .ptl-mt-corpo { grid-template-columns:1fr; }
+  .ptl-mt-mes { flex:0 1 auto; min-width:0; white-space:nowrap; }
+  .ptl-mt-cab .ptl-espaco { display:none; }
+  .ptl-mt-dias { flex-basis:100%; }
+  .ptl-mt-legenda { flex-basis:100%; margin:0; }
+  .ptl-mt-heroi { padding:14px 14px 12px; }
+  .ptl-mt-chip { margin-left:0; }
+  .ptl-mt-num b { font-size:1.65rem; }
+}
+/* 2.3: com a aba Metas a vendedora tem 4 abas; no celular elas ficam mais juntas para caber */
+@media (max-width: 480px) {
+  .ptl-abas { gap:0; }
+  .ptl-aba { padding:10px 7px 9px; font-size:.84rem; }
+}
 </style>
 </head>
 <body>
@@ -2757,7 +2848,7 @@ html.ptl-trava { overflow:hidden; }
     </div>
   </section>
   <!-- ===== fim do FINANCEIRO ===== -->
-  <!-- ===== PORTAL DE PEDIDOS (bloco novo; 1.0 Clientes; 2.0 Orcamentos, Pedidos e Ajustes; 2.2 Recompra) ===== -->
+  <!-- ===== PORTAL DE PEDIDOS (bloco novo; 1.0 Clientes; 2.0 Orcamentos, Pedidos e Ajustes; 2.2 Recompra; 2.3 Metas) ===== -->
   <section id="secao-portal" class="ptl" style="display:none" aria-labelledby="ptl-titulo">
     <div class="card">
       <div class="ptl-cab">
@@ -2775,6 +2866,7 @@ html.ptl-trava { overflow:hidden; }
         <button type="button" role="tab" class="ptl-aba" data-aba="clientes" aria-selected="true">Clientes</button>
         <button type="button" role="tab" class="ptl-aba" data-aba="orcamentos" aria-selected="false">Orçamentos</button>
         <button type="button" role="tab" class="ptl-aba" data-aba="pedidos" aria-selected="false">Pedidos</button>
+        <button type="button" role="tab" class="ptl-aba" data-aba="metas" aria-selected="false">Metas</button>
         <button type="button" role="tab" class="ptl-aba" data-aba="ajustes" aria-selected="false" hidden>Ajustes</button>
       </div>
       <div class="ptl-aviso" id="ptl-aviso" role="status" hidden></div>
@@ -2844,6 +2936,26 @@ html.ptl-trava { overflow:hidden; }
       </div>
     </div>
 
+    <!-- 2.3: Metas (o mes da fabrica e de cada vendedora; a conta e do banco, cada login recebe so o que pode ver) -->
+    <div id="ptl-metas" hidden>
+      <div class="card">
+        <div class="ptl-mt-cab">
+          <button type="button" class="ptl-btn ptl-btn-mini ptl-mt-seta" id="ptl-mt-antes" aria-label="Mês anterior"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+          <h3 class="ptl-h3 ptl-mt-mes" id="ptl-mt-mes" aria-live="polite"></h3>
+          <button type="button" class="ptl-btn ptl-btn-mini ptl-mt-seta" id="ptl-mt-depois" aria-label="Próximo mês"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+          <span class="ptl-espaco"></span>
+          <span class="ptl-mt-dias" id="ptl-mt-dias"></span>
+        </div>
+        <div class="ptl-mt-corpo" id="ptl-mt-corpo"></div>
+        <div class="ptl-mt-ano" id="ptl-mt-ano" hidden>
+          <span class="ptl-mt-ano-rot" id="ptl-mt-ano-rot">O ano</span>
+          <div class="ptl-mt-ano-meses" id="ptl-mt-ano-meses"></div>
+          <span class="ptl-miudo ptl-mt-legenda">✓ bateu · ✗ não bateu · ● mês atual</span>
+        </div>
+        <p class="ptl-miudo ptl-mt-regra">Conta o pedido fechado no mês (também os que já estão em produção, prontos ou entregues), pelo valor das bolsas menos os descontos, sem frete. Cancelado e orçamento não contam. Os pedidos do SuasVendas contam pela data da venda. No mês atual, o tracejado mostra onde a venda devia estar hoje para bater a meta no fim do mês, pelos dias úteis que já passaram.</p>
+      </div>
+    </div>
+
     <!-- 2.0: Ajustes (so o Vini muda) -->
     <div id="ptl-aj" hidden>
       <form class="card" id="ptl-aj-form" novalidate autocomplete="off">
@@ -2889,6 +3001,24 @@ html.ptl-trava { overflow:hidden; }
         <div id="ptl-aj-modelo" class="ptl-aj-modelo"></div>
         <input type="file" id="ptl-aj-modelo-in" accept="application/pdf,image/jpeg,image/png" multiple hidden>
         <button type="button" class="ptl-btn" id="ptl-aj-modelo-por">Trocar as páginas 1 e 2</button>
+      </div>
+      <!-- 2.3: Metas do ano (so o Vini ve e muda; a aba Metas le daqui) -->
+      <div class="card" id="ptl-mq" hidden>
+        <h3 class="ptl-h3">Metas do ano <span class="ptl-cadeado">só você vê e muda</span></h3>
+        <p class="ptl-txt">A meta de cada mês em reais: bolsas menos descontos, sem frete, como a aba Metas conta. Mês em branco fica sem meta (a aba mostra só o que foi vendido). A super meta é só da fábrica.</p>
+        <div class="ptl-mq-ano">
+          <button type="button" class="ptl-btn ptl-btn-mini ptl-mt-seta" id="ptl-mq-antes" aria-label="Ano anterior"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+          <b id="ptl-mq-ano-txt" aria-live="polite"></b>
+          <button type="button" class="ptl-btn ptl-btn-mini ptl-mt-seta" id="ptl-mq-depois" aria-label="Próximo ano"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+        <div class="ptl-mq-rolo"><table class="ptl-mq-tab" id="ptl-mq-tab"></table></div>
+        <p class="ptl-miudo" id="ptl-mq-sobra" hidden></p>
+        <div class="ptl-aj-pe">
+          <span class="ptl-miudo" id="ptl-mq-situacao" aria-live="polite"></span>
+          <span class="ptl-espaco"></span>
+          <button type="button" class="ptl-btn" id="ptl-mq-desfazer" hidden>Desfazer mudanças</button>
+          <button type="button" class="ptl-btn ptl-btn-pri" id="ptl-mq-salvar" disabled>Salvar metas do ano</button>
+        </div>
       </div>
       <!-- 2.1: Trazer do SuasVendas (so o Vini; os arquivos sao lidos aqui no navegador) -->
       <div class="card" id="ptl-tr" hidden>
@@ -10431,7 +10561,9 @@ function moldeResumoPrint() {
    Ajustes, nas abas do Portal; o codigo destas abas fica no bloco "Orcamentos e Pedidos" logo abaixo); 2.1 (Etapa 4:
    os pedidos antigos do SuasVendas na ficha do cliente, so para ler; o "Trazer do SuasVendas" e o bloco do fim); 2.2
    (Recompra: quem deve comprar de novo. Filtro e etiquetas na lista, caixa e "Ja falei" na ficha. A conta e do banco,
-   portal_recompra do SQL 14; os textos ficam no bloco recompra.js, antes deste. Sem o SQL 14 a Recompra some) =====
+   portal_recompra do SQL 14; os textos ficam no bloco recompra.js, antes deste. Sem o SQL 14 a Recompra some); 2.3
+   (Metas: a aba Metas e o quadro "Metas do ano" em Ajustes; o codigo fica no bloco metas.js, o ultimo do Portal. A
+   conta e do banco, portal_metas_ano do SQL 15) =====
    O lugar das vendedoras no painel, no lugar do SuasVendas (pedido do Vini em 20/12). Este bloco: as abas do Portal, o
    codigo do celular e as fichas dos clientes (lista com busca sem acento, ficha PJ/PF, contatos, segmento).
    - Cada vendedora ve e muda so os clientes dela. O dono (o Vini) ve e muda todos, troca a vendedora, apaga e mantem a
@@ -10460,7 +10592,8 @@ function moldeResumoPrint() {
   var st = { situacao: null, fator: null, ocupado: false, clientes: null, segmentos: [], equipe: [], mostrar: MOSTRA,
              pedido: 0, carregadoEm: 0, ficha: null, sujo: false, salvando: false, armado: null, consulta: 0,
              rascunho: null, avisoTimer: null, aba: 'clientes', rc: null, rcSalvando: false };
-  // 2.0: as abas do Portal. A de Clientes e deste bloco; as outras se registram (bloco Orcamentos e Pedidos).
+  // 2.0: as abas do Portal. A de Clientes e deste bloco; as outras se registram (bloco Orcamentos e Pedidos; 2.3: a de
+  // Metas, bloco metas.js).
   var ABAS = {
     clientes:   { titulo: 'Clientes', caixa: 'ptl-conteudo', novo: '+ Novo cliente',
                   sub: 'As fichas dos seus clientes: dados da empresa, endereço e quem compra.' },
@@ -10468,6 +10601,8 @@ function moldeResumoPrint() {
                   sub: 'Propostas para o cliente, com validade. Quando ele aceita, vira pedido com o mesmo número.' },
     pedidos:    { titulo: 'Pedidos', caixa: 'ptl-ped', novo: '+ Novo pedido',
                   sub: 'Do pedido em aberto até a entrega, com o pagamento e os layouts aprovados.' },
+    metas:      { titulo: 'Metas', caixa: 'ptl-metas', novo: '',
+                  sub: 'Quanto já foi vendido no mês, quanto falta para a meta e o bônus de quem bate.' },
     ajustes:    { titulo: 'Ajustes', caixa: 'ptl-aj', novo: '', dono: true,
                   sub: 'Dados da empresa, o que já vem preenchido, as comissões e as páginas do PDF. Só você muda.' }
   };
@@ -10570,7 +10705,7 @@ function moldeResumoPrint() {
   function mostra(parte) {   // 'codigo' | 'conteudo' | null
     $('ptl-codigo').hidden = parte !== 'codigo';
     var caixa = (ABAS[st.aba] || ABAS.clientes).caixa;
-    ['ptl-conteudo', 'ptl-ped', 'ptl-aj'].forEach(function (id) { $(id).hidden = !(parte === 'conteudo' && id === caixa); });
+    ['ptl-conteudo', 'ptl-ped', 'ptl-aj', 'ptl-metas'].forEach(function (id) { $(id).hidden = !(parte === 'conteudo' && id === caixa); });
     $('ptl-acoes').hidden = parte !== 'conteudo';
     $('ptl-abas').hidden = parte !== 'conteudo';
     if (parte !== 'codigo') { $('ptl-qr').hidden = true; $('ptl-qr-img').removeAttribute('src'); $('ptl-qr-chave').textContent = ''; }
@@ -10593,9 +10728,16 @@ function moldeResumoPrint() {
       b.tabIndex = nome === st.aba ? 0 : -1;
     });
   }
+  function abaAVista() {   // 2.3: no celular a fileira de abas rola de lado; a aba escolhida fica a vista
+    var bar = $('ptl-abas'), sel = document.querySelector('#ptl-abas .ptl-aba[aria-selected="true"]');
+    if (!bar || !sel || bar.hidden) return;
+    var cr = bar.getBoundingClientRect(), sr = sel.getBoundingClientRect();
+    if (sr.left < cr.left || sr.right > cr.right) bar.scrollLeft += sr.left - cr.left - 8;
+  }
   function abrirAba() {   // a aba de agora, com o codigo valido e o basico ja lido
     pintarAbas();
     mostra('conteudo');
+    abaAVista();
     if (st.aba === 'clientes') { renderTudo(); return; }
     var m = MODULOS[st.aba];
     if (m && m.abrir) m.abrir(st.aba);
@@ -11705,7 +11847,7 @@ function moldeResumoPrint() {
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
-  window.__portal = { versao: '2.2', docOk: docOk, fmtDoc: fmtDoc, titulo: titulo, fmtTel: fmtTel,
+  window.__portal = { versao: '2.3', docOk: docOk, fmtDoc: fmtDoc, titulo: titulo, fmtTel: fmtTel,
                       estado: function () { return { clientes: st.clientes ? st.clientes.length : null, dono: souDono(), ficha: !!st.ficha, aba: st.aba,
                                                            recompra: st.rc ? Object.keys(st.rc).length : null }; } };
 })();
@@ -14425,9 +14567,661 @@ function moldeResumoPrint() {
   window.__portalTroca = { versao: '2.1', lerCsv: lerCsv, decodificar: decodificar, tipoDoArquivo: tipoDoArquivo, data: data,
                            numero: numero, formato: formato, padraoVend: padraoVend, planejar: planejar, motivoBr: motivoBr };
 })();
+/* ===== Portal de Pedidos 2.3 (Metas 1.1, 20/12/2026): a aba Metas e o quadro "Metas do ano" em Ajustes =====
+   Pedido do Vini (20/12): um painel geral da fabrica, e cada vendedora podendo olhar so a dela (meta individual e meta
+   da fabrica). A conta e do banco (portal_metas_ano, SQL 15): pedido do Portal fechado no mes (hora da Bahia; tambem em
+   producao, pronto ou entregue), bolsas menos descontos, sem frete, mais os pedidos do SuasVendas pela data da venda.
+   O banco devolve a cada login so o que ele pode ver: a vendedora recebe a fabrica e a dela; a Jaiele, so a fabrica;
+   o Vini, tudo, mais "outros" (os pedidos dele e da Jaiele, que contam so para a fabrica). So o Vini grava metas
+   (portal_metas_gravar). Aqui ficam as contas da tela (dias uteis, barra, bonus, textos), testadas no Node
+   (portal-suasvendas/metas/testes/metas.test.js), e as duas telas. Fica DEPOIS de "Orcamentos e Pedidos" (que registra
+   a aba Ajustes) e do "Trazer do SuasVendas". Sem o SQL 15 no banco, a aba avisa que ainda nao esta ligada.
+   1.1 (20/12, o Vini escolheu entre 3 opcoes): o cartao grande de cima tem o ziper liso, que fecha do zero ate o ponto
+   de hoje toda vez que a aba abre ou o mes muda, com o tracejado "devia estar aqui hoje" (o ritmo pelos dias uteis);
+   os outros cartoes ficam com a barra e o traco do ritmo. */
+(function () {
+  'use strict';
+  var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro',
+               'novembro', 'dezembro'];
+  var CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  var PRIMEIRO_ANO = 2024;      // ate onde as setas da aba voltam (os pedidos antigos do SuasVendas)
+  var QUADRO_DESDE = 2026;      // o primeiro ano que o banco aceita gravar meta
+  // o bonus (documento comissoes 2027 v3, decidido em 10/12): pontos na comissao
+  var BONUS_VENDEDORA = 0.5, BONUS_FABRICA_VENDEDORA = 0.5, BONUS_FABRICA_TIME = 0.25;
+  // dias sem expediente alem dos feriados ('AAAA-MM-DD'): Carnaval, Corpus Christi etc., quando o Vini disser quais
+  var SEM_EXPEDIENTE = [];
+
+  function dois(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(a, m, d) { return a + '-' + dois(m) + '-' + dois(d); }
+  function data(s) { var p = String(s).split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2])); }
+  function somaDias(s, n) { var d = data(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function fimDoMes(a, m) { return new Date(Date.UTC(a, m, 0)).getUTCDate(); }
+  function hojeBahia(agora) {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bahia', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .format(agora || new Date());
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function maiuscula(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  // --- dias uteis: segunda a sexta, menos os feriados ----------------------------------------------------------------
+  function pascoa(ano) {   // domingo de Pascoa (calendario gregoriano, conta de Meeus/Jones/Butcher)
+    var a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4;
+    var f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    var i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    var x = h + l - 7 * m + 114;
+    return iso(ano, Math.floor(x / 31), (x % 31) + 1);
+  }
+  var cacheFeriados = {};
+  // feriados nacionais (1/1, Sexta-feira Santa, 21/4, 1/5, 7/9, 12/10, 2/11, 15/11, 20/11, 25/12) e o 2 de Julho (Bahia)
+  function feriados(ano) {
+    if (cacheFeriados[ano]) return cacheFeriados[ano];
+    var f = ['01-01', '04-21', '05-01', '07-02', '09-07', '10-12', '11-02', '11-15', '11-20', '12-25']
+      .map(function (x) { return ano + '-' + x; });
+    f.push(somaDias(pascoa(ano), -2));
+    SEM_EXPEDIENTE.forEach(function (x) { if (x.slice(0, 4) === String(ano) && f.indexOf(x) < 0) f.push(x); });
+    cacheFeriados[ano] = f.sort();
+    return cacheFeriados[ano];
+  }
+  function diaUtil(s) { var w = data(s).getUTCDay(); return w !== 0 && w !== 6 && feriados(+String(s).slice(0, 4)).indexOf(s) < 0; }
+  function diasUteis(a, m, deDia) {   // do dia deDia (inclusive) ao fim do mes
+    var n = 0, fim = fimDoMes(a, m);
+    for (var d = Math.max(1, deDia || 1); d <= fim; d++) if (diaUtil(iso(a, m, d))) n++;
+    return n;
+  }
+  function tempo(a, m, hoje) {   // 'passado' | 'atual' | 'futuro'
+    var k = iso(a, m, 1).slice(0, 7), h = String(hoje).slice(0, 7);
+    return k < h ? 'passado' : (k === h ? 'atual' : 'futuro');
+  }
+  function restam(a, m, hoje) {   // dias uteis que ainda dao para vender no mes (hoje conta)
+    var t = tempo(a, m, hoje);
+    return t === 'passado' ? 0 : diasUteis(a, m, t === 'atual' ? +String(hoje).slice(8, 10) : 1);
+  }
+  function textoDias(a, m, hoje) {
+    var t = tempo(a, m, hoje), n = restam(a, m, hoje);
+    if (t === 'passado') return 'mês encerrado';
+    if (t === 'futuro') return n + ' dias úteis no mês';
+    if (n === 0) return 'acabaram os dias úteis do mês';
+    return n === 1 ? 'falta 1 dia útil' : 'faltam ' + n + ' dias úteis';
+  }
+  // o ritmo (1.1): quanto do mes, em dias uteis, ja passou antes de hoje (0 a 100). E onde a venda devia estar hoje para
+  // bater a meta no fim do mes. So no mes atual; nos outros, null
+  function ritmoDoMes(a, m, hoje) {
+    if (tempo(a, m, hoje) !== 'atual') return null;
+    var total = diasUteis(a, m);
+    return total ? (total - restam(a, m, hoje)) * 100 / total : null;
+  }
+
+  // --- a barra de uma linha da conta ---------------------------------------------------------------------------------
+  function numero(v) { return v == null || v === '' ? null : Number(v); }
+  function barra(l, dias) {
+    var vendido = numero(l && l.vendido) || 0, meta = numero(l && l.meta), sup = numero(l && l.super_meta);
+    var b = { vendido: vendido, pedidos: Number(l && l.pedidos) || 0, meta: null, estado: 'sem_meta', pct: null, largura: 0,
+              falta: null, porDia: null, superMeta: null, superFalta: null };
+    if (!(meta > 0)) return b;
+    b.meta = meta;
+    b.estado = vendido >= meta ? 'batida' : 'falta';
+    b.pct = Math.floor(vendido * 100 / meta);
+    if (b.estado === 'falta' && b.pct > 99) b.pct = 99;    // 99,9% fica 99%: so mostra 100% quando bateu
+    if (b.pct < 0) b.pct = 0;
+    b.largura = Math.max(0, Math.min(100, vendido * 100 / meta));
+    if (b.estado === 'falta') {
+      b.falta = Math.ceil(meta - vendido);
+      b.porDia = dias > 0 ? Math.ceil((meta - vendido) / dias) : null;
+    }
+    if (sup > meta) { b.superMeta = sup; b.superFalta = vendido >= sup ? 0 : Math.ceil(sup - vendido); }
+    return b;
+  }
+
+  // --- textos --------------------------------------------------------------------------------------------------------
+  var REAIS = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+  var CENTAVOS = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  function reais(v) { return 'R$\u00a0' + REAIS.format(Math.floor(Number(v) || 0)); }
+  function pontos(p) { return '+' + String(p).replace('.', ',') + ' ponto'; }
+  function pedidosTxt(n) { return n ? 'em ' + (n === 1 ? '1 pedido' : REAIS.format(n) + ' pedidos') : 'nenhum pedido'; }
+  function quemVe(sit) { return !sit ? null : sit.dono ? 'dono' : (sit.ve_todos_pedidos ? 'time' : 'vendedora'); }
+  function principal(sit, email) { return quemVe(sit) === 'vendedora' ? String(email || '').toLowerCase() : 'fabrica'; }
+  function doMes(linhas, a, m) {
+    var k = iso(a, m, 1);
+    return (linhas || []).filter(function (l) { return String(l.mes).slice(0, 10) === k; });
+  }
+  function linhaFalta(b, t) {
+    if (b.estado === 'batida') return b.vendido > b.meta ? 'meta batida, ' + reais(b.vendido - b.meta) + ' acima' : 'meta batida';
+    if (t === 'passado') return 'faltou ' + reais(b.falta);
+    return 'falta ' + reais(b.falta) + (b.porDia ? ' · ' + reais(b.porDia) + ' por dia útil' : '');
+  }
+  // o bonus de cada barra, para quem esta vendo: 'dono' | 'vendedora' | 'time' (a Jaiele). Mes que ja acabou sem bater:
+  // sem texto (nao tem mais "se bater")
+  function textoBonus(tipo, b, ve, t) {
+    if (!b || b.estado === 'sem_meta' || !ve || tipo === 'outros') return '';
+    var bateu = b.estado === 'batida';
+    if (!bateu && t === 'passado') return '';
+    if (tipo === 'fabrica') {
+      if (ve === 'dono') {
+        return (bateu ? 'Meta batida: ' : 'Se bater: ') + pontos(BONUS_FABRICA_VENDEDORA) + ' na comissão de cada vendedora e ' +
+               pontos(BONUS_FABRICA_TIME) + ' para a Jaiele e o Neném.';
+      }
+      var p = ve === 'vendedora' ? BONUS_FABRICA_VENDEDORA : BONUS_FABRICA_TIME;
+      return (bateu ? 'A fábrica bateu: ' : 'Se a fábrica bater: ') + pontos(p) + ' na sua comissão.';
+    }
+    return (bateu ? 'Meta batida: ' : 'Se bater: ') + pontos(BONUS_VENDEDORA) + (ve === 'dono' ? ' na comissão dela.' : ' na sua comissão.');
+  }
+  // o resumo do bonus ganho no mes (a vendedora e a Jaiele); vazio quando ainda nao ganhou nada
+  function textoBonusDoMes(bFab, bMinha, ve, m) {
+    var p = 0, de = [];
+    if (ve === 'vendedora' && bMinha && bMinha.estado === 'batida') { p += BONUS_VENDEDORA; de.push('sua meta'); }
+    if ((ve === 'vendedora' || ve === 'time') && bFab && bFab.estado === 'batida') {
+      p += ve === 'vendedora' ? BONUS_FABRICA_VENDEDORA : BONUS_FABRICA_TIME; de.push('meta da fábrica');
+    }
+    return p ? 'Seu bônus em ' + MESES[m - 1] + ': ' + pontos(p) + ' na comissão (' + de.join(' e ') + ').' : '';
+  }
+  function linhaSuper(b) {
+    if (!b.superMeta) return '';
+    if (b.superFalta === 0) return 'Super meta de ' + reais(b.superMeta) + ' batida! Prêmio a definir.';
+    return 'Super meta: ' + reais(b.superMeta) + (b.estado === 'batida' ? ', falta ' + reais(b.superFalta) : '') + ' · prêmio a definir';
+  }
+  function linhaAberto(l) {
+    if (!l || l.em_aberto == null) return '';
+    var n = Number(l.em_aberto_pedidos) || 0;
+    return n ? 'Em aberto, falta fechar: ' + reais(l.em_aberto) + ' (' + (n === 1 ? '1 pedido' : n + ' pedidos') +
+               '). Se fechar este mês, conta.' : 'Nenhum pedido em aberto.';
+  }
+  // o selo do ritmo (1.1): {tipo, texto} ou null. tipo: 'batida' | 'atras' | 'frente' | 'ritmo'. Perto do ritmo (menos
+  // de 1% da meta de diferenca) fica "No ritmo"
+  function ritmoTxt(b, t, r) {
+    if (!b || b.estado === 'sem_meta' || t === 'futuro') return null;
+    if (b.estado === 'batida') return { tipo: 'batida', texto: 'Meta batida ✓' };
+    if (t === 'passado') return { tipo: 'atras', texto: 'Não bateu' };
+    if (r == null) return null;
+    var dif = b.vendido - b.meta * r / 100;
+    if (Math.abs(dif) < b.meta / 100) return { tipo: 'ritmo', texto: 'No ritmo' };
+    return dif > 0 ? { tipo: 'frente', texto: 'À frente do ritmo · ' + reais(dif) } : { tipo: 'atras', texto: 'Atrás do ritmo · ' + reais(-dif) };
+  }
+  // o que o ziper desenha no fim da animacao: {pos, conta, rotulo, ritmo, ok}; null sem meta
+  function ziperDe(b, r) {
+    if (!b || b.estado === 'sem_meta') return null;
+    var ok = b.estado === 'batida';
+    return { pos: b.largura, conta: b.pct, rotulo: b.pct + '%', ritmo: ok || r == null ? null : r, ok: ok };
+  }
+  // o cartao grande: o de quem esta vendo (a fabrica para o Vini e a Jaiele, a dela para a vendedora); se esse nao tem
+  // meta no mes, o da fabrica; sem meta nenhuma, nenhum. lista: [[linha, tipo, titulo], ...]
+  function cartaoGrande(lista, quem) {
+    function temMeta(x) { return !!x[0] && barra(x[0], 0).estado !== 'sem_meta'; }
+    return lista.filter(function (x) { return temMeta(x) && x[0].quem === quem; })[0] ||
+           lista.filter(function (x) { return temMeta(x) && x[1] === 'fabrica'; })[0] || null;
+  }
+
+  // --- o ziper liso (1.1) ----------------------------------------------------------------------------------------------
+  // fita azul com dentinhos brancos ate o cursor (uma pilula rosa com a %); dali para a frente as duas fitas abertas,
+  // claras, com os dentes cinza; no mes atual, o tracejado "devia estar aqui hoje". Meta batida: fita verde e o cursor
+  // branco com o ✓ e o numero em verde. o = { largura (px), pos (0 a 100), rotulo, ritmo (0 a 100 ou null), ok }. Devolve o SVG.
+  // O ✓ e desenhado (nada de caractere ✓ ou emoji no texto: o painel troca esses caracteres por icones, que somem dentro do SVG).
+  function z1(v) { return Math.round(v * 10) / 10; }
+  function zLim(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function zRet(x, y, w, h, rx, fill, extra) {
+    return '<rect x="' + z1(x) + '" y="' + z1(y) + '" width="' + z1(Math.max(0, w)) + '" height="' + z1(Math.max(0, h)) + '" rx="' + z1(rx) +
+           '" fill="' + fill + '"' + (extra || '') + '/>';
+  }
+  function zPts(arr) { return arr.map(function (q) { return z1(q[0]) + ',' + z1(q[1]); }).join(' '); }
+  function ziper(o) {
+    var W = Math.max(220, Math.floor(o.largura || 600)), k = W >= 700 ? 1.25 : 1, temR = o.ritmo != null && !o.ok;
+    var topo = temR ? 26 : 4, th = z1(24 * k), dMax = z1(14 * k), d0 = z1(5 * k);
+    var cy = z1(topo + th / 2 + dMax / 2 + 3), H = z1(cy + th / 2 + dMax / 2 + 5);
+    var fs = z1(13.5 * Math.min(k, 1.15)), rot = String(o.rotulo == null ? '' : o.rotulo);
+    var ck = o.ok ? z1(11 * Math.min(k, 1.15)) : 0;   // o ✓ desenhado, na frente do numero
+    var sw = z1(Math.max(58 * k, 22 + rot.length * fs * 0.62 + (ck ? ck + 6 : 0))), sh = z1(th + 12 * k);
+    var x0 = 1, x1 = W - 1, p = zLim(+o.pos || 0, 0, 100), abre = zLim(W * 0.12, 40, 110);
+    var xc = x0 + sw / 2 + (x1 - x0 - sw) * p / 100, frente = xc + sw / 2 - 6;
+    var cor = o.ok ? '#15803d' : '#1A3580', P = z1(9 * k), tw = z1(P * 0.56), tl = z1(9 * k);
+    function d(x) {   // a abertura entre as fitas: fechada atras do cursor, abrindo logo na frente dele
+      var q = (x - frente) / abre;
+      return q <= 0 ? d0 : (q >= 1 ? dMax : d0 + (dMax - d0) * (1 - Math.pow(1 - q, 2.2)));
+    }
+    var s = ['<svg class="ptl-mt-zsvg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" focusable="false">'];
+    if (frente < x1 - 2) {   // as duas fitas abertas, da frente do cursor ate o fim
+      var cima = [], baixo = [], x, dd;
+      for (x = frente - 8; x < x1; x += 3) { dd = d(x); cima.push([x, cy - dd / 2]); baixo.push([x, cy + dd / 2]); }
+      dd = d(x1); cima.push([x1, cy - dd / 2]); baixo.push([x1, cy + dd / 2]);
+      s.push('<polygon points="' + zPts(cima.map(function (q) { return [q[0], q[1] - th / 2]; })) + ' ' + zPts(cima.slice().reverse()) + '" fill="#e6eaf2"/>');
+      s.push('<polygon points="' + zPts(baixo) + ' ' + zPts(baixo.slice().reverse().map(function (q) { return [q[0], q[1] + th / 2]; })) +
+             '" fill="#e6eaf2"/>');
+    }
+    s.push(zRet(x0, cy - th / 2, Math.max(th, xc - x0 + 4), th, th / 2, cor));
+    function dente(x, deCima) {
+      var m = x + tw / 2, y, f, dm;
+      if (m < xc - sw / 2 + 2) { y = deCima ? cy - tl * 0.62 : cy - tl * 0.38; f = '#ffffff" opacity=".92'; }
+      else if (m > frente + 4) { dm = d(m); y = deCima ? cy - dm / 2 - tl * 0.62 : cy + dm / 2 - tl * 0.38; f = '#c5cddc'; }
+      else return;
+      s.push(zRet(x, y, tw, tl, 1.3, f));
+    }
+    for (var xd = x0 + th * 0.45; xd + tw < x1 - 3; xd += P) { dente(xd, true); dente(xd + P / 2, false); }
+    if (temR) {   // o tracejado do ritmo
+      var xr = z1(x0 + sw / 2 + (x1 - x0 - sw) * zLim(+o.ritmo, 0, 100) / 100), y0 = z1(topo - 2), y1 = z1(cy + th / 2 + dMax / 2 + 2);
+      var txt = 'devia estar aqui hoje', lw = txt.length * 5.6, xt = z1(zLim(xr, lw / 2 + 2, W - lw / 2 - 2));
+      s.push('<line x1="' + xr + '" y1="' + y0 + '" x2="' + xr + '" y2="' + y1 + '" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>');
+      s.push('<line x1="' + xr + '" y1="' + y0 + '" x2="' + xr + '" y2="' + y1 + '" stroke="#334155" stroke-width="1.6" stroke-dasharray="3 2.5"/>');
+      s.push('<path d="M' + z1(xr - 4.5) + ' ' + z1(y0 - 5) + 'L' + z1(xr + 4.5) + ' ' + z1(y0 - 5) + 'L' + xr + ' ' + y0 + 'Z" fill="#334155"/>');
+      s.push('<text x="' + xt + '" y="' + z1(y0 - 9) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">' + txt + '</text>');
+    }
+    s.push(zRet(xc - sw / 2 + 1, cy - sh / 2 + 3, sw, sh, sh / 2, '#0f172a', ' opacity=".18"'));
+    s.push(zRet(xc - sw / 2, cy - sh / 2, sw, sh, sh / 2, o.ok ? '#ffffff' : '#E5007D', o.ok ? ' stroke="#15803d" stroke-width="2.2"' : ''));
+    var tx = xc;
+    if (ck) {
+      var tEst = rot.length * fs * 0.62, cx0 = xc - (ck + 6 + tEst) / 2;
+      tx = cx0 + ck + 6 + tEst / 2;
+      s.push('<path d="M' + z1(cx0) + ' ' + z1(cy) + 'L' + z1(cx0 + ck * 0.38) + ' ' + z1(cy + ck * 0.36) + 'L' + z1(cx0 + ck) + ' ' + z1(cy - ck * 0.42) +
+             '" fill="none" stroke="#15803d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
+    }
+    s.push('<text x="' + z1(tx) + '" y="' + z1(cy + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="' +
+           (o.ok ? '#15803d' : '#ffffff') + '">' + esc(rot) + '</text>');
+    return s.join('') + '</svg>';
+  }
+
+  // um cartao da aba. tipo: 'fabrica' | 'vendedora' | 'outros'. heroi (1.1): o cartao grande de cima, com o ziper; os
+  // outros ficam com a barra e, no mes atual, o traco do ritmo
+  function cartao(l, tipo, titulo, ve, a, m, hoje, heroi) {
+    var t = tempo(a, m, hoje), b = barra(l, restam(a, m, hoje)), r = ritmoDoMes(a, m, hoje), rt = ritmoTxt(b, t, r), h, extra;
+    heroi = !!heroi && b.estado !== 'sem_meta';
+    h = '<div class="ptl-mt-cartao ptl-mt-' + tipo + (heroi ? ' ptl-mt-heroi' : '') + (b.estado === 'batida' ? ' ptl-mt-ok' : '') + '">';
+    if (heroi) {
+      h += '<div class="ptl-mt-cab2"><span class="ptl-mt-rot">' + esc(titulo) + '</span>' +
+           (rt ? '<span class="ptl-mt-chip ptl-mt-r-' + rt.tipo + '">' + esc(rt.texto) + '</span>' : '') + '</div>' +
+           '<div class="ptl-mt-num"><b>' + reais(b.vendido) + '</b><small>de ' + reais(b.meta) + ' · ' + b.pct + '%</small></div>' +
+           '<div class="ptl-mt-ziper" id="ptl-mt-ziper" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
+           Math.min(100, b.pct) + '" aria-label="' + esc(titulo + ': ' + b.pct + '% da meta') + '"></div>' +
+           '<p class="ptl-mt-linha">' + linhaFalta(b, t) + ' · ' + pedidosTxt(b.pedidos) + '</p>';
+      if (tipo === 'fabrica' && b.superMeta) h += '<p class="ptl-mt-linha ptl-mt-super">' + linhaSuper(b) + '</p>';
+    } else if (b.estado === 'sem_meta') {
+      extra = tipo === 'outros' ? ' · os seus, os da Jaiele e os de quem não é vendedora no Portal: contam só para a fábrica'
+                                : ' · sem meta neste mês';
+      h += '<div class="ptl-mt-topo"><span class="ptl-mt-rot">' + esc(titulo) + '</span>' +
+           '<span class="ptl-mt-valor">' + reais(b.vendido) + '</span></div>' +
+           '<p class="ptl-mt-linha">' + pedidosTxt(b.pedidos) + extra + '</p>';
+    } else {
+      h += '<div class="ptl-mt-topo"><span class="ptl-mt-rot">' + esc(titulo) + '</span>' +
+           '<span class="ptl-mt-valor">' + reais(b.vendido) + ' <small>de ' + reais(b.meta) + '</small></span>' +
+           '<span class="ptl-mt-pct">' + b.pct + '%</span></div>' +
+           '<div class="ptl-mt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.min(100, b.pct) +
+           '" aria-label="' + esc(titulo + ': ' + b.pct + '% da meta') + '"><span style="width:' + b.largura.toFixed(1) + '%"></span>' +
+           (r != null && b.estado === 'falta' ? '<i class="ptl-mt-tique" style="left:' + r.toFixed(1) + '%" title="devia estar aqui hoje" aria-hidden="true"></i>' : '') +
+           '</div>' +
+           '<p class="ptl-mt-linha">' + linhaFalta(b, t) + ' · ' + pedidosTxt(b.pedidos) + '</p>';
+      if (rt && r != null && b.estado === 'falta') h += '<p class="ptl-mt-linha ptl-mt-r-' + rt.tipo + '">' + esc(rt.texto) + '</p>';
+      if (tipo === 'fabrica' && b.superMeta) h += '<p class="ptl-mt-linha ptl-mt-super">' + linhaSuper(b) + '</p>';
+    }
+    extra = linhaAberto(l);
+    if (extra) h += '<p class="ptl-mt-linha ptl-mt-aberto">' + extra + '</p>';
+    extra = textoBonus(tipo, b, ve, t);
+    if (extra) h += '<p class="ptl-mt-bonus">' + esc(extra) + '</p>';
+    return h + '</div>';
+  }
+  // um sinal por mes para a linha principal de quem esta vendo
+  var SINAL = { bateu: ['✓', 'bateu a meta'], nao: ['✗', 'não bateu'], agora: ['●', 'mês atual'], futuro: ['·', 'ainda não chegou'],
+                sem: ['–', 'sem meta'] };
+  function sinais(linhas, quem, a, hoje) {
+    var out = [];
+    for (var m = 1; m <= 12; m++) {
+      var t = tempo(a, m, hoje);
+      var l = doMes(linhas, a, m).filter(function (x) { return x.quem === quem; })[0];
+      var b = barra(l, 0), s;
+      if (t === 'futuro') s = 'futuro';
+      else if (b.estado === 'batida') s = 'bateu';
+      else if (t === 'atual') s = 'agora';
+      else s = b.estado === 'sem_meta' ? 'sem' : 'nao';
+      out.push({ mes: m, sinal: s, atual: t === 'atual' });
+    }
+    return out;
+  }
+
+  // --- o quadro de Ajustes ---------------------------------------------------------------------------------------
+  // o que o Vini digita: "135000", "135.000", "135.000,50", "R$ 135.000"; vazio = sem meta; NaN = nao deu para ler
+  function lerValor(s) {
+    s = String(s == null ? '' : s).replace(/R\$/gi, '').replace(/\s/g, '');
+    if (!s) return null;
+    if (!/^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(s)) return NaN;
+    var v = Number(s.replace(/\./g, '').replace(',', '.'));
+    return v > 0 && v < 1e8 ? Math.round(v * 100) / 100 : NaN;
+  }
+  function mostraValor(v) { return v == null || v === '' ? '' : CENTAVOS.format(Number(v)); }
+  // grade: [{mes, quem, meta, super_meta}] com o texto dos campos; devolve {metas, erros} (com erro, nada vai)
+  function montaMetas(ano, grade) {
+    var metas = [], erros = [];
+    (grade || []).forEach(function (c) {
+      var m = lerValor(c.meta), s = c.quem === 'fabrica' ? lerValor(c.super_meta) : null;
+      var mOk = m === m, sOk = s === s;
+      function erro(campo, texto) { erros.push({ mes: c.mes, quem: c.quem, campo: campo, texto: texto }); }
+      if (!mOk) erro('meta', 'valor que não deu para ler (escreva assim: 135.000)');
+      if (!sOk) erro('super_meta', 'valor que não deu para ler (escreva assim: 230.000)');
+      if (mOk && sOk && s != null) {
+        if (m == null) erro('super_meta', 'super meta sem a meta do mês');
+        else if (s <= m) erro('super_meta', 'a super meta tem que ser maior que a meta');
+      }
+      if (mOk && sOk && m != null) metas.push({ mes: iso(ano, c.mes, 1), quem: c.quem, meta: m, super_meta: s });
+    });
+    return erros.length ? { metas: [], erros: erros } : { metas: metas, erros: [] };
+  }
+  var ERROS = [
+    [/^so o Vini muda as metas$/, 'Só o Vini muda as metas.'],
+    [/^a meta tem que ser maior que zero$/, 'A meta tem que ser maior que zero.'],
+    [/^super meta so na fabrica, e maior que a meta$/, 'A super meta é só da fábrica e tem que ser maior que a meta.'],
+    [/^(\S+) nao e vendedora do portal$/, '$1 não é vendedora do Portal.'],
+    [/^ano fora do lugar$/, 'Ano fora do lugar.'],
+    [/^lista de metas fora do lugar$/, 'A lista de metas veio errada. Abra Ajustes de novo.'],
+    [/^cada meta precisa de mes \(dentro de (\d{4})\) e de quem$/, 'Cada meta precisa do mês (dentro de $1) e de quem é.'],
+    [/^meta repetida na lista$/, 'Tem meta repetida no quadro.']
+  ];
+  function textoErro(msg) {
+    var t = String(msg || '').replace(/^portal:\s*/, '');
+    for (var i = 0; i < ERROS.length; i++) if (ERROS[i][0].test(t)) return t.replace(ERROS[i][0], ERROS[i][1]);
+    return t ? maiuscula(t) : 'Erro sem mensagem.';
+  }
+  // o banco ainda nao tem o SQL 15 (funcao ou tabela que nao existe)
+  function semBanco(e) { return /PGRST20[25]|42P01|42883|could not find/i.test(((e && e.code) || '') + ' ' + ((e && e.message) || '')); }
+  function vendedorasDe(linhas) {
+    var v = [], visto = {};
+    (linhas || []).forEach(function (l) {
+      if (l.quem !== 'fabrica' && l.quem !== 'outros' && !visto[l.quem]) { visto[l.quem] = true; v.push({ email: l.quem, nome: l.nome || l.quem }); }
+    });
+    return v;
+  }
+  function anoDoQuadro(hoje) { var a = +String(hoje).slice(0, 4); return +String(hoje).slice(5, 7) === 12 ? a + 1 : a; }
+
+  window.__portalMetas = { versao: '1.1', pascoa: pascoa, feriados: feriados, diaUtil: diaUtil, diasUteis: diasUteis,
+                           tempo: tempo, restam: restam, textoDias: textoDias, barra: barra, reais: reais, pontos: pontos,
+                           textoBonus: textoBonus, textoBonusDoMes: textoBonusDoMes, linhaFalta: linhaFalta, linhaSuper: linhaSuper,
+                           linhaAberto: linhaAberto, cartao: cartao, sinais: sinais, quemVe: quemVe, principal: principal,
+                           doMes: doMes, lerValor: lerValor, mostraValor: mostraValor, montaMetas: montaMetas,
+                           textoErro: textoErro, semBanco: semBanco, vendedorasDe: vendedorasDe, anoDoQuadro: anoDoQuadro,
+                           ritmoDoMes: ritmoDoMes, ritmoTxt: ritmoTxt, ziperDe: ziperDe, cartaoGrande: cartaoGrande, ziper: ziper };
+
+  var N = window.__ptlNucleo;
+  if (!N || typeof document === 'undefined') return;   // nos testes do Node: so as contas
+  var $ = N.$;
+
+  // --- a aba Metas -------------------------------------------------------------------------------------------------
+  var ms = { ano: 0, mes: 0, anos: {}, erros: {}, pedido: 0, animar: false };
+  // o ziper do cartao grande (1.1): toda vez que a aba abre ou o mes muda, fecha do zero ate o ponto de hoje (1,3 s);
+  // quando a conta chega do banco no meio do caminho, a animacao segue com o desenho novo. Quem pediu menos movimento
+  // no aparelho ja ve fechado.
+  var ZDUR = 1300, zp = { o: null, t0: -1e9, raf: 0 };
+  function agora() { return window.performance && performance.now ? performance.now() : Date.now(); }
+  function quadroZiper(e) {
+    var el = $('ptl-mt-ziper'), o = zp.o, fim = e >= 1;
+    if (!el || !o || !el.clientWidth) return false;
+    el.innerHTML = ziper({ largura: el.clientWidth, pos: o.pos * e, rotulo: fim ? o.rotulo : Math.floor(o.conta * e) + '%',
+                           ritmo: o.ritmo, ok: o.ok && fim });
+    return true;
+  }
+  function passoZiper(ts) {
+    zp.raf = 0;
+    var q = Math.max(0, Math.min(1, (ts - zp.t0) / ZDUR));
+    if (quadroZiper(1 - Math.pow(1 - q, 3)) && q < 1) zp.raf = requestAnimationFrame(passoZiper);
+  }
+  function ziperNaTela(o, animar) {
+    zp.o = o;
+    if (!o) return;
+    var calmo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (animar && !calmo) zp.t0 = agora();
+    if (zp.raf) return;                                   // ja tem um quadro marcado: ele desenha o novo
+    if (agora() - zp.t0 < ZDUR) zp.raf = requestAnimationFrame(passoZiper); else quadroZiper(1);
+  }
+  function pararZiper() { if (zp.raf) cancelAnimationFrame(zp.raf); zp.raf = 0; zp.o = null; zp.t0 = -1e9; }
+  function limites() { return { min: PRIMEIRO_ANO, max: +hojeBahia().slice(0, 4) + 1 }; }
+  function abrirMetas() {
+    var hoje = hojeBahia();
+    if (!ms.ano) { ms.ano = +hoje.slice(0, 4); ms.mes = +hoje.slice(5, 7); }
+    ms.animar = true;   // 1.1: o ziper fecha de novo a cada vez que a aba abre
+    desenhar();
+    lerMetas(ms.ano);
+  }
+  async function lerMetas(ano) {
+    var meu = ++ms.pedido, r;
+    try { r = await _supa.rpc('portal_metas_ano', { p_ano: ano }); } catch (e) { r = { error: { message: String((e && e.message) || e) } }; }
+    if (meu !== ms.pedido) return;
+    if (r.error) {
+      if (await N.codigoVencido()) return;
+      ms.erros[ano] = semBanco(r.error) ? 'A aba Metas ainda não está ligada no banco.'
+                                        : 'Não deu para ler as metas: ' + textoErro(r.error.message);
+    } else if (!(r.data || []).length) {
+      if (await N.codigoVencido()) return;   // sem o codigo do celular em dia o banco nao devolve nada
+      ms.erros[ano] = 'Não deu para ler as metas agora. Abra a aba de novo.';
+    } else {
+      ms.anos[ano] = r.data;
+      delete ms.erros[ano];
+    }
+    if (N.aba() === 'metas' && ms.ano === ano) desenhar();
+  }
+  function desenhar() {
+    var sit = N.situacao(), ve = quemVe(sit), eu = N.meuEmail(), hoje = hojeBahia(), lim = limites();
+    var a = ms.ano, m = ms.mes, linhas = ms.anos[a], h = '';
+    $('ptl-mt-mes').textContent = maiuscula(MESES[m - 1]) + ' de ' + a;
+    $('ptl-mt-antes').disabled = a <= lim.min && m === 1;
+    $('ptl-mt-depois').disabled = a >= lim.max && m === 12;
+    $('ptl-mt-dias').textContent = textoDias(a, m, hoje);
+    if (!linhas) {
+      zp.o = null;
+      $('ptl-mt-corpo').innerHTML = '<p class="ptl-txt">' + esc(ms.erros[a] || 'Lendo as metas…') + '</p>';
+      $('ptl-mt-ano').hidden = true;
+      return;
+    }
+    var quem = principal(sit, eu), doM = doMes(linhas, a, m);
+    var fab = doM.filter(function (l) { return l.quem === 'fabrica'; })[0];
+    var delas = doM.filter(function (l) { return l.quem !== 'fabrica' && l.quem !== 'outros'; });
+    var outros = doM.filter(function (l) { return l.quem === 'outros'; })[0];
+    var lista = [[fab, 'fabrica', 'Fábrica']];
+    delas.forEach(function (l) { lista.push([l, 'vendedora', ve === 'dono' ? (l.nome || l.quem) : 'Sua meta']); });
+    if (outros) lista.push([outros, 'outros', 'Outros pedidos']);
+    var heroi = cartaoGrande(lista, quem);   // 1.1: o cartao grande, com o ziper, vem primeiro
+    if (heroi) lista = [heroi].concat(lista.filter(function (x) { return x !== heroi; }));
+    lista.forEach(function (x) { h += cartao(x[0], x[1], x[2], ve, a, m, hoje, x === heroi); });
+    if (ve !== 'dono') {
+      var minha = delas.filter(function (l) { return l.quem === eu; })[0];
+      var resumo = textoBonusDoMes(barra(fab, 0), minha ? barra(minha, 0) : null, ve, m);
+      if (resumo) h += '<p class="ptl-mt-resumo">' + esc(resumo) + '</p>';
+    }
+    $('ptl-mt-corpo').innerHTML = h;
+    ziperNaTela(heroi ? ziperDe(barra(heroi[0], 0), ritmoDoMes(a, m, hoje)) : null, ms.animar);
+    ms.animar = false;
+    $('ptl-mt-ano-rot').textContent = quem === 'fabrica' ? 'O ano da fábrica' : 'O seu ano';
+    $('ptl-mt-ano-meses').innerHTML = sinais(linhas, quem, a, hoje).map(function (s) {
+      var sg = SINAL[s.sinal];
+      return '<button type="button" class="ptl-mt-m ptl-mt-' + s.sinal + (s.atual ? ' ptl-mt-atual' : '') + '" data-mes="' + s.mes +
+             '" aria-pressed="' + (s.mes === m ? 'true' : 'false') + '" aria-label="' + esc(MESES[s.mes - 1] + ': ' + sg[1]) + '">' +
+             '<span>' + CURTOS[s.mes - 1] + '</span><b aria-hidden="true">' + sg[0] + '</b></button>';
+    }).join('');
+    $('ptl-mt-ano').hidden = false;
+  }
+  function anda(d) {
+    var m = ms.mes + d, a = ms.ano, lim = limites();
+    if (m < 1) { m = 12; a--; } else if (m > 12) { m = 1; a++; }
+    if (a < lim.min || a > lim.max) return;
+    ms.ano = a; ms.mes = m; ms.animar = true;
+    desenhar();
+    if (!ms.anos[a]) lerMetas(a);
+  }
+  function zerarMetas() {
+    ms.pedido++; ms.ano = 0; ms.mes = 0; ms.anos = {}; ms.erros = {}; ms.animar = false;
+    pararZiper();
+    if ($('ptl-mt-corpo')) $('ptl-mt-corpo').innerHTML = '';
+    if ($('ptl-mt-ano-meses')) $('ptl-mt-ano-meses').innerHTML = '';
+    if ($('ptl-mt-ano')) $('ptl-mt-ano').hidden = true;
+  }
+
+  // --- o quadro "Metas do ano" em Ajustes (so o Vini) -----------------------------------------------------------
+  var mq = { ano: 0, vend: [], guardadas: [], sujo: false, salvando: false, pedido: 0 };
+  function maxQuadro() { return +hojeBahia().slice(0, 4) + 2; }
+  function situacaoQ(t, tipo) { var s = $('ptl-mq-situacao'); s.textContent = t || ''; s.className = 'ptl-miudo' + (tipo ? ' ptl-mq-' + tipo : ''); }
+  function pintaAnoQ() {
+    $('ptl-mq-ano-txt').textContent = mq.ano || '';
+    $('ptl-mq-antes').disabled = mq.sujo || mq.salvando || mq.ano <= QUADRO_DESDE;
+    $('ptl-mq-depois').disabled = mq.sujo || mq.salvando || mq.ano >= maxQuadro();
+    $('ptl-mq-salvar').disabled = !mq.sujo || mq.salvando;
+    $('ptl-mq-desfazer').hidden = !mq.sujo;
+  }
+  function abrirQuadro() {
+    var card = $('ptl-mq');
+    if (!card) return;
+    if (!N.souDono()) { card.hidden = true; return; }
+    card.hidden = false;
+    if (mq.sujo || mq.salvando) return;   // mudancas nao salvas: a tela fica como estava
+    if (!mq.ano) mq.ano = anoDoQuadro(hojeBahia());
+    lerQuadro();
+  }
+  async function lerQuadro() {
+    var meu = ++mq.pedido, a = mq.ano, r;
+    pintaAnoQ();
+    $('ptl-mq-tab').innerHTML = '';
+    $('ptl-mq-sobra').hidden = true;
+    situacaoQ('Lendo as metas de ' + a + '…');
+    try {
+      r = await Promise.all([
+        _supa.rpc('portal_metas_ano', { p_ano: a }),
+        _supa.from('portal_metas').select('mes,quem,meta,super_meta,alterado_em,alterado_por')
+          .gte('mes', a + '-01-01').lte('mes', a + '-12-01').order('mes', { ascending: true })
+      ]);
+    } catch (e) { r = [{ error: { message: String((e && e.message) || e) } }, {}]; }
+    if (meu !== mq.pedido) return;
+    var erro = r[0].error || r[1].error;
+    if (erro || !(r[0].data || []).length) {
+      if (await N.codigoVencido()) return;
+      situacaoQ(!erro ? 'Não deu para ler as metas agora. Abra Ajustes de novo.'
+                : semBanco(erro) ? 'O quadro de metas ainda não está ligado no banco.' : 'Não deu para ler as metas: ' + textoErro(erro.message), 'erro');
+      return;
+    }
+    mq.vend = vendedorasDe(r[0].data);
+    mq.guardadas = r[1].data || [];
+    desenhaQuadro();
+  }
+  function desenhaQuadro() {
+    var cols = [{ quem: 'fabrica', campo: 'meta', titulo: 'Fábrica' }, { quem: 'fabrica', campo: 'super_meta', titulo: 'Super meta (fábrica)' }]
+      .concat(mq.vend.map(function (v) { return { quem: v.email, campo: 'meta', titulo: v.nome }; }));
+    var valor = {}, h, m;
+    mq.guardadas.forEach(function (g) {
+      var k = +String(g.mes).slice(5, 7) + '|' + g.quem;
+      valor[k + '|meta'] = g.meta; valor[k + '|super_meta'] = g.super_meta;
+    });
+    h = '<thead><tr><th scope="col">Mês</th>' + cols.map(function (c) { return '<th scope="col">' + esc(c.titulo) + '</th>'; }).join('') +
+        '</tr></thead><tbody>';
+    for (m = 1; m <= 12; m++) {
+      h += '<tr><th scope="row">' + maiuscula(MESES[m - 1]) + '</th>';
+      cols.forEach(function (c) {
+        h += '<td><input type="text" class="ptl-in ptl-mq-in" inputmode="decimal" maxlength="16" autocomplete="off" data-mes="' + m +
+             '" data-quem="' + esc(c.quem) + '" data-campo="' + c.campo + '" value="' + esc(mostraValor(valor[m + '|' + c.quem + '|' + c.campo])) +
+             '" aria-label="' + esc(c.titulo + ', ' + MESES[m - 1]) + '"></td>';
+      });
+      h += '</tr>';
+    }
+    $('ptl-mq-tab').innerHTML = h + '</tbody>';
+    var sobra = [];
+    mq.guardadas.forEach(function (g) {
+      if (g.quem !== 'fabrica' && sobra.indexOf(g.quem) < 0 && !mq.vend.some(function (v) { return v.email === g.quem; })) sobra.push(g.quem);
+    });
+    $('ptl-mq-sobra').textContent = sobra.length ? 'Há metas de quem não é mais vendedora do Portal (' + sobra.join(', ') + '). Ao salvar, elas saem.' : '';
+    $('ptl-mq-sobra').hidden = !sobra.length;
+    var ult = null;
+    mq.guardadas.forEach(function (g) { if (!ult || String(g.alterado_em) > String(ult.alterado_em)) ult = g; });
+    mq.sujo = false;
+    pintaAnoQ();
+    situacaoQ(ult ? 'Última mudança: ' + N.quando(ult.alterado_em) + ' (' + N.nomeDe(ult.alterado_por) + ').' : 'Nenhuma meta em ' + mq.ano + '.');
+  }
+  function camposQ() { return [].slice.call(document.querySelectorAll('#ptl-mq-tab .ptl-mq-in')); }
+  async function salvarQuadro() {
+    if (mq.salvando || !mq.sujo) return;
+    var ins = camposQ(), chave = {}, grade = [];
+    ins.forEach(function (i) {
+      i.removeAttribute('aria-invalid');
+      var k = i.getAttribute('data-mes') + '|' + i.getAttribute('data-quem');
+      if (!chave[k]) { chave[k] = { mes: +i.getAttribute('data-mes'), quem: i.getAttribute('data-quem') }; grade.push(chave[k]); }
+      chave[k][i.getAttribute('data-campo')] = i.value;
+    });
+    var r = montaMetas(mq.ano, grade);
+    if (r.erros.length) {
+      var primeiro = null;
+      r.erros.forEach(function (e) {
+        ins.forEach(function (i) {
+          if (+i.getAttribute('data-mes') === e.mes && i.getAttribute('data-quem') === e.quem && i.getAttribute('data-campo') === e.campo) {
+            i.setAttribute('aria-invalid', 'true'); if (!primeiro) primeiro = i;
+          }
+        });
+      });
+      if (primeiro) primeiro.focus();
+      situacaoQ('Confira o campo em vermelho (' + MESES[r.erros[0].mes - 1] + '): ' + r.erros[0].texto + '.', 'erro');
+      return;
+    }
+    mq.salvando = true;
+    pintaAnoQ();
+    situacaoQ('Salvando…');
+    var res;
+    try { res = await _supa.rpc('portal_metas_gravar', { p_ano: mq.ano, p_metas: r.metas }); } catch (e) { res = { error: { message: String((e && e.message) || e) } }; }
+    mq.salvando = false;
+    if (res.error) {
+      pintaAnoQ();
+      if (await N.codigoVencido()) return;   // depois do codigo o quadro volta como estava (as mudancas ficam)
+      situacaoQ('Não deu para salvar: ' + textoErro(res.error.message), 'erro');
+      return;
+    }
+    delete ms.anos[mq.ano];   // a aba Metas le de novo
+    mq.sujo = false;
+    await lerQuadro();
+    situacaoQ('Metas de ' + mq.ano + ' salvas.', 'ok');
+  }
+  function zerarQuadro() {
+    mq.pedido++; mq.ano = 0; mq.vend = []; mq.guardadas = []; mq.sujo = false; mq.salvando = false;
+    if (!$('ptl-mq')) return;
+    $('ptl-mq').hidden = true;
+    $('ptl-mq-tab').innerHTML = '';
+    $('ptl-mq-sobra').hidden = true;
+    situacaoQ('');
+    pintaAnoQ();
+  }
+
+  function ligar() {
+    if (!$('ptl-metas')) return;
+    $('ptl-mt-antes').addEventListener('click', function () { anda(-1); });
+    $('ptl-mt-depois').addEventListener('click', function () { anda(1); });
+    $('ptl-mt-ano-meses').addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-mes]');
+      if (b) { ms.mes = +b.getAttribute('data-mes'); ms.animar = true; desenhar(); }
+    });
+    $('ptl-mq-tab').addEventListener('input', function (ev) {
+      if (!ev.target.classList.contains('ptl-mq-in')) return;
+      ev.target.removeAttribute('aria-invalid');
+      if (!mq.sujo) { mq.sujo = true; pintaAnoQ(); situacaoQ('Mudanças ainda não salvas.'); }
+    });
+    $('ptl-mq-tab').addEventListener('focusout', function (ev) {   // 135000 vira 135.000 ao sair do campo
+      var i = ev.target;
+      if (!i.classList || !i.classList.contains('ptl-mq-in')) return;
+      var v = lerValor(i.value);
+      if (v != null && v === v) i.value = mostraValor(v);
+    });
+    $('ptl-mq-salvar').addEventListener('click', salvarQuadro);
+    $('ptl-mq-desfazer').addEventListener('click', function () { if (!mq.salvando) { mq.sujo = false; lerQuadro(); } });
+    $('ptl-mq-antes').addEventListener('click', function () { if (!mq.sujo && !mq.salvando && mq.ano > QUADRO_DESDE) { mq.ano--; lerQuadro(); } });
+    $('ptl-mq-depois').addEventListener('click', function () { if (!mq.sujo && !mq.salvando && mq.ano < maxQuadro()) { mq.ano++; lerQuadro(); } });
+    window.addEventListener('beforeunload', function (ev) { if (mq.sujo) { ev.preventDefault(); ev.returnValue = ''; } });
+    var largura0 = window.innerWidth;   // 1.1: virou a tela ou mudou a janela: o ziper se redesenha na largura nova
+    window.addEventListener('resize', function () {
+      if (window.innerWidth === largura0) return;
+      largura0 = window.innerWidth;
+      if (zp.o && !zp.raf) quadroZiper(1);
+    });
+  }
+
+  N.registrar('metas', { abrir: abrirMetas, limpar: function () { ms.pedido++; }, zerar: zerarMetas });
+  // entra na aba Ajustes (registrada pelo bloco Orcamentos e Pedidos) sem mexer nela: so acrescenta o quadro
+  var aj = N.modulo && N.modulo('ajustes');
+  if (aj) {
+    var abrir0 = aj.abrir, zerar0 = aj.zerar;
+    aj.abrir = function () { var r = abrir0 ? abrir0.apply(this, arguments) : undefined; abrirQuadro(); return r; };
+    aj.zerar = function () { zerarQuadro(); return zerar0 ? zerar0.apply(this, arguments) : undefined; };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
+})();
 </script>
 <script id="menu-isis-js">
-/* ===== Menu do painel (Menu 1.0 de 22/11/2026; 1.1 de 20/12/2026: o grupo Portal de Pedidos, protegido como o Financeiro; 1.2 de 20/12/2026: Orcamentos e Pedidos no grupo do Portal) =====
+/* ===== Menu do painel (Menu 1.0 de 22/11/2026; 1.1 de 20/12/2026: o grupo Portal de Pedidos, protegido como o Financeiro; 1.2 de 20/12/2026: Orcamentos e Pedidos no grupo do Portal; 1.3 de 20/12/2026: Metas no grupo do Portal) =====
    Quem tem acesso a mais de uma area (Financeiro, Precos, Fabrica) ganha o botao "Menu" no cabecalho, e a
    fileira de abas passa a mostrar so as abas da area aberta. Quem tem uma area so (as vendedoras) ve o painel
    como antes. Nao muda dados nem permissoes: le quais botoes de aba o proprio painel deixou visiveis.
@@ -14450,7 +15244,8 @@ function moldeResumoPrint() {
     'mn-cadeado': '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     'mn-prancheta': '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/>',
     'mn-documento': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8M16 13H8M16 17H8"/>',
-    'mn-caixa': '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/>'
+    'mn-caixa': '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/>',
+    'mn-alvo': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'
   };
   // a ordem aqui e a ordem do menu: o Financeiro vem primeiro
   var GRUPOS = [
@@ -14460,7 +15255,8 @@ function moldeResumoPrint() {
     { id: 'portal', titulo: 'Portal de Pedidos', icone: 'mn-prancheta', itens: [
       { ir: 'ptl:clientes', nome: 'Clientes', icone: 'mn-pessoas', botao: 'btnPortal' },
       { ir: 'ptl:orcamentos', nome: 'Orçamentos', icone: 'mn-documento', botao: 'btnPortal' },
-      { ir: 'ptl:pedidos', nome: 'Pedidos', icone: 'mn-caixa', botao: 'btnPortal' }] },
+      { ir: 'ptl:pedidos', nome: 'Pedidos', icone: 'mn-caixa', botao: 'btnPortal' },
+      { ir: 'ptl:metas', nome: 'Metas', icone: 'mn-alvo', botao: 'btnPortal' }] },
     { id: 'precos', titulo: 'Preços', icone: 'mn-etiqueta', itens: [
       { ir: 'rapido', nome: 'Preços Rápidos', icone: '#icon-badge-dollar', botao: 'btnRapido' },
       { ir: 'avancado', nome: 'Preços Avançados', icone: '#icon-sliders', botao: 'btnAvancado' }] },

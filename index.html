@@ -1994,7 +1994,7 @@ tr.pc-var td:first-child { padding-left:34px; }
 }
 </style>
 <style id="portal-isis-css">
-/* ===== Portal de Pedidos (bloco novo; 1.0 de 20/12/2026: Clientes; 2.0: Orcamentos, Pedidos e Ajustes; 2.2: Recompra; 2.3: Metas; segue as cores e cantos do painel) ===== */
+/* ===== Portal de Pedidos (bloco novo; 1.0 de 20/12/2026: Clientes; 2.0: Orcamentos, Pedidos e Ajustes; 2.2: Recompra; 2.3: Metas; 2.4: Antigos na aba Pedidos; segue as cores e cantos do painel) ===== */
 .ptl { --ptl-azul:#2154A8; --ptl-marinho:#1A3580; --ptl-tinta:#1a2e4a; --ptl-rosa:#E5007D; --ptl-cinza:#64748b;
        --ptl-linha:#e2e8f0; --ptl-suave:#eef0f6; --ptl-fundo:#f8fafc; --ptl-ok:#15803d; --ptl-ok-fundo:#dcfce7;
        --ptl-at:#92400e; --ptl-at-fundo:#fffbeb; --ptl-bx:#991b1b; --ptl-bx-fundo:#fee2e2; }
@@ -2420,6 +2420,34 @@ html.ptl-trava { overflow:hidden; }
 @media (max-width: 480px) {
   .ptl-abas { gap:0; }
   .ptl-aba { padding:10px 7px 9px; font-size:.84rem; }
+}
+
+/* ===== 2.4: na aba Pedidos, a chave "Pedidos do Portal | Antigos (SuasVendas)" e a lista dos antigos ===== */
+.ptl-p-fonte { display:inline-grid; grid-template-columns:repeat(2, auto); gap:4px; padding:4px; margin:0 0 12px;
+               background:var(--ptl-suave); border-radius:10px; max-width:100%; }
+.ptl-p-fonte .ptl-btn { border-color:transparent; background:transparent; color:var(--ptl-cinza); }
+.ptl-p-fonte .ptl-btn:hover:not(:disabled) { background:#fff; color:var(--ptl-azul); }
+.ptl-p-fonte .ptl-btn[aria-pressed="true"] { background:#fff; color:var(--ptl-marinho); border-color:var(--ptl-linha);
+                                             box-shadow:0 1px 2px rgba(15,23,42,.08); }
+.ptl-p-sv-nota { margin:-2px 0 6px; }
+.ptl-chip.ptl-c-amostra { background:var(--isis-rosa-claro, #fdf2f8); color:#9d174d; }
+.ptl-chip.ptl-c-svsit { background:#f1f5f9; color:#475569; }
+.ptl-svp { border-top:1px solid var(--ptl-suave); }
+.ptl-svp:first-child { border-top:0; }
+.ptl-svp > .ptl-item { border-top:0; }
+.ptl-svp[data-aberto] > .ptl-item { background:var(--ptl-fundo); border-radius:8px 8px 0 0; }
+.ptl-svp-det { padding:2px 12px 12px; background:var(--ptl-fundo); border-radius:0 0 8px 8px; margin:0 0 6px; }
+.ptl-svp-det .ptl-ajuda { margin:6px 0 0; }
+.ptl-svp-det .ptl-svp-denovo { margin-top:8px; }
+.ptl-svp-pe { display:flex; justify-content:flex-end; margin-top:10px; }
+.ptl-svp .ptl-item-valor { white-space:nowrap; }
+@media (max-width: 760px) {
+  .ptl-p-fonte { display:grid; grid-template-columns:1fr 1fr; width:100%; box-sizing:border-box; }
+  .ptl-p-fonte .ptl-btn { white-space:normal; line-height:1.2; }
+  .ptl-svp-pe .ptl-btn { width:100%; }
+  /* bolsas no celular (aqui e na ficha): o titulo em cima e o valor inteiro numa linha, sem separar o R$ */
+  .ptl-sv-itens td:not(:first-child) { white-space:nowrap; }
+  .ptl-sv-itens td:nth-child(n+2)::before { display:block; font-size:.7rem; }
 }
 </style>
 </head>
@@ -2848,7 +2876,7 @@ html.ptl-trava { overflow:hidden; }
     </div>
   </section>
   <!-- ===== fim do FINANCEIRO ===== -->
-  <!-- ===== PORTAL DE PEDIDOS (bloco novo; 1.0 Clientes; 2.0 Orcamentos, Pedidos e Ajustes; 2.2 Recompra; 2.3 Metas) ===== -->
+  <!-- ===== PORTAL DE PEDIDOS (bloco novo; 1.0 Clientes; 2.0 Orcamentos, Pedidos e Ajustes; 2.2 Recompra; 2.3 Metas; 2.4 Antigos do SuasVendas na aba Pedidos) ===== -->
   <section id="secao-portal" class="ptl" style="display:none" aria-labelledby="ptl-titulo">
     <div class="card">
       <div class="ptl-cab">
@@ -2917,9 +2945,14 @@ html.ptl-trava { overflow:hidden; }
     </div>
 
 
-    <!-- 2.0: lista de orcamentos ou de pedidos (a mesma caixa serve as duas abas) -->
+    <!-- 2.0: lista de orcamentos ou de pedidos (a mesma caixa serve as duas abas); 2.4: na aba Pedidos, a chave
+         Pedidos do Portal | Antigos (SuasVendas) -->
     <div id="ptl-ped" hidden>
       <div class="card">
+        <div class="ptl-p-fonte" id="ptl-p-fonte" role="group" aria-label="Quais pedidos mostrar" hidden>
+          <button type="button" class="ptl-btn ptl-btn-mini" data-fonte="portal" aria-pressed="true">Pedidos do Portal</button>
+          <button type="button" class="ptl-btn ptl-btn-mini" data-fonte="antigos" aria-pressed="false">Antigos (SuasVendas)</button>
+        </div>
         <div class="ptl-filtros">
           <input type="search" id="ptl-p-busca" class="ptl-in ptl-busca" placeholder="Buscar nº, cliente, CNPJ ou cidade" aria-label="Buscar" autocomplete="off">
           <select id="ptl-p-sit" class="ptl-sel" aria-label="Situação"></select>
@@ -2929,9 +2962,11 @@ html.ptl-trava { overflow:hidden; }
             <option value="metade">50% pago</option>
             <option value="pago">100% pago</option>
           </select>
+          <select id="ptl-p-ano" class="ptl-sel" aria-label="Ano" hidden></select>
           <select id="ptl-p-vend" class="ptl-sel" aria-label="Vendedora" hidden></select>
         </div>
         <p class="ptl-contagem" id="ptl-p-contagem" aria-live="polite"></p>
+        <p class="ptl-ajuda ptl-p-sv-nota" id="ptl-p-sv-nota" hidden>Só para consultar: vieram do SuasVendas na troca e não contam comissão. Toque num pedido para ver as bolsas.</p>
         <div id="ptl-p-lista" class="ptl-lista"></div>
       </div>
     </div>
@@ -10435,6 +10470,171 @@ function moldeResumoPrint() {
 })();
 </script>
 <script id="portal-isis-js">
+/* ===== Portal de Pedidos 2.4 (Antigos 1.0, 21/12/2026): os pedidos antigos do SuasVendas tambem na aba Pedidos.
+   Aqui so o que a tela mostra: o nome do vendedor sem telefone, a busca, os filtros (ano e vendedora), a ordem, as
+   contas e o HTML de cada linha. Quem ve o que e o banco (SQL 13: quem ve o cliente ve os pedidos antigos dele).
+   Sem tela nem banco: os testes rodam no Node (portal-suasvendas/pedidos-antigos/testes/antigos.test.js).
+   O nucleo (portal.js, a ficha do cliente) e o bloco dos pedidos (pedidos.js, a lista) usam daqui. ===== */
+(function () {
+  'use strict';
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function semAcento(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+  function chave(s) { return semAcento(s).replace(/\s+/g, ' '); }
+  function soDoc(v) { return String(v == null ? '' : v).toUpperCase().replace(/[^0-9A-Z]/g, ''); }
+  function dataBr(d) { d = String(d || ''); return d.length >= 10 ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''; }
+  function num(n) {
+    return n == null || n === '' || isNaN(n) ? '' : Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+  }
+  function brl(n) {
+    return 'R$ ' + Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // o nome do vendedor como veio do SuasVendas, sem telefone (um nome veio com "(71) 99999-9999" junto)
+  function nomeSv(s) {
+    return String(s == null ? '' : s)
+      .replace(/\+?\(?\d[\d\s().\-\/]*\d\)?/g, ' ')                         // numero de telefone (2 digitos ou mais)
+      .replace(/\b(tel|fone|cel|celular|whats|whatsapp|zap)\b\.?:?/gi, ' ')
+      .replace(/\(\s*\)/g, ' ')
+      .replace(/\s+/g, ' ')
+      .replace(/^[\s\-\u2013\u2014|:,;\/.]+|[\s\-\u2013\u2014|:,;\/.]+$/g, '')
+      .trim();
+  }
+
+  // a vendedora do filtro (nome no portal, ex. "Luana") casa com o nome do SuasVendas ("Luana Oliveira"): igual, ou
+  // comecando pelo nome dela. E a mesma regra da importacao (troca.js, padraoVend).
+  function casaK(vendK, nomePortal) {
+    var pk = chave(nomePortal);
+    return !!pk && (vendK === pk || vendK.indexOf(pk + ' ') === 0);
+  }
+  function casaVend(vendSv, nomePortal) { return casaK(chave(nomeSv(vendSv)), nomePortal); }
+
+  // o que veio do banco -> as linhas da tela, do mais novo ao mais velho. clientes = a lista do portal de quem esta
+  // logado (o nome, o CNPJ e a cidade sao os da ficha de hoje)
+  function preparar(lista, clientes) {
+    var porId = {};
+    (clientes || []).forEach(function (c) { porId[c.id] = c; });
+    return (lista || []).map(function (h) {
+      var c = porId[h.cliente_id] || null;
+      var nome = (c ? ((c.fantasia && String(c.fantasia).trim()) || c.nome || '') : '') || 'Cliente nº ' + h.cliente_id;
+      var vend = nomeSv(h.vendedora_sv);
+      return {
+        h: h, cli: c, nome: nome, ano: String(h.data_venda || '').slice(0, 4),
+        vend: vend, vendK: chave(vend), lugar: c ? [c.cidade, c.uf].filter(Boolean).join('/') : '',
+        // a busca acha o que a linha mostra (nome, numero, cidade) mais a razao social e o CNPJ/CPF
+        alvo: chave(['sv' + h.sv_numero, h.sv_numero, nome, c && c.nome, c && c.cidade, c && c.uf].join(' ')) +
+              ' ' + soDoc(c && c.documento).toLowerCase()
+      };
+    }).sort(function (a, b) {
+      var da = String(a.h.data_venda || ''), db = String(b.h.data_venda || '');
+      if (da !== db) return da < db ? 1 : -1;
+      return (Number(b.h.sv_numero) || 0) - (Number(a.h.sv_numero) || 0);
+    });
+  }
+
+  // f = {ano, busca}; vend = o nome (no portal) da vendedora escolhida, ou '' para todas
+  function filtrar(linhas, f, vend) {
+    f = f || {};
+    var termos = chave(f.busca).split(' ').filter(Boolean);
+    var achados = (linhas || []).filter(function (x) {
+      if (f.ano && x.ano !== String(f.ano)) return false;
+      if (vend && !casaK(x.vendK, vend)) return false;
+      return termos.every(function (t) {
+        var td = soDoc(t).toLowerCase();
+        return x.alvo.indexOf(t) >= 0 || (td.length >= 4 && x.alvo.indexOf(td) >= 0);
+      });
+    });
+    var m = /^(?:sv)?(\d+)$/.exec(chave(f.busca).replace(/\s+/g, ''));
+    if (m) {   // busca por numero: o pedido com esse numero exato vem primeiro
+      var n = Number(m[1]);
+      var exatos = achados.filter(function (x) { return Number(x.h.sv_numero) === n; });
+      if (exatos.length) achados = exatos.concat(achados.filter(function (x) { return Number(x.h.sv_numero) !== n; }));
+    }
+    return achados;
+  }
+
+  function anos(linhas) {
+    var v = {};
+    (linhas || []).forEach(function (x) { if (/^\d{4}$/.test(x.ano)) v[x.ano] = true; });
+    return Object.keys(v).sort().reverse();
+  }
+  // as vendedoras do filtro: so quem esta na equipe do portal e tem pedido antigo (quem saiu fica so em "Todas")
+  function vendedoras(linhas, equipe) {
+    return (equipe || []).filter(function (p) { return (linhas || []).some(function (x) { return casaK(x.vendK, p.nome); }); });
+  }
+
+  // em cima da lista: quantos e quanto (o valor das bolsas, sem frete, como veio do SuasVendas)
+  function contas(linhas) {
+    var cent = 0;
+    (linhas || []).forEach(function (x) { cent += Math.round(Number(x.h.valor || 0) * 100); });
+    return { pedidos: (linhas || []).length, valor: cent / 100 };
+  }
+  function contagem(achados, total) {
+    var c = contas(achados), n = c.pedidos;
+    return num(n) + (n === 1 ? ' pedido antigo' : ' pedidos antigos') + ' · ' + brl(c.valor) +
+      (n !== total ? ' (de ' + num(total) + ' no total)' : '');
+  }
+
+  // as etiquetas: Amostra (o tipo), a situacao que o SuasVendas tinha e o vendedor (sem telefone)
+  function etiquetas(x, comVend) {
+    var e = [];
+    if (x.h.tipo_sv && x.h.tipo_sv !== 'Pedido') e.push({ classe: 'ptl-c-amostra', texto: x.h.tipo_sv });
+    if (x.h.situacao_sv) e.push({ classe: 'ptl-c-svsit', texto: x.h.situacao_sv });
+    if (comVend && x.vend) e.push({ classe: 'ptl-vend', texto: x.vend });
+    return e;
+  }
+  function linha(x) {
+    var q = x.h.qtd_bolsas == null || x.h.qtd_bolsas === '' ? null : Number(x.h.qtd_bolsas);
+    return [dataBr(x.h.data_venda), x.lugar, q == null ? '' : num(q) + (q === 1 ? ' bolsa' : ' bolsas')].filter(Boolean);
+  }
+  function rodape(h) {
+    return [Number(h.frete) ? 'Frete ' + brl(h.frete) : '', h.previsao_entrega ? 'Previsão de entrega ' + dataBr(h.previsao_entrega) : '']
+      .filter(Boolean).join(' · ');
+  }
+
+  // uma linha da lista: o botao abre o pedido ali mesmo. det = o HTML do pedido aberto (htmlDetalhe), ou null se fechado
+  function htmlLinha(x, comVend, det) {
+    var id = Number(x.h.id), aberto = det != null;
+    var chips = etiquetas(x, comVend).map(function (e) { return '<span class="ptl-chip ' + e.classe + '">' + esc(e.texto) + '</span>'; }).join('');
+    var partes = linha(x).map(esc);
+    if (x.h.valor != null && x.h.valor !== '') partes.push('<span class="ptl-item-valor">' + esc(brl(x.h.valor)) + '</span>');
+    return '<div class="ptl-svp" data-sv="' + id + '"' + (aberto ? ' data-aberto="1"' : '') + '>' +
+      '<button type="button" class="ptl-item" aria-expanded="' + (aberto ? 'true' : 'false') + '" aria-controls="ptl-svp-' + id + '">' +
+      '<span class="ptl-item-nome"><span class="ptl-item-num">SV ' + esc(x.h.sv_numero) + '</span>' + esc(x.nome) + '</span>' +
+      (chips ? '<span class="ptl-item-chips">' + chips + '</span>' : '') +
+      '<span class="ptl-item-linha">' + (partes.join(' · ') || '&nbsp;') + '</span></button>' +
+      '<div class="ptl-svp-det" id="ptl-svp-' + id + '"' + (aberto ? '>' + det : ' hidden>') + '</div></div>';
+  }
+
+  // o pedido aberto: as bolsas (lidas so quando ele abre), frete, previsao, observacao e o botao da ficha do cliente.
+  // estado: 'lendo' | 'erro' | null; itens = as linhas de bolsa do banco
+  function htmlDetalhe(x, itens, estado) {
+    var h = x.h, corpo;
+    if (estado === 'lendo') corpo = '<p class="ptl-ajuda">Carregando as bolsas…</p>';
+    else if (estado === 'erro') {
+      corpo = '<p class="ptl-ajuda ptl-erro-txt">Não deu para ler as bolsas agora.</p>' +
+        '<button type="button" class="ptl-btn ptl-btn-mini ptl-svp-denovo" data-sv-de-novo="' + Number(h.id) + '">Tentar de novo</button>';
+    } else if (!itens || !itens.length) corpo = '<p class="ptl-ajuda">Sem bolsas registradas neste pedido.</p>';
+    else {
+      corpo = '<table class="ptl-sv-itens"><thead><tr><th>Bolsa</th><th>Qtd</th><th>Preço</th><th>Total</th></tr></thead><tbody>' +
+        itens.slice().sort(function (a, b) { return (a.ordem || 0) - (b.ordem || 0); }).map(function (i) {
+          return '<tr><td>' + esc((i.codigo ? i.codigo + ' · ' : '') + (i.produto || '')) + '</td><td>' + esc(num(i.qtd)) + '</td><td>' +
+            esc(i.preco_unit == null ? '' : brl(i.preco_unit)) + '</td><td>' + esc(i.total == null ? '' : brl(i.total)) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    }
+    var pe = rodape(h);
+    return corpo + (pe ? '<p class="ptl-ajuda">' + esc(pe) + '</p>' : '') +
+      (h.obs ? '<p class="ptl-ajuda ptl-sv-obs">' + esc(h.obs) + '</p>' : '') +
+      '<div class="ptl-svp-pe"><button type="button" class="ptl-btn ptl-btn-mini" data-sv-ficha="' + Number(h.cliente_id) +
+      '">Abrir ficha do cliente</button></div>';
+  }
+
+  window.__portalAntigos = { versao: '1.0', nomeSv: nomeSv, casaVend: casaVend, preparar: preparar, filtrar: filtrar,
+                             anos: anos, vendedoras: vendedoras, contas: contas, contagem: contagem, etiquetas: etiquetas,
+                             linha: linha, rodape: rodape, htmlLinha: htmlLinha, htmlDetalhe: htmlDetalhe };
+})();
 /* ===== Portal de Pedidos 2.2 (Recompra 1.0, 20/12/2026): os textos, o filtro e a ordem da Recompra ("quem deve
    comprar"). A conta de verdade e do banco (portal_recompra, SQL 14); aqui so o que a tela mostra. Sem tela nem banco:
    os testes rodam no Node (portal-suasvendas/recompra/testes/recompra.test.js). O nucleo (portal.js) usa daqui. ===== */
@@ -10563,7 +10763,9 @@ function moldeResumoPrint() {
    (Recompra: quem deve comprar de novo. Filtro e etiquetas na lista, caixa e "Ja falei" na ficha. A conta e do banco,
    portal_recompra do SQL 14; os textos ficam no bloco recompra.js, antes deste. Sem o SQL 14 a Recompra some); 2.3
    (Metas: a aba Metas e o quadro "Metas do ano" em Ajustes; o codigo fica no bloco metas.js, o ultimo do Portal. A
-   conta e do banco, portal_metas_ano do SQL 15) =====
+   conta e do banco, portal_metas_ano do SQL 15); 2.4 (os pedidos antigos do SuasVendas tambem na aba Pedidos, chave
+   "Antigos (SuasVendas)" no bloco pedidos.js; a ficha passa a mostrar o vendedor antigo sem o telefone, pelo bloco
+   antigos.js, o primeiro do Portal) =====
    O lugar das vendedoras no painel, no lugar do SuasVendas (pedido do Vini em 20/12). Este bloco: as abas do Portal, o
    codigo do celular e as fichas dos clientes (lista com busca sem acento, ficha PJ/PF, contatos, segmento).
    - Cada vendedora ve e muda so os clientes dela. O dono (o Vini) ve e muda todos, troca a vendedora, apaga e mantem a
@@ -11316,6 +11518,8 @@ function moldeResumoPrint() {
   }
   function qtdBr(v) { return v == null || v === '' ? '' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 }); }
   function dataBr(d) { d = String(d || ''); return d.length >= 10 ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''; }
+  // 2.4: o vendedor do SuasVendas sem o telefone (um nome veio com o telefone junto)
+  function nomeVendSv(s) { var A = window.__portalAntigos; return A ? A.nomeSv(s) : String(s || ''); }
   async function historico(id) {
     try {
       var r = await _supa.from('portal_sv_pedidos').select(COLS_SV).eq('cliente_id', id)
@@ -11333,7 +11537,7 @@ function moldeResumoPrint() {
       '. Só para consultar: vieram do SuasVendas na troca e não contam comissão.';
     $('ptl-sv-lista').innerHTML = lista.map(function (h) {
       var itens = (h.portal_sv_itens || []).slice().sort(function (a, b) { return a.ordem - b.ordem; });
-      var linha = [dataBr(h.data_venda), h.vendedora_sv, h.qtd_bolsas != null ? qtdBr(h.qtd_bolsas) + (Number(h.qtd_bolsas) === 1 ? ' item' : ' itens') : '',
+      var linha = [dataBr(h.data_venda), nomeVendSv(h.vendedora_sv), h.qtd_bolsas != null ? qtdBr(h.qtd_bolsas) + (Number(h.qtd_bolsas) === 1 ? ' item' : ' itens') : '',
                    h.situacao_sv || (h.tipo_sv && h.tipo_sv !== 'Pedido' ? h.tipo_sv : '')].filter(Boolean).join(' · ');
       var pe = [h.frete ? 'Frete ' + dinheiro(h.frete) : '', h.previsao_entrega ? 'Previsão de entrega ' + dataBr(h.previsao_entrega) : '']
         .filter(Boolean).join(' · ');
@@ -11838,6 +12042,8 @@ function moldeResumoPrint() {
       return false;
     },
     atualizarCliente: atualizarUm,
+    // 2.4: a aba Pedidos ("Antigos") abre a ficha do cliente por cima da lista
+    abrirFicha: function (id) { abrirFicha(id); },
     // 2.1: o que o bloco "Trazer do SuasVendas" usa daqui
     docOk: docOk, UFS: UFS, modulo: function (aba) { return MODULOS[aba]; },
     recarregarClientes: async function () {
@@ -11847,7 +12053,7 @@ function moldeResumoPrint() {
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
-  window.__portal = { versao: '2.3', docOk: docOk, fmtDoc: fmtDoc, titulo: titulo, fmtTel: fmtTel,
+  window.__portal = { versao: '2.4', docOk: docOk, fmtDoc: fmtDoc, titulo: titulo, fmtTel: fmtTel,
                       estado: function () { return { clientes: st.clientes ? st.clientes.length : null, dono: souDono(), ficha: !!st.ficha, aba: st.aba,
                                                            recompra: st.rc ? Object.keys(st.rc).length : null }; } };
 })();
@@ -11863,7 +12069,10 @@ function moldeResumoPrint() {
      regra do banco (portal_recalcula).
    - Layouts: arquivo na pasta privada portal-layouts/<numero>/..., links assinados de 10 minutos; foto grande e
      reduzida no navegador antes de subir.
-   - PDF: o bloco "PDF do Portal" logo abaixo (window.__ptlPdf). */
+   - PDF: o bloco "PDF do Portal" logo abaixo (window.__ptlPdf).
+   2.4 (21/12/2026): a chave "Pedidos do Portal | Antigos (SuasVendas)" na aba Pedidos. Os antigos so sao lidos quando
+   alguem toca em "Antigos", e as bolsas de cada um so quando ele abre; as contas e o HTML vem do bloco Antigos
+   (window.__portalAntigos, antigos.js). So para consultar: nada se grava. */
 (function () {
   'use strict';
   var N = window.__ptlNucleo;
@@ -11887,6 +12096,16 @@ function moldeResumoPrint() {
              filtro: { orcamentos: { sit: 'abertos', pag: '', vend: '', busca: '' },
                        pedidos: { sit: 'andamento', pag: '', vend: '', busca: '' } },
              armado: null, avisoTimer: null };
+  // 2.4: os pedidos antigos do SuasVendas (so leitura; quem ve o cliente ve os antigos dele, regra do SQL 13)
+  var COLS_SV = 'id,sv_numero,cliente_id,data_venda,previsao_entrega,tipo_sv,situacao_sv,vendedora_sv,valor,frete,qtd_bolsas,obs';
+  var SV_FRESCO = 10 * 60000;
+  function svNovo() {
+    return { ligado: false, base: null, lista: null, clientes: null, carregadoEm: 0, pedido: 0, mostrar: MOSTRA,
+             aberto: {}, itens: {}, lendo: {}, erro: {}, filtro: { ano: '', vend: '', busca: '' } };
+  }
+  var sv = svNovo();
+  function A() { return window.__portalAntigos; }
+  function antigosLigado() { return ps.aba === 'pedidos' && sv.ligado && !!A(); }
 
   // --- pequenos ----------------------------------------------------------------------------------------------
   function hoje() {
@@ -12046,6 +12265,7 @@ function moldeResumoPrint() {
   // --- abrir as abas -------------------------------------------------------------------------------------------
   async function abrir(aba) {
     ps.aba = aba;
+    if (aba === 'pedidos') sv.ligado = false;   // 2.4: a aba Pedidos abre sempre nos pedidos do Portal
     if (aba !== 'ajustes') montarFiltros();
     var fresco = ps.pedidos && Date.now() - ps.carregadoEm < 120000;
     if (!fresco) {
@@ -12059,6 +12279,12 @@ function moldeResumoPrint() {
 
   function lerFiltro() { return ps.filtro[ps.aba] || ps.filtro.pedidos; }
   function montarFiltros() {
+    pintarFonte();
+    var antigos = antigosLigado();
+    $('ptl-p-ano').hidden = !antigos;
+    $('ptl-p-sv-nota').hidden = !antigos;
+    $('ptl-p-sit').hidden = antigos;
+    if (antigos) { montarFiltrosAntigos(); return; }
     var f = lerFiltro();
     var sel = $('ptl-p-sit');
     sel.innerHTML = FILTROS[ps.aba].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('');
@@ -12078,6 +12304,10 @@ function moldeResumoPrint() {
     ps.mostrar = MOSTRA;
   }
   function guardarFiltro() {
+    if (antigosLigado()) {
+      sv.filtro.ano = $('ptl-p-ano').value; sv.filtro.vend = $('ptl-p-vend').hidden ? '' : $('ptl-p-vend').value; sv.filtro.busca = $('ptl-p-busca').value;
+      return;
+    }
     var f = lerFiltro();
     f.sit = $('ptl-p-sit').value; f.pag = $('ptl-p-pag').value; f.vend = veTodos() ? $('ptl-p-vend').value : '';
     f.busca = $('ptl-p-busca').value;
@@ -12128,6 +12358,7 @@ function moldeResumoPrint() {
     return c;
   }
   function renderLista() {
+    if (antigosLigado()) { renderAntigos(); return; }
     var lista = $('ptl-p-lista'), cont = $('ptl-p-contagem');
     if (!ps.pedidos) { lista.innerHTML = ''; cont.textContent = ''; return; }
     var orc = ps.aba === 'orcamentos';
@@ -12162,6 +12393,152 @@ function moldeResumoPrint() {
     }
     lista.innerHTML = html;
   }
+  // --- 2.4: os pedidos antigos do SuasVendas (a chave "Pedidos do Portal | Antigos (SuasVendas)") ------------------
+  function pintarFonte() {
+    var box = $('ptl-p-fonte');
+    box.hidden = ps.aba !== 'pedidos' || !A();
+    box.querySelectorAll('[data-fonte]').forEach(function (b) {
+      b.setAttribute('aria-pressed', (b.getAttribute('data-fonte') === 'antigos') === !!sv.ligado ? 'true' : 'false');
+    });
+  }
+  function trocarFonte(fonte) {
+    var ligar = fonte === 'antigos';
+    if (ps.aba !== 'pedidos' || ligar === sv.ligado) return;
+    sv.ligado = ligar;
+    if (souDono()) $('ptl-exportar').hidden = ligar;   // a planilha e so dos pedidos do Portal
+    montarFiltros();
+    if (ligar) abrirAntigos(); else renderLista();
+  }
+  function montarFiltrosAntigos() {
+    var f = sv.filtro, todas = linhasAntigas();
+    $('ptl-p-pag').hidden = true;
+    var fa = $('ptl-p-ano');
+    fa.innerHTML = '<option value="">Todos os anos</option>' + A().anos(todas).map(function (a) {
+      return '<option value="' + a + '">' + a + '</option>';
+    }).join('');
+    fa.value = f.ano; if (fa.value !== f.ano) { fa.value = ''; f.ano = ''; }
+    var fv = $('ptl-p-vend');
+    // so para quem ve tudo, e so com alguem da equipe nos antigos que a pessoa ve (a Jaiele sem clientes nao tem o que filtrar)
+    var vs = veTodos() ? A().vendedoras(todas, N.equipe()) : [];
+    fv.hidden = !vs.length;
+    if (vs.length) {
+      fv.innerHTML = '<option value="">Todas as vendedoras</option>' + vs.map(function (p) {
+        return '<option value="' + esc(p.email) + '">' + esc(p.nome) + '</option>';
+      }).join('');
+      fv.value = f.vend; if (fv.value !== f.vend) { fv.value = ''; f.vend = ''; }
+    } else { fv.innerHTML = ''; f.vend = ''; }
+    $('ptl-p-busca').value = f.busca;
+    $('ptl-p-busca').placeholder = 'Buscar nº SV, cliente, CNPJ ou cidade';
+    sv.mostrar = MOSTRA;
+  }
+  async function carregarAntigos() {
+    var eu = sv, meu = ++sv.pedido;
+    N.aviso('Carregando os pedidos antigos…');
+    try {
+      var base = await lerTudo('portal_sv_pedidos', COLS_SV, 'id');
+      if (eu !== sv || meu !== sv.pedido || modoAtual !== 'portal') return false;
+      if (!base.length && await N.codigoVencido()) return false;
+      sv.base = base; sv.lista = null; sv.clientes = null; sv.carregadoEm = Date.now();
+      N.aviso('');
+      return true;
+    } catch (e) {
+      if (eu !== sv || meu !== sv.pedido) return false;
+      if (await N.codigoVencido()) return false;
+      N.aviso('Não deu para ler os pedidos antigos agora: ' + msg(e) + '. Tente de novo em instantes.', 'erro');
+      return false;
+    }
+  }
+  async function abrirAntigos() {
+    if (!sv.base || Date.now() - sv.carregadoEm > SV_FRESCO) {
+      $('ptl-p-lista').innerHTML = ''; $('ptl-p-contagem').textContent = '';
+      if (!(await carregarAntigos())) return;
+      if (!antigosLigado() || N.aba() !== 'pedidos') return;
+      montarFiltros();   // os anos e as vendedoras do filtro saem da lista lida
+    }
+    renderAntigos();
+  }
+  function linhasAntigas() {   // nome e busca saem da lista de clientes de agora: refaz quando ela muda (ex.: ficha salva)
+    var cl = N.clientes();
+    if (sv.base && (!sv.lista || sv.clientes !== cl)) { sv.lista = A().preparar(sv.base, cl); sv.clientes = cl; }
+    return sv.lista || [];
+  }
+  function renderAntigos() {
+    var lista = $('ptl-p-lista'), cont = $('ptl-p-contagem');
+    if (!sv.base) { lista.innerHTML = ''; cont.textContent = ''; return; }
+    var todas = linhasAntigas();
+    if (!todas.length) {
+      cont.textContent = '';
+      // quem nao e o dono ve so os antigos dos clientes que estao com ele hoje (a Jaiele tambem: a regra e a do cliente)
+      lista.innerHTML = '<p class="ptl-vazio">' + (souDono() ? 'Nenhum pedido antigo do SuasVendas no portal.'
+        : 'Nenhum pedido antigo dos seus clientes. Os pedidos antigos aparecem para quem tem o cliente hoje.') + '</p>';
+      return;
+    }
+    var vend = veTodos() && sv.filtro.vend ? N.nomeDe(sv.filtro.vend) : '';
+    var achados = A().filtrar(todas, sv.filtro, vend);
+    cont.textContent = A().contagem(achados, todas.length);
+    if (!achados.length) {
+      lista.innerHTML = '<p class="ptl-vazio">Nada com estes filtros. Troque o ano' + ($('ptl-p-vend').hidden ? '' : ' ou a vendedora') +
+        ', ou limpe a busca.</p>';
+      return;
+    }
+    var html = achados.slice(0, sv.mostrar).map(function (x) {
+      return A().htmlLinha(x, !vend, sv.aberto[x.h.id] ? detalheDe(x) : null);
+    }).join('');
+    if (achados.length > sv.mostrar) {
+      html += '<button type="button" class="ptl-btn ptl-mais" id="ptl-p-mais">Mostrar mais ' +
+        N.num(Math.min(MOSTRA, achados.length - sv.mostrar)) + ' (faltam ' + N.num(achados.length - sv.mostrar) + ')</button>';
+    }
+    lista.innerHTML = html;
+  }
+  function detalheDe(x) {
+    var id = x.h.id;
+    return A().htmlDetalhe(x, sv.itens[id] || null, sv.lendo[id] ? 'lendo' : sv.erro[id] ? 'erro' : sv.itens[id] ? null : 'lendo');
+  }
+  function linhaPorId(id) { return (sv.lista || []).filter(function (x) { return x.h.id === id; })[0] || null; }
+  function pintarLinhaSv(id) {
+    var box = $('ptl-p-lista').querySelector('.ptl-svp[data-sv="' + id + '"]'), x = linhaPorId(id);
+    if (!box || !x) return;
+    var aberto = !!sv.aberto[id], det = box.querySelector('.ptl-svp-det');
+    box.querySelector('.ptl-item').setAttribute('aria-expanded', aberto ? 'true' : 'false');
+    if (aberto) box.setAttribute('data-aberto', '1'); else box.removeAttribute('data-aberto');
+    det.innerHTML = aberto ? detalheDe(x) : '';
+    det.hidden = !aberto;
+  }
+  async function lerItensSv(id) {
+    if (sv.lendo[id]) return;
+    var eu = sv, x = linhaPorId(id);
+    sv.lendo[id] = true; delete sv.erro[id]; pintarLinhaSv(id);
+    try {
+      var r = await _supa.from('portal_sv_itens').select('ordem,codigo,produto,qtd,preco_unit,total').eq('sv_pedido_id', id)
+        .order('ordem', { ascending: true }).limit(1000);
+      if (r.error) throw r.error;
+      if (eu !== sv) return;
+      // nenhuma bolsa num pedido que diz ter bolsas: pode ser o codigo do celular que venceu (o banco devolve vazio)
+      if (!(r.data || []).length && x && Number(x.h.qtd_bolsas) > 0 && await N.codigoVencido()) { delete eu.lendo[id]; return; }
+      eu.itens[id] = r.data || [];
+    } catch (e) {
+      if (eu !== sv) return;
+      if (await N.codigoVencido()) { delete eu.lendo[id]; return; }
+      eu.erro[id] = true;
+    }
+    delete eu.lendo[id];
+    if (eu === sv) pintarLinhaSv(id);
+  }
+  function cliqueAntigos(ev) {
+    var b = ev.target.closest('[data-sv-ficha]');
+    if (b) { abrirFichaCliente(Number(b.getAttribute('data-sv-ficha'))); return; }
+    b = ev.target.closest('[data-sv-de-novo]');
+    if (b) { lerItensSv(Number(b.getAttribute('data-sv-de-novo'))); return; }
+    var it = ev.target.closest('.ptl-svp > .ptl-item'); if (!it) return;
+    var id = Number(it.parentNode.getAttribute('data-sv'));
+    if (sv.aberto[id]) delete sv.aberto[id]; else sv.aberto[id] = true;
+    if (sv.aberto[id] && !sv.itens[id] && !sv.lendo[id]) lerItensSv(id); else pintarLinhaSv(id);
+  }
+  function abrirFichaCliente(id) {
+    if (!N.abrirFicha) { N.aviso('Abra este cliente na aba Clientes.', 'alerta', 4000); return; }
+    N.abrirFicha(id);
+  }
+
   async function atualizarNaLista(id) {
     try {
       var r = await Promise.all([
@@ -13317,7 +13694,7 @@ function moldeResumoPrint() {
 
   // --- limpar, ligar, registrar ----------------------------------------------------------------------------------
   function limpar() {
-    ps.pedido++;
+    ps.pedido++; sv.pedido++;
     if (ps.f) fecharPedido(true);
     ps.rascunho = ps.rascunho || null;
     if ($('ptl-p-lista')) $('ptl-p-lista').innerHTML = '';
@@ -13329,6 +13706,7 @@ function moldeResumoPrint() {
     ps.pedidos = null; ps.comissao = {}; ps.ajustes = null; ps.comissoes = []; ps.produtos = null; ps.prodPorId = {}; ps.carregadoEm = 0;
     ps.rascunho = null;
     ps.filtro = { orcamentos: { sit: 'abertos', pag: '', vend: '', busca: '' }, pedidos: { sit: 'andamento', pag: '', vend: '', busca: '' } };
+    sv = svNovo();
   }
   function novo(aba) {
     if (!ps.ajustes) { N.aviso('Ainda carregando. Tente de novo em instantes.', 'alerta', 3000); return; }
@@ -13341,13 +13719,17 @@ function moldeResumoPrint() {
   function ligar() {
     var espera = null;
     $('ptl-p-busca').addEventListener('input', function () {
-      clearTimeout(espera); espera = setTimeout(function () { guardarFiltro(); ps.mostrar = MOSTRA; renderLista(); }, 120);
+      clearTimeout(espera); espera = setTimeout(function () { guardarFiltro(); ps.mostrar = MOSTRA; sv.mostrar = MOSTRA; renderLista(); }, 120);
     });
-    ['ptl-p-sit', 'ptl-p-pag', 'ptl-p-vend'].forEach(function (id) {
-      $(id).addEventListener('change', function () { guardarFiltro(); ps.mostrar = MOSTRA; renderLista(); });
+    ['ptl-p-sit', 'ptl-p-pag', 'ptl-p-vend', 'ptl-p-ano'].forEach(function (id) {
+      $(id).addEventListener('change', function () { guardarFiltro(); ps.mostrar = MOSTRA; sv.mostrar = MOSTRA; renderLista(); });
+    });
+    $('ptl-p-fonte').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-fonte]'); if (b) trocarFonte(b.getAttribute('data-fonte'));
     });
     $('ptl-p-lista').addEventListener('click', function (ev) {
-      if (ev.target.closest('#ptl-p-mais')) { ps.mostrar += MOSTRA; renderLista(); return; }
+      if (ev.target.closest('#ptl-p-mais')) { if (antigosLigado()) sv.mostrar += MOSTRA; else ps.mostrar += MOSTRA; renderLista(); return; }
+      if (antigosLigado()) { cliqueAntigos(ev); return; }
       var it = ev.target.closest('.ptl-item'); if (it) abrirPedido(Number(it.getAttribute('data-id')));
     });
     // ficha
@@ -13458,8 +13840,10 @@ function moldeResumoPrint() {
   N.registrar('pedidos', modulo);
   N.registrar('ajustes', { abrir: abrir, limpar: function () {}, zerar: function () {} });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
-  window.__portalPedidos = { versao: '2.0', calcula: calcula, lerNum: lerNum, textoDoBanco: textoDoBanco,
-                             estado: function () { return { pedidos: ps.pedidos ? ps.pedidos.length : null, ficha: ps.f ? ps.f.id : null, sujo: ps.sujo }; } };
+  window.__portalPedidos = { versao: '2.4', calcula: calcula, lerNum: lerNum, textoDoBanco: textoDoBanco,
+                             estado: function () { return { pedidos: ps.pedidos ? ps.pedidos.length : null, ficha: ps.f ? ps.f.id : null, sujo: ps.sujo,
+                                                            antigos: { ligado: sv.ligado, lidos: sv.base ? sv.base.length : null,
+                                                                       abertos: Object.keys(sv.aberto).length } }; } };
 })();
 /* ===== Portal de Pedidos 2.0 - PDF do Portal (Etapa 3, 20/12/2026) =====
    Monta no navegador, com a biblioteca pdf-lib 1.17.1 (baixada so na hora do primeiro PDF, com conferencia de

@@ -1810,6 +1810,17 @@ input, select, textarea { transition: border-color .16s ease, box-shadow .16s ea
 .fin-cm-erro { margin:0; background:var(--fin-vermelho-fundo); border:1px solid #fca5a5; color:var(--fin-vermelho);
                border-radius:10px; padding:8px 12px; font-size:.84rem; }
 .fin-cm-erro[hidden] { display:none; }
+/* 1.6: lapis do nome da prefeitura, Pagar ao lado do PDF, de onde veio o nome */
+.fin-cm-lapis { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; margin:-4px 0 -4px 4px;
+                padding:0; vertical-align:middle; border:1px solid transparent; border-radius:8px; background:none;
+                color:var(--fin-cinza); cursor:pointer; }
+.fin-cm-lapis:hover { color:var(--fin-azul); background:#eef4ff; border-color:#c7d7f5; }
+.fin-cm-lapis:focus-visible { outline:3px solid var(--fin-rosa); outline-offset:2px; }
+.fin-cm-botoes { display:inline-flex; flex-wrap:nowrap; gap:6px; justify-content:flex-end; }
+.fin-cm-veio { margin:0; font-size:.84rem; color:var(--fin-cinza); }
+.fin-cm-veio b { color:var(--fin-tinta); overflow-wrap:anywhere; }
+.fin-cm-veio .fin-btn-mini { margin-left:6px; }
+.fin-miudo.fin-cm-ajuda { margin:-4px 0 10px; }
 .fin-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 @media (max-width:600px) {
   .fin-res-tab.fin-cm-tab, .fin-res-tab.fin-cm-bolsas { table-layout:auto; }
@@ -1819,6 +1830,7 @@ input, select, textarea { transition: border-color .16s ease, box-shadow .16s ea
   .fin-cm-mini { display:block; margin-top:2px; font-size:.72rem; font-weight:400; font-style:normal; color:var(--fin-cinza); }
   .fin-cm-pag { grid-template-columns:minmax(0, 1fr) auto; }
   .fin-cm-pag-data { grid-column:1 / -1; }
+  .fin-cm-botoes { flex-direction:column; align-items:flex-end; }
 }
 </style>
 <style id="menu-isis-css">
@@ -2897,6 +2909,7 @@ html.ptl-trava { overflow:hidden; }
       </div>
       <div class="card">
         <h3 class="fin-h3">Por prefeitura</h3>
+        <p class="fin-miudo fin-cm-ajuda">No nome, mostra só os pedidos dela; no lápis, corrige o nome; em Pagar, lança um pagamento dela.</p>
         <div id="fin-cm-pref" class="fin-cm-tab-wrap"></div>
       </div>
       <div class="card" id="fin-cm-lista-card">
@@ -9000,7 +9013,12 @@ function moldeResumoPrint() {
 })();
 </script>
 <script id="financeiro-isis-js">
-/* ===== Financeiro (bloco novo) - versao 1.5, 21/12/2026 (1.4 de 23/11; 1.3, 1.2 e 1.1 de 23 e 22/11; 1.0 de 19/11) =====
+/* ===== Financeiro (bloco novo) - versao 1.6, 21/12/2026 (1.5 de 21/12; 1.4 de 23/11; 1.3, 1.2 e 1.1 de 23 e 22/11; 1.0 de 19/11) =====
+   1.6: CONTAS CM 1.1 (pedido do Vini em 21/12, depois do 15469, que veio com a propria CM como cliente). A prefeitura
+   de cada pedido vem do cadastro fin_cm_prefeituras: o cliente do pedido ou, quando o cliente e a propria CM, a
+   observacao depois de "GRUPO CM/". O nome e editavel (lapis ao lado do nome; o nome de outra da lista junta as duas;
+   da para mudar so um pedido); botao Pagar ao lado de cada prefeitura; nas bolsas, so o produto e o material (as
+   colunas PRODUTO e MATERIAL da Via Cliente). Banco: 17_contas_cm_prefeitura.sql.
    1.5: CONTAS CM (pedido do Vini em 21/12). Terceira parte do Financeiro: os pedidos da CM Distribuicao a partir
    do nº da configuracao do banco (15469, o primeiro de 2027), com a prefeitura, as bolsas e os valores, a soma por
    prefeitura e os pagamentos, que nao estao no sistema da fabrica: sao lancados aqui (com quem e quando; cancelar
@@ -9049,9 +9067,10 @@ function moldeResumoPrint() {
   var COLUNAS_FECH_LANC = 'id_lanc,debcre,forma,descricao,observacao,data,valor';
   var COLUNAS_CM_PED = 'id_pedido,cliente_id,cliente,tipo,nr_controle,data_pedido,data_entrega,quantidade,' +  // 1.5
     'valor_total,valor_desconto,total_pedido,observacao,itens,via_coletado_em,via_confere,na_lista,visto_em,' +
-    'fora_da_soma,fora_motivo,fora_por,fora_em';
+    'fora_da_soma,fora_motivo,fora_por,fora_em,prefeitura_id,prefeitura_texto,prefeitura_manual';   // 1.6: a prefeitura
   var COLUNAS_CM_PAG = 'id,data,valor,id_pedido,cliente_id,cliente,observacao,criado_por,criado_em,cancelado_em,' +
-    'cancelado_por,cancelado_motivo';
+    'cancelado_por,cancelado_motivo,prefeitura_id';
+  var COLUNAS_CM_PREF = 'id,nome,chave,origem,juntada_com,atualizado_em,atualizado_por';   // 1.6
   var ABAS = ['boletos', 'rep', 'cm'];
   var CHAVE_FECH = 'fin-fech-de';
   var LIBS_PDF = [
@@ -10409,8 +10428,14 @@ function moldeResumoPrint() {
   // fin_cm_pedidos, que a funcao fin_cm_sincronizar() enche com a lista do sistema da fabrica (fin_rep_pedidos + as
   // bolsas da Via Cliente) toda vez que a aba abre. Os pagamentos NAO estao no sistema da fabrica: sao lancados aqui
   // (fin_cm_pagamentos), sempre pelas funcoes do banco, que conferem o acesso e guardam quem lancou e quando.
-  var CM_MIUDAS = { de: 1, da: 1, 'do': 1, das: 1, dos: 1, e: 1 };
+  // 1.6: a prefeitura de cada pedido e a do cadastro fin_cm_prefeituras (prefeitura_id), que o banco preenche na
+  // sincronizacao: o cliente do pedido ou, se o cliente e a propria CM, a observacao depois de "GRUPO CM/". O nome e
+  // editavel (fin_cm_prefeitura_nome: o nome de outra junta as duas) e um pedido pode mudar sozinho de prefeitura
+  // (fin_cm_prefeitura_do_pedido). Os pagamentos de prefeitura apontam para o cadastro (prefeitura_id).
+  var CM_MIUDAS = { de: 1, da: 1, 'do': 1, das: 1, dos: 1, e: 1, em: 1 };
   var CM_ERROS = [
+    ['nome invalido', 'Nome inválido: escreva de 2 a 120 letras.'],
+    ['diga so a prefeitura', 'Escolha só a prefeitura (sem o número de cliente do sistema).'],
     ['valor invalido', 'Valor inválido: use um valor maior que zero, com no máximo 2 casas (ex.: 1.234,56).'],
     ['data invalida', 'Data inválida: use uma data de 01/01/2025 até hoje.'],
     ['observacao longa', 'A observação passou de 300 letras.'],
@@ -10431,9 +10456,24 @@ function moldeResumoPrint() {
     var s = String(cliente || '').replace(/\s+/g, ' ').trim().replace(/[.\s]+$/, '');
     var c = s.replace(/^PREFEITURA\s+MUNICIPAL\s+(?:(?:DE|DO|DA|DOS|DAS)\s+)?/i, '')
       .replace(/^PREFEITURA\s+(?:DE|DO|DA|DOS|DAS)\s+/i, '')
-      .replace(/^MUNIC[IÍ]PIO\s+(?:DE|DO|DA|DOS|DAS)\s+/i, '');
+      .replace(/^MUNIC[IÍií]PIO\s+(?:DE|DO|DA|DOS|DAS)\s+/i, '')
+      // 1.6: "Secretaria (Municipal) de Educacao de X" (como a fabrica escreve na observacao) -> "X"
+      .replace(/^SECRETARIA\s+(?:MUNICIPAL\s+)?D[EA]\s+EDUCA[CÇcç][AÃaã]O\s+(?:(?:DE|DO|DA|DOS|DAS)\s+)?/i, '');
     return cmTitulo(c || s) || '(sem nome)';
   }
+  // 1.6: a mesma chave do banco (fin_cm_chave): sem acento, minusculo, so letras e numeros, sem os comecos
+  function cmChave(s) {
+    return cmSemAcento(s).replace(/[^a-z0-9]+/g, ' ').trim().replace(
+      /^(?:(?:prefeitura|municipio)(?: municipal)?|secretaria(?: municipal)? d[ea] educacao)(?: (?:de|do|da|dos|das))? /, '');
+  }
+  // o nome que aparece: o digitado na aba fica como foi escrito; o que veio do sistema fica arrumado (cmNome)
+  function cmPrefNome(pf) { return pf.origem === 'manual' ? pf.nome : cmNome(pf.nome); }
+  function cmChaveGrupo(p) { return p.prefeitura_id != null ? String(p.prefeitura_id) : 'c' + p.cliente_id; }
+  function cmNomeDoPedido(p) {
+    var pf = p.prefeitura_id != null && st.cmPrefs ? st.cmPrefs[String(p.prefeitura_id)] : null;
+    return pf ? cmPrefNome(pf) : cmNome(p.cliente);
+  }
+  function cmBolsa(i) { return { produto: String(i.produto || '').trim(), material: String(i.material || '').trim() }; }
   function cmSoma(lista, campo) {
     return centavos(lista.reduce(function (s, x) { return s + Number(x[campo] || 0); }, 0)) || 0;
   }
@@ -10460,22 +10500,34 @@ function moldeResumoPrint() {
                    /could not find the (function|table)|does not exist/i.test(e.message || ''));
   }
   function cmOnde(x) {
+    var pf = x.prefeitura_id != null && st.cmPrefs ? st.cmPrefs[String(x.prefeitura_id)] : null;
+    if (pf) return cmPrefNome(pf) + (x.id_pedido ? ' · pedido nº ' + x.id_pedido : ' · prefeitura inteira');
+    if (x.id_pedido) { var p = cmPedido(x.id_pedido); return (p ? cmNomeDoPedido(p) : cmNome(x.cliente)) + ' · pedido nº ' + x.id_pedido; }
     if (x.cliente_id == null) return 'pagamento geral (sem prefeitura, a abater)';
-    return cmNome(x.cliente) + (x.id_pedido ? ' · pedido nº ' + x.id_pedido : ' · prefeitura inteira');
+    // lancado antes da 1.6 para o nº de cliente da propria CM: nao da para saber a prefeitura; abate do total
+    return 'sem prefeitura no cadastro (lançado para ' + cmNome(x.cliente) + '; a abater)';
   }
 
-  function cmGrupos() {   // por prefeitura (cliente_id do sistema), com o que entra na soma e o que ja foi pago
-    var por = {}, lista = [], geral = [], pagoPed = {}, pagos = cmPagos();
-    (st.cm || []).forEach(function (p) {
-      var k = String(p.cliente_id);
+  function cmGrupos() {   // 1.6: por prefeitura do cadastro, com o que entra na soma e o que ja foi pago
+    var por = {}, lista = [], geral = [], pagoPed = {}, pagos = cmPagos(), prefs = st.cmPrefs || {};
+    function grupo(k, pf, cliente) {
       if (!por[k]) {
-        por[k] = { id: p.cliente_id, nome: cmNome(p.cliente), cliente: p.cliente, pedidos: [], pags: [] };
+        por[k] = { id: k, pf: pf || null, nome: pf ? cmPrefNome(pf) : cmNome(cliente), cliente: cliente || '',
+                   conferir: !!(pf && pf.origem === 'observacao'), pedidos: [], pags: [], textos: [] };
         lista.push(por[k]);
       }
-      por[k].pedidos.push(p);
+      return por[k];
+    }
+    (st.cm || []).forEach(function (p) {
+      var k = cmChaveGrupo(p), x = grupo(k, prefs[k], p.cliente);
+      x.pedidos.push(p);
+      if (p.prefeitura_texto && x.textos.indexOf(p.prefeitura_texto) < 0) x.textos.push(p.prefeitura_texto);
     });
     pagos.forEach(function (g) {
-      var k = g.cliente_id == null ? '' : String(g.cliente_id);
+      var k = g.prefeitura_id != null ? String(g.prefeitura_id) : '';
+      if (!k && g.id_pedido != null) { var p = cmPedido(g.id_pedido); if (p) k = cmChaveGrupo(p); }
+      // prefeitura sem pedido nenhum (o pedido mudou de prefeitura) mas com pagamento: aparece, para o pago nao sumir
+      if (k && !por[k] && prefs[k] && !prefs[k].juntada_com) grupo(k, prefs[k], g.cliente);
       if (k && por[k]) por[k].pags.push(g); else geral.push(g);
       if (g.id_pedido != null) pagoPed[g.id_pedido] = centavos((pagoPed[g.id_pedido] || 0) + Number(g.valor || 0));
     });
@@ -10511,7 +10563,7 @@ function moldeResumoPrint() {
   }
 
   function cmSemTabelas() {
-    st.cm = null; st.cmPag = null;
+    st.cm = null; st.cmPag = null; st.cmPrefs = null;
     mostra('conteudo');
     cmLimparTela();
     aviso('A aba Contas CM ainda não foi ligada no banco (falta rodar o passo do banco).', 'alerta');
@@ -10532,19 +10584,22 @@ function moldeResumoPrint() {
         } else st.cmSinc = s.data || {};
       }
       var r = await Promise.all([cmLerTudo('fin_cm_pedidos', COLUNAS_CM_PED, 'id_pedido'),
-                                 cmLerTudo('fin_cm_pagamentos', COLUNAS_CM_PAG, 'id')]);
-      var erro = r[0].error || r[1].error;
+                                 cmLerTudo('fin_cm_pagamentos', COLUNAS_CM_PAG, 'id'),
+                                 cmLerTudo('fin_cm_prefeituras', COLUNAS_CM_PREF, 'id')]);
+      var erro = r[0].error || r[1].error || r[2].error;
       if (erro) {
         if (cmSemBanco(erro)) { cmSemTabelas(); return; }
         aviso('Não deu para ler as contas da CM agora. Tente de novo em instantes.', 'erro');
         return;
       }
       st.cm = r[0].data; st.cmPag = r[1].data; st.cmCarregadoEm = Date.now();
+      st.cmPrefs = {};
+      r[2].data.forEach(function (pf) { st.cmPrefs[String(pf.id)] = pf; });
       // marcados que sairam da soma (ou sumiram) saem da selecao; filtro de prefeitura que nao existe mais volta a "todas"
       var pode = {};
       st.cm.forEach(function (p) { if (cmNaSoma(p)) pode[p.id_pedido] = true; });
       Object.keys(st.cmSel).forEach(function (id) { if (!pode[id]) delete st.cmSel[id]; });
-      if (st.cmPref !== '' && !st.cm.some(function (p) { return String(p.cliente_id) === st.cmPref; })) st.cmPref = '';
+      if (st.cmPref !== '' && !cmGrupos().por[st.cmPref]) st.cmPref = '';
       var si = st.cmSinc || {};
       if (alerta) aviso(alerta, 'alerta');
       else if (!semSinc) {
@@ -10572,11 +10627,14 @@ function moldeResumoPrint() {
     if (!st.cm) return;
     var g = cmGrupos(), t = g.t, si = st.cmSinc || {}, ini = si.pedido_inicial;
     $('fin-cm-regra').textContent = 'Pedidos da CM Distribuição' + (ini ? ' a partir do nº ' + ini : '') + ', copiados ' +
-      'sozinhos da lista do sistema da fábrica, com as bolsas da Via Cliente. Os pagamentos não estão no sistema da ' +
-      'fábrica: são lançados aqui.';
+      'sozinhos da lista do sistema da fábrica, com as bolsas da Via Cliente. A prefeitura é o cliente do pedido ou, ' +
+      'quando o cliente é a própria CM, o que vem depois de "GRUPO CM/" na observação; o nome se corrige no lápis. ' +
+      'Os pagamentos não estão no sistema da fábrica: são lançados aqui.';
     var conferir = st.cm.filter(function (p) {
       return cmNaSoma(p) && (!Number(p.total_pedido || 0) || cmSemBolsas(p) || p.via_confere === false);
     });
+    // 1.6: prefeitura com o nome tirado da observacao, ainda nao conferido (some quando alguem salva o nome no lapis)
+    var nomes = g.lista.filter(function (x) { return x.conferir && x.pedidos.some(cmNaSoma); });
     var partes = [], n;
     n = conferir.filter(function (p) { return !Number(p.total_pedido || 0); }).length;
     if (n) partes.push(n + ' sem preço');
@@ -10584,12 +10642,15 @@ function moldeResumoPrint() {
     if (n) partes.push(n + ' sem as bolsas lidas ainda');
     n = conferir.filter(function (p) { return !cmSemBolsas(p) && p.via_confere === false; }).length;
     if (n) partes.push(n + ' com bolsas que não batem com o total');
+    if (nomes.length) partes.push(nomes.length + (nomes.length === 1 ? ' nome de prefeitura tirado da observação' :
+      ' nomes de prefeitura tirados da observação'));
+    var nConf = conferir.length + nomes.length;
     $('fin-cm-cartoes').innerHTML =
       cmCartao('Em aberto', brl(t.aberto), 'a receber menos o que já foi pago', 'fin-cm-destaque') +
       cmCartao('A receber', brl(t.total), t.nPed + ' pedido' + (t.nPed === 1 ? '' : 's') + ' · ' + pecas(t.bolsas) + ' bolsas') +
       cmCartao('Pago', brl(t.pago), t.nPags + (t.nPags === 1 ? ' pagamento lançado' : ' pagamentos lançados')) +
-      cmCartao('Prefeituras', String(g.lista.length), 'com pedido no registro') +
-      (conferir.length ? cmCartao('Para conferir', String(conferir.length), partes.join(' · '), 'fin-atencao') : '');
+      cmCartao('Prefeituras', String(g.lista.filter(function (x) { return x.pedidos.length; }).length), 'com pedido no registro') +
+      (nConf ? cmCartao('Para conferir', String(nConf), partes.join(' · '), 'fin-atencao') : '');
     renderCmPref(g);
     renderCmLista(g);
     renderCmPags();
@@ -10603,6 +10664,14 @@ function moldeResumoPrint() {
     return '<span class="fin-cm-mini">' + esc(nPed + (nPed === 1 ? ' pedido' : ' pedidos') + ' · ' + pecas(bolsas) +
       ' bolsas · a receber ' + brl(total) + ' · pago ' + brl(pago)) + '</span>';
   }
+  // 1.6: o lapis de corrigir o nome (desenho em SVG: o painel troca emoji por icone e quebraria um caractere)
+  function cmLapis(attr, rotulo) {
+    return '<button type="button" class="fin-cm-lapis" ' + attr + ' aria-label="' + esc(rotulo) + '" title="' + esc(rotulo) +
+      '"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 ' +
+      '0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>' +
+      '<path d="m15 5 4 4"/></svg></button>';
+  }
 
   function renderCmPref(g) {
     var t = g.t, ini = (st.cmSinc || {}).pedido_inicial;
@@ -10611,15 +10680,20 @@ function moldeResumoPrint() {
         ' ainda. O primeiro entra sozinho quando aparecer na lista do sistema da fábrica.</p>';
     } else {
       var linhas = g.lista.map(function (x) {
-        var id = esc(String(x.id)), ok = x.aberto <= 0 && x.total > 0;
+        var id = esc(String(x.id)), ok = x.aberto <= 0 && x.total > 0, temPed = x.pedidos.length > 0;
         return '<tr' + (st.cmPref === String(x.id) ? ' class="fin-cm-ativa"' : '') + '><td class="fin-cm-nome"><button type="button" ' +
           'class="fin-cm-link" data-cm-filtra="' + id + '" title="Ver só os pedidos desta prefeitura">' + esc(x.nome) +
-          '</button>' + cmMini(x.nPed, x.bolsas, x.total, x.pago) + '</td><td class="fin-num fin-cm-opc">' + x.nPed + '</td>' +
+          '</button>' + (x.pf ? cmLapis('data-cm-nome-pref="' + id + '"', 'Corrigir o nome de ' + x.nome) : '') +
+          (x.conferir ? '<span class="fin-tag fin-tag-sem" title="Nome tirado da observação do pedido: confira no lápis">' +
+            'confira o nome</span>' : '') +
+          cmMini(x.nPed, x.bolsas, x.total, x.pago) + '</td><td class="fin-num fin-cm-opc">' + x.nPed + '</td>' +
           '<td class="fin-num fin-cm-opc">' + esc(pecas(x.bolsas)) + '</td>' +
           '<td class="fin-num fin-cm-opc">' + esc(brl(x.total)) + '</td><td class="fin-num fin-cm-opc">' + esc(brl(x.pago)) + '</td>' +
           '<td class="fin-num fin-cm-saldo' + (ok ? ' fin-cm-ok' : '') + '">' + esc(cmSaldoTxt(x)) + '</td>' +
-          '<td class="fin-num"><button type="button" class="fin-btn fin-btn-mini" data-cm-pdf-pref="' + id + '" ' +
-          'aria-label="Baixar o PDF de ' + esc(x.nome) + '">PDF</button></td></tr>';
+          '<td class="fin-num"><span class="fin-cm-botoes">' + (x.pf && temPed ? '<button type="button" class="fin-btn ' +
+          'fin-btn-mini fin-cm-pagar" data-cm-pagar="' + id + '" aria-label="Lançar pagamento de ' + esc(x.nome) + '">Pagar' +
+          '</button>' : '') + '<button type="button" class="fin-btn fin-btn-mini" data-cm-pdf-pref="' + id + '" ' +
+          'aria-label="Baixar o PDF de ' + esc(x.nome) + '">PDF</button></span></td></tr>';
       }).join('');
       if (g.geral.length) {
         linhas += '<tr class="fin-cm-geral"><td class="fin-cm-nome">Pagamentos sem prefeitura (a abater)' +
@@ -10630,7 +10704,7 @@ function moldeResumoPrint() {
       $('fin-cm-pref').innerHTML = '<table class="fin-res-tab fin-cm-tab"><thead><tr><th>Prefeitura</th>' +
         '<th class="fin-num fin-cm-opc">Pedidos</th><th class="fin-num fin-cm-opc">Bolsas</th>' +
         '<th class="fin-num fin-cm-opc">A receber</th><th class="fin-num fin-cm-opc">Pago</th><th class="fin-num">Em aberto</th>' +
-        '<th class="fin-num"><span class="fin-sr">PDF</span></th></tr></thead><tbody>' + linhas + '</tbody><tfoot><tr>' +
+        '<th class="fin-num"><span class="fin-sr">Pagar e PDF</span></th></tr></thead><tbody>' + linhas + '</tbody><tfoot><tr>' +
         '<td class="fin-cm-nome">Total' + cmMini(t.nPed, t.bolsas, t.total, t.pago) + '</td>' +
         '<td class="fin-num fin-cm-opc">' + t.nPed + '</td><td class="fin-num fin-cm-opc">' + esc(pecas(t.bolsas)) + '</td>' +
         '<td class="fin-num fin-cm-opc">' + esc(brl(t.total)) + '</td><td class="fin-num fin-cm-opc">' + esc(brl(t.pago)) + '</td>' +
@@ -10647,28 +10721,31 @@ function moldeResumoPrint() {
   function cmVisiveis() {
     var q = cmSemAcento(st.cmBusca).trim();
     var lista = (st.cm || []).filter(function (p) {
-      if (st.cmPref !== '' && String(p.cliente_id) !== st.cmPref) return false;
+      if (st.cmPref !== '' && cmChaveGrupo(p) !== st.cmPref) return false;
       if (!q) return true;
-      var txt = [cmNome(p.cliente), p.cliente, String(p.id_pedido), p.nr_controle || '', p.observacao || '']
-        .concat((p.itens || []).map(function (i) { return (i.codigo || '') + ' ' + (i.produto || ''); })).join(' ');
+      var txt = [cmNomeDoPedido(p), p.prefeitura_texto || '', p.cliente, String(p.id_pedido), p.nr_controle || '',
+                 p.observacao || ''].concat((p.itens || []).map(function (i) {
+        var b = cmBolsa(i);
+        return b.produto + ' ' + b.material;
+      })).join(' ');
       return cmSemAcento(txt).indexOf(q) >= 0;
     });
     return lista.sort(function (a, b) {
-      return cmNome(a.cliente).localeCompare(cmNome(b.cliente), 'pt-BR', { numeric: true }) || (a.id_pedido - b.id_pedido);
+      return cmNomeDoPedido(a).localeCompare(cmNomeDoPedido(b), 'pt-BR', { numeric: true }) || (a.id_pedido - b.id_pedido);
     });
   }
 
-  function cmTabelaBolsas(p) {
+  function cmTabelaBolsas(p) {   // 1.6: so o produto e o material (as colunas PRODUTO e MATERIAL da Via Cliente)
     var linhas = (p.itens || []).map(function (i) {
-      var desc = descricao(i);
-      return '<tr><td class="fin-cm-nome">' + esc([i.codigo, i.produto].filter(function (x) { return x; }).join(' - ')) +
-        (desc ? '<br><small>' + esc(desc) + '</small>' : '') +
+      var b = cmBolsa(i);
+      return '<tr><td class="fin-cm-nome"><b>' + esc(b.produto || '(sem produto)') + '</b>' +
+        (b.material ? '<br><small>' + esc(b.material) + '</small>' : '') +
         '<span class="fin-cm-mini">' + esc(pecas(i.quantidade) + ' × ' + brl(i.preco_unit)) + '</span>' +
         '</td><td class="fin-num fin-cm-opc">' + esc(pecas(i.quantidade)) + '</td><td class="fin-num fin-cm-opc">' +
         esc(brl(i.preco_unit)) + '</td><td class="fin-num">' + esc(brl(i.total)) + '</td></tr>';
     }).join('');
     var desconto = Number(p.valor_desconto || 0);
-    return '<table class="fin-res-tab fin-cm-bolsas"><thead><tr><th>Bolsa</th><th class="fin-num fin-cm-opc">Qtd</th>' +
+    return '<table class="fin-res-tab fin-cm-bolsas"><thead><tr><th>Produto e material</th><th class="fin-num fin-cm-opc">Qtd</th>' +
       '<th class="fin-num fin-cm-opc">Unit.</th><th class="fin-num">Total</th></tr></thead><tbody>' + linhas +
       (desconto ? '<tr><td class="fin-cm-nome">Desconto do pedido</td><td class="fin-cm-opc"></td><td class="fin-cm-opc"></td>' +
         '<td class="fin-num">' + esc('- ' + brl(desconto)) +
@@ -10686,6 +10763,9 @@ function moldeResumoPrint() {
       else if (p.via_confere === false) tags += '<span class="fin-tag fin-tag-sem">bolsas não batem com o total</span>';
       if (p.na_lista === false) tags += '<span class="fin-tag fin-tag-velho">saiu da lista do sistema</span>';
       if (g.pagoPed[p.id_pedido]) tags += '<span class="fin-tag fin-tag-res">pago ' + esc(brl(g.pagoPed[p.id_pedido])) + '</span>';
+      if (p.prefeitura_manual) tags += '<span class="fin-tag fin-tag-velho" title="A prefeitura deste pedido foi mudada na ' +
+        'aba">prefeitura mudada à mão</span>';
+      var nome = cmNomeDoPedido(p), pf = p.prefeitura_id != null && st.cmPrefs ? st.cmPrefs[String(p.prefeitura_id)] : null;
       var det = ['nº ' + p.id_pedido, 'pedido ' + dataBR(p.data_pedido)];
       if (p.data_entrega) det.push('entrega ' + dataBR(p.data_entrega));
       if (p.tipo && cmSemAcento(p.tipo) !== 'pedido de venda') det.push(cmTitulo(p.tipo));
@@ -10694,7 +10774,8 @@ function moldeResumoPrint() {
       return '<div class="fin-ped fin-cm-ped' + (marc ? ' fin-marcado' : '') + (dentro ? '' : ' fin-cm-fora') + '" data-id="' +
         p.id_pedido + '"><input type="checkbox" aria-label="Marcar o pedido ' + p.id_pedido + '"' + (marc ? ' checked' : '') +
         (dentro ? '' : ' disabled title="Fora da soma: não entra no PDF"') + '>' +
-        '<div><div class="fin-ped-cli">' + esc(cmNome(p.cliente)) + tags + '</div><div class="fin-ped-det">' +
+        '<div><div class="fin-ped-cli">' + esc(nome) + (pf ? cmLapis('data-cm-nome-ped="' + p.id_pedido + '"',
+          'Corrigir a prefeitura do pedido nº ' + p.id_pedido) : '') + tags + '</div><div class="fin-ped-det">' +
         esc(det.join(' · ')) + '</div><div class="fin-cm-acoes-ped">' +
         (n ? '<button type="button" class="fin-btn fin-btn-mini" data-cm-bolsas="' + p.id_pedido + '" aria-expanded="' +
           (aberto ? 'true' : 'false') + '">' + (aberto ? 'Esconder as bolsas' : 'Ver as bolsas (' + n + ')') + '</button>' : '') +
@@ -10751,7 +10832,7 @@ function moldeResumoPrint() {
   }
 
   function limparCm() {
-    st.cm = null; st.cmPag = null; st.cmSinc = null; st.cmPref = ''; st.cmBusca = ''; st.cmSel = {}; st.cmAbertos = {};
+    st.cm = null; st.cmPag = null; st.cmPrefs = null; st.cmSinc = null; st.cmPref = ''; st.cmBusca = ''; st.cmSel = {}; st.cmAbertos = {};
     st.cmVerCanc = false;
     fecharCm();
     cmLimparTela();
@@ -10764,7 +10845,7 @@ function moldeResumoPrint() {
 
   function cmPedidosDoPagamento() {
     var pref = $('fin-cm-p-pref').value, sel = $('fin-cm-p-ped');
-    var lista = pref === '' ? [] : (st.cm || []).filter(function (p) { return String(p.cliente_id) === pref && cmNaSoma(p); });
+    var lista = pref === '' ? [] : (st.cm || []).filter(function (p) { return cmChaveGrupo(p) === pref && cmNaSoma(p); });
     sel.innerHTML = '<option value="">' + (pref === '' ? 'Sem pedido' : 'Sem pedido (vale para a prefeitura inteira)') +
       '</option>' + lista.map(function (p) {
         return '<option value="' + p.id_pedido + '">nº ' + p.id_pedido + (p.data_entrega ? ' · entrega ' +
@@ -10779,11 +10860,39 @@ function moldeResumoPrint() {
       (v > 0 ? 'Vai lançar ' + brl(v) : 'Valor não entendido: escreva como 1.234,56');
   }
 
+  // 1.6: o aviso do nome enquanto digita (o banco decide; aqui so avisa se vai juntar com outra da lista)
+  function cmOutraComChave(k, menos) {
+    var prefs = st.cmPrefs || {}, ids = Object.keys(prefs);
+    for (var i = 0; i < ids.length; i++) {
+      var pf = prefs[ids[i]];
+      if (!pf.juntada_com && pf.chave === k && String(pf.id) !== String(menos)) return pf;
+    }
+    return null;
+  }
+  function cmDicaNome() {
+    var m = st.cmModal, inp = $('fin-cm-n-nome'), d = $('fin-cm-n-dica');
+    if (!m || m.modo !== 'nome' || !inp || !d) return;
+    var nome = inp.value.replace(/\s+/g, ' ').trim(), k = cmChave(nome), so = !!($('fin-cm-n-so') && $('fin-cm-n-so').checked);
+    var atual = (st.cmPrefs || {})[String(m.pref)], outra = k ? cmOutraComChave(k, m.pref) : null, txt = '', botao;
+    if (nome.length < 2 || nome.length > 120 || k.length < 2) {
+      txt = 'Escreva o nome (de 2 a 120 letras).'; botao = so ? 'Mudar o pedido' : 'Salvar o nome';
+    } else if (so) {
+      botao = 'Mudar o pedido';
+      txt = outra ? 'O pedido vai para ' + cmPrefNome(outra) + '.' :
+        (atual && atual.chave === k ? 'O pedido continua nesta prefeitura.' : 'Vai criar "' + nome + '" só com este pedido.');
+    } else if (outra) {
+      botao = 'Juntar as duas';
+      txt = 'Já existe ' + cmPrefNome(outra) + ' na lista: as duas viram uma só, com os pedidos e os pagamentos juntos.';
+    } else botao = 'Salvar o nome';
+    d.textContent = txt;
+    $('fin-cm-form-ok').textContent = botao;
+  }
+
   function abrirCm(modo, alvo) {
     if (st.cmGravando || !st.cm) return;
-    var corpo, titulo, botao, perigo = false, p, x;
+    var corpo, titulo, botao, perigo = false, p, x, extra = {};
     if (modo === 'pagar') {
-      var g = cmGrupos();
+      var g = cmGrupos(), pre = alvo != null ? String(alvo) : st.cmPref;
       titulo = 'Lançar pagamento da CM'; botao = 'Lançar pagamento';
       corpo = '<label class="fin-cm-campo"><span class="fin-rotulo">Data do pagamento</span><input type="date" ' +
           'class="fin-in" id="fin-cm-p-data" required min="2025-01-01" max="' + maisDias(hoje(), 1) + '" value="' +
@@ -10792,8 +10901,10 @@ function moldeResumoPrint() {
           'inputmode="decimal" autocomplete="off" placeholder="0,00" required><small class="fin-cm-previa" ' +
           'id="fin-cm-p-previa" aria-live="polite"></small></label>' +
         '<label class="fin-cm-campo"><span class="fin-rotulo">Prefeitura</span><select class="fin-in" id="fin-cm-p-pref">' +
-          '<option value="">Sem prefeitura (pagamento geral, a abater)</option>' + g.lista.map(function (y) {
-            return '<option value="' + esc(String(y.id)) + '"' + (String(y.id) === st.cmPref ? ' selected' : '') + '>' +
+          '<option value="">Sem prefeitura (pagamento geral, a abater)</option>' + g.lista.filter(function (y) {
+            return !y.pf || y.pedidos.length;   // prefeitura sem pedido nenhum nao recebe pagamento (o banco recusa)
+          }).map(function (y) {
+            return '<option value="' + esc(String(y.id)) + '"' + (String(y.id) === pre ? ' selected' : '') + '>' +
               esc(y.nome) + '</option>';
           }).join('') + '</select></label>' +
         '<label class="fin-cm-campo"><span class="fin-rotulo">Pedido</span><select class="fin-in" id="fin-cm-p-ped">' +
@@ -10804,7 +10915,7 @@ function moldeResumoPrint() {
     } else if (modo === 'fora' || modo === 'volta') {
       p = cmPedido(alvo);
       if (!p) return;
-      var qual = 'Pedido nº ' + p.id_pedido + ' · ' + cmNome(p.cliente) + ' · ' + brl(p.total_pedido);
+      var qual = 'Pedido nº ' + p.id_pedido + ' · ' + cmNomeDoPedido(p) + ' · ' + brl(p.total_pedido);
       if (modo === 'fora') {
         titulo = 'Tirar o pedido da soma'; botao = 'Tirar da soma'; perigo = true;
         corpo = '<p class="fin-txt"><b>' + esc(qual) + '</b><br>Ele sai do total a receber e dos PDFs, mas continua na ' +
@@ -10824,8 +10935,30 @@ function moldeResumoPrint() {
         '<br>Ele deixa de abater o saldo, mas fica no histórico com o motivo.</p><label class="fin-cm-campo"><span ' +
         'class="fin-rotulo">Motivo</span><input class="fin-in" id="fin-cm-motivo" maxlength="300" autocomplete="off" ' +
         'required placeholder="ex.: lançado em dobro, valor errado"></label>';
+    } else if (modo === 'nome') {   // 1.6: alvo = { pref: id do cadastro } (tabela) ou { ped: nº do pedido } (cartao)
+      var gN = cmGrupos(), pedN = alvo && alvo.ped != null ? cmPedido(alvo.ped) : null;
+      var xN = gN.por[pedN ? cmChaveGrupo(pedN) : String(alvo && alvo.pref)];
+      if (!xN || !xN.pf || (alvo && alvo.ped != null && !pedN)) return;
+      var outros = pedN ? xN.pedidos.length - 1 : 0;
+      var veio = pedN ? (pedN.prefeitura_texto ? [pedN.prefeitura_texto] : []) : xN.textos;
+      titulo = pedN ? 'Prefeitura do pedido nº ' + pedN.id_pedido : 'Nome da prefeitura'; botao = 'Salvar o nome';
+      corpo = (pedN ? '<p class="fin-txt"><b>' + esc('Pedido nº ' + pedN.id_pedido + (pedN.data_entrega ? ' · entrega ' +
+          dataBR(pedN.data_entrega) : '') + ' · ' + brl(pedN.total_pedido)) + '</b></p>' : '') +
+        (veio.length ? '<p class="fin-cm-veio">Veio do sistema da fábrica: ' + veio.map(function (s) {
+          return '<b>' + esc(s) + '</b>';
+        }).join(' · ') + '</p>' : '') +
+        '<label class="fin-cm-campo"><span class="fin-rotulo">Nome da prefeitura (como sai na aba e no PDF)</span><input ' +
+          'class="fin-in" id="fin-cm-n-nome" maxlength="120" autocomplete="off" required value="' + esc(xN.nome) + '">' +
+          '<small class="fin-cm-previa" id="fin-cm-n-dica" aria-live="polite"></small></label>' +
+        (outros > 0 ? '<label class="fin-cm-check"><input type="checkbox" id="fin-cm-n-so"> Mudar só este pedido (os outros ' +
+          outros + ' de ' + esc(xN.nome) + ' ficam onde estão)</label>' : '') +
+        (pedN && pedN.prefeitura_manual ? '<p class="fin-cm-veio">Este pedido foi mudado de prefeitura à mão. <button ' +
+          'type="button" class="fin-btn fin-btn-mini" id="fin-cm-n-volta">Voltar para a do sistema</button></p>' : '') +
+        '<p class="fin-miudo">Escrever o nome de outra prefeitura da lista junta as duas (pedidos e pagamentos). Os ' +
+          'pedidos novos com o mesmo texto do sistema já entram com o nome salvo.</p>';
+      extra = { pref: xN.pf.id, ped: pedN ? pedN.id_pedido : null };
     } else return;
-    st.cmModal = { modo: modo, alvo: modo === 'cancelar' ? x.id : (p ? p.id_pedido : null) };
+    st.cmModal = { modo: modo, alvo: modo === 'cancelar' ? x.id : (p ? p.id_pedido : null), pref: extra.pref, ped: extra.ped };
     st.voltaFocoCm = document.activeElement;
     $('fin-cm-modal-titulo').textContent = titulo;
     $('fin-cm-form-corpo').innerHTML = corpo;
@@ -10834,11 +10967,12 @@ function moldeResumoPrint() {
     $('fin-cm-form-ok').disabled = false;
     cmErro('');
     if (modo === 'pagar') { cmPedidosDoPagamento(); cmPrevia(); }
+    if (modo === 'nome') cmDicaNome();
     $('fin-cm-modal').hidden = false;
     document.body.style.overflow = 'hidden';
     setTimeout(function () {
-      var f = modo === 'pagar' ? $('fin-cm-p-valor') : ($('fin-cm-motivo') || $('fin-cm-form-ok'));
-      try { f.focus(); } catch (e) { /* nada */ }
+      var f = modo === 'pagar' ? $('fin-cm-p-valor') : ($('fin-cm-n-nome') || $('fin-cm-motivo') || $('fin-cm-form-ok'));
+      try { f.focus(); if (f.select && modo === 'nome') f.select(); } catch (e) { /* nada */ }
     }, 30);
   }
 
@@ -10862,10 +10996,30 @@ function moldeResumoPrint() {
       var pref = $('fin-cm-p-pref').value, ped = $('fin-cm-p-ped').value, obs = $('fin-cm-p-obs').value.trim();
       if (!data || data < '2025-01-01' || data > maisDias(hoje(), 1)) { cmErro('Data inválida: use uma data de 01/01/2025 até hoje.'); return; }
       if (!(valor > 0) || valor > 99999999.99) { cmErro('Valor inválido: escreva como 1.234,56 (maior que zero).'); return; }
+      // 1.6: a prefeitura vai pelo cadastro (p_prefeitura_id); "c<nº>" e um grupo sem cadastro (so pelo nº de cliente)
+      var legado = pref.charAt(0) === 'c';
       nome = 'fin_cm_lancar_pagamento';
-      args = { p_data: data, p_valor: valor, p_id_pedido: ped ? Number(ped) : null, p_cliente_id: pref ? Number(pref) : null,
-               p_obs: obs || null };
+      args = { p_data: data, p_valor: valor, p_id_pedido: ped ? Number(ped) : null,
+               p_cliente_id: legado ? Number(pref.slice(1)) : null, p_obs: obs || null,
+               p_prefeitura_id: pref && !legado ? Number(pref) : null };
       ok = 'Pagamento de ' + brl(valor) + ' lançado.';
+    } else if (m.modo === 'nome') {   // 1.6
+      var volta = !!m.volta;
+      m.volta = false;
+      if (volta) {
+        nome = 'fin_cm_prefeitura_do_pedido'; args = { p_id_pedido: m.ped, p_nome: null };
+        ok = 'O pedido nº ' + m.ped + ' voltou para a prefeitura que veio do sistema.';
+      } else {
+        var nn = $('fin-cm-n-nome').value.replace(/\s+/g, ' ').trim(), so = !!($('fin-cm-n-so') && $('fin-cm-n-so').checked);
+        if (nn.length < 2 || nn.length > 120 || cmChave(nn).length < 2) { cmErro('Nome inválido: escreva de 2 a 120 letras.'); return; }
+        if (so) {
+          nome = 'fin_cm_prefeitura_do_pedido'; args = { p_id_pedido: m.ped, p_nome: nn };
+          ok = 'O pedido nº ' + m.ped + ' mudou de prefeitura.';
+        } else {
+          nome = 'fin_cm_prefeitura_nome'; args = { p_prefeitura_id: m.pref, p_nome: nn };
+          ok = 'Nome salvo.';
+        }
+      }
     } else if (m.modo === 'fora' || m.modo === 'cancelar') {
       motivo = $('fin-cm-motivo').value.trim();
       if (motivo.length < 3) { cmErro('Escreva o motivo (de 3 a 300 letras).'); return; }
@@ -10890,6 +11044,11 @@ function moldeResumoPrint() {
       }
       fecharCm();
       if (m.modo === 'fora') delete st.cmSel[m.alvo];
+      if (nome === 'fin_cm_prefeitura_nome' && r.data && r.data.juntou) {
+        ok = 'As duas prefeituras viraram uma só (pedidos e pagamentos juntos).';
+        if (st.cmPref === String(m.pref) && r.data.id != null) st.cmPref = String(r.data.id);   // o filtro segue a que ficou
+      }
+      if (nome === 'fin_cm_prefeitura_do_pedido' && r.data && r.data.nova) ok += ' Criada uma prefeitura nova só para ele.';
       aviso(ok);
       await carregarCm(true);
     } catch (e) {
@@ -10921,7 +11080,7 @@ function moldeResumoPrint() {
       var x = g.por[String(alvo)];
       if (!x) return null;
       secoes.push({ x: x, pedidos: x.pedidos.filter(cmNaSoma), pags: x.pags });
-      sub = cmTitulo(x.cliente) + ' • Grupo CM';
+      sub = x.nome + ' • Grupo CM';   // 1.6: o nome do cadastro (o cliente pode ser a propria CM)
       arquivo = 'contas-cm-' + slugNome(x.nome) + '-' + hoje() + '.pdf';
     } else {
       var ids = [];
@@ -11023,29 +11182,32 @@ function moldeResumoPrint() {
         { 1: { cellWidth: 17 }, 2: { cellWidth: 17 }, 3: { cellWidth: 28 }, 4: { cellWidth: 26 }, 5: { cellWidth: 28 } }, 1);
     }
 
-    // cada prefeitura: pedidos com as bolsas, pagamentos e o saldo
+    // cada prefeitura: pedidos com as bolsas, pagamentos e o saldo. 1.6: das bolsas, so o produto e o material (as
+    // colunas PRODUTO e MATERIAL da Via Cliente), em colunas separadas como na via
     d.secoes.forEach(function (s) {
       secao(d.tipo === 'pref' ? 'Pedidos e bolsas' : s.x.nome + (s.aberto === 0 && s.total > 0 ? ' • quitado' : ''));
       var corpo = [];
       s.pedidos.forEach(function (p) {
         var itens = p.itens || [], entrega = p.data_entrega ? dataBR(p.data_entrega) : '';
         if (!itens.length || p.via_confere === false) {
-          corpo.push(['nº ' + p.id_pedido, entrega, itens.length ? 'Bolsas a conferir no pedido' :
-            'Bolsas ainda não lidas do sistema', pecas(p.quantidade), '', n2(p.total_pedido)]);
+          corpo.push(['nº ' + p.id_pedido, entrega, { content: itens.length ? 'Bolsas a conferir no pedido' :
+            'Bolsas ainda não lidas do sistema', colSpan: 2 }, pecas(p.quantidade), '', n2(p.total_pedido)]);
           return;
         }
         itens.forEach(function (i, k) {
-          var desc = descricao(i);
-          corpo.push([k ? '' : 'nº ' + p.id_pedido, k ? '' : entrega,
-            [i.codigo, i.produto].filter(function (z) { return z; }).join(' - ') + (desc ? '\n' + desc : ''),
+          var b = cmBolsa(i);
+          corpo.push([k ? '' : 'nº ' + p.id_pedido, k ? '' : entrega, b.produto, b.material,
             pecas(i.quantidade), n2(i.preco_unit), n2(i.total)]);
         });
-        if (Number(p.valor_desconto || 0)) corpo.push(['', '', 'Desconto do pedido nº ' + p.id_pedido, '', '', '-' + n2(p.valor_desconto)]);
+        if (Number(p.valor_desconto || 0)) {
+          corpo.push(['', '', { content: 'Desconto do pedido nº ' + p.id_pedido, colSpan: 2 }, '', '', '-' + n2(p.valor_desconto)]);
+        }
       });
-      if (!corpo.length) corpo.push(['', '', 'Nenhum pedido na soma.', '', '', '']);
-      tabela(['Pedido', 'Entrega', 'Bolsa', 'Qtd', 'Unit. (R$)', 'Total (R$)'], corpo,
-        [{ content: 'TOTAL DOS PEDIDOS', colSpan: 3 }, pecas(s.bolsas), '', n2(s.total)],
-        { 0: { cellWidth: 19 }, 1: { cellWidth: 20 }, 3: { cellWidth: 14 }, 4: { cellWidth: 22 }, 5: { cellWidth: 26 } }, 3);
+      if (!corpo.length) corpo.push(['', '', { content: 'Nenhum pedido na soma.', colSpan: 2 }, '', '', '']);
+      tabela(['Pedido', 'Entrega', 'Produto', 'Material', 'Qtd', 'Unit. (R$)', 'Total (R$)'], corpo,
+        [{ content: 'TOTAL DOS PEDIDOS', colSpan: 4 }, pecas(s.bolsas), '', n2(s.total)],
+        { 0: { cellWidth: 19 }, 1: { cellWidth: 20 }, 3: { cellWidth: 36 }, 4: { cellWidth: 14 }, 5: { cellWidth: 22 },
+          6: { cellWidth: 26 } }, 4);
       if (s.pags.length) {
         cabe(40);
         doc.setFont('helvetica', 'bold'); doc.setFontSize(9.6); cor(TINTA);
@@ -11070,7 +11232,7 @@ function moldeResumoPrint() {
         [{ content: 'TOTAL', colSpan: 2 }, n2(d.pagoGeral)], { 0: { cellWidth: 24 }, 2: { cellWidth: 28 } }, 2);
     }
 
-    var notas = ['Valores dos pedidos como estão no sistema da fábrica (total do pedido, já com desconto); bolsas da Via Cliente.'];
+    var notas = ['Valores dos pedidos como estão no sistema da fábrica (total do pedido, já com desconto); produto e material da Via Cliente.'];
     if (d.tipo === 'balanco') notas.push('Pedidos da CM Distribuição' + (d.ini ? ' a partir do nº ' + d.ini : '') +
       '. Amostras e pedidos tirados da soma não entram.');
     if (d.parcial) notas.push('Pagamentos lançados para a prefeitura inteira (sem pedido) não entram aqui: estão no PDF ' +
@@ -11135,6 +11297,10 @@ function moldeResumoPrint() {
       if (st.cm) renderCmLista(cmGrupos());
     });
     $('fin-cm-pref').addEventListener('click', function (ev) {
+      var pg = ev.target.closest('[data-cm-pagar]');   // 1.6: Pagar ao lado da prefeitura
+      if (pg) { abrirCm('pagar', pg.getAttribute('data-cm-pagar')); return; }
+      var ln = ev.target.closest('[data-cm-nome-pref]');   // 1.6: lapis do nome
+      if (ln) { abrirCm('nome', { pref: ln.getAttribute('data-cm-nome-pref') }); return; }
       var f = ev.target.closest('[data-cm-filtra]');
       if (f) {
         var id = f.getAttribute('data-cm-filtra');
@@ -11149,6 +11315,8 @@ function moldeResumoPrint() {
     });
     $('fin-cm-lista').addEventListener('click', function (ev) {
       if (ev.target.closest('.fin-cm-limpa-filtro')) { st.cmPref = ''; renderCm(); return; }
+      var lp = ev.target.closest('[data-cm-nome-ped]');   // 1.6: lapis da prefeitura do pedido (nao marca o pedido)
+      if (lp) { abrirCm('nome', { ped: Number(lp.getAttribute('data-cm-nome-ped')) }); return; }
       var b = ev.target.closest('[data-cm-bolsas]');
       if (b) {
         var idb = b.getAttribute('data-cm-bolsas');
@@ -11186,8 +11354,19 @@ function moldeResumoPrint() {
     $('fin-cm-modal-fechar').addEventListener('click', fecharCm);
     $('fin-cm-form-voltar').addEventListener('click', fecharCm);
     $('fin-cm-modal').addEventListener('click', function (ev) { if (ev.target === $('fin-cm-modal')) fecharCm(); });
-    $('fin-cm-form-corpo').addEventListener('input', function (ev) { if (ev.target.id === 'fin-cm-p-valor') cmPrevia(); });
-    $('fin-cm-form-corpo').addEventListener('change', function (ev) { if (ev.target.id === 'fin-cm-p-pref') cmPedidosDoPagamento(); });
+    $('fin-cm-form-corpo').addEventListener('input', function (ev) {
+      if (ev.target.id === 'fin-cm-p-valor') cmPrevia();
+      if (ev.target.id === 'fin-cm-n-nome') cmDicaNome();
+    });
+    $('fin-cm-form-corpo').addEventListener('change', function (ev) {
+      if (ev.target.id === 'fin-cm-p-pref') cmPedidosDoPagamento();
+      if (ev.target.id === 'fin-cm-n-so') cmDicaNome();
+    });
+    $('fin-cm-form-corpo').addEventListener('click', function (ev) {   // 1.6: pedido mudado a mao volta para a do sistema
+      if (!ev.target.closest('#fin-cm-n-volta') || !st.cmModal || st.cmGravando) return;
+      st.cmModal.volta = true;
+      enviarCm({ preventDefault: function () {} });
+    });
   }
 
   function limparRep() {

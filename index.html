@@ -2513,6 +2513,37 @@ html.ptl-trava { overflow:hidden; }
   .ptl-sv-itens td:nth-child(n+2)::before { display:block; font-size:.7rem; }
 }
 </style>
+<style id="versao-isis-css">
+/* ===== Versao 1.0 (bloco novo, 23/12/2026): o aviso "Tem versao nova do painel" =====
+   Fica no canto de baixo, por cima da tela e por baixo das janelas (as janelas do painel comecam em z-index 1000):
+   com uma janela aberta, nao da para clicar nele; ele fica esperando ela fechar. */
+.vs-cartao { position:fixed; left:16px; bottom:16px; z-index:900; box-sizing:border-box; width:min(340px, calc(100vw - 32px));
+  padding:14px 16px; background:var(--t-card, #fff); color:var(--t-texto, #0f172a); border:1px solid var(--t-borda, #e2e8f0);
+  border-radius:12px; box-shadow:0 12px 32px rgba(15, 23, 42, .18); font-size:.86rem; line-height:1.45;
+  animation:vs-entra .22s ease-out; }
+@keyframes vs-entra { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+.vs-topo { display:flex; align-items:center; gap:8px; font-size:.92rem; }
+.vs-ic { width:18px; height:18px; flex:0 0 auto; fill:none; stroke:var(--isis-rosa, #E5007D); stroke-width:2; stroke-linecap:round;
+  stroke-linejoin:round; }
+.vs-txt { margin:4px 0 12px; color:var(--t-texto-2, #334155); }
+.vs-txt:last-child { margin-bottom:0; }
+.vs-botoes { display:flex; flex-wrap:wrap; gap:8px; }
+.vs-btn { min-height:38px; padding:7px 14px; border:1px solid var(--t-borda, #e2e8f0); border-radius:10px; background:#fff;
+  color:var(--t-texto, #0f172a); font:inherit; font-weight:600; cursor:pointer; }
+.vs-btn:hover { background:var(--t-suave, #f1f5f9); }
+.vs-btn-pri { background:var(--isis-azul, #1A3580); border-color:var(--isis-azul, #1A3580); color:#fff; }
+.vs-btn-pri:hover { background:#142a66; }
+.vs-btn:focus-visible { outline:3px solid var(--isis-rosa, #E5007D); outline-offset:2px; }
+/* com a barra de pedidos marcados do Financeiro na tela, o aviso sobe para nao cobrir o total nem os botoes dela */
+body:has(.fin-rep-barra:not([hidden])) .vs-cartao { bottom:92px; }
+@media (max-width:650px) {
+  .vs-cartao { left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom, 0px)); width:auto; }
+  body:has(.fin-rep-barra:not([hidden])) .vs-cartao { bottom:126px; }
+  .vs-btn { min-height:44px; }
+}
+@media (prefers-reduced-motion:reduce) { .vs-cartao { animation:none; } }
+@media print { .vs-cartao { display:none !important; } }
+</style>
 </head>
 <body>
 <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -18020,6 +18051,191 @@ function moldeResumoPrint() {
   }
 
   window.__semCostureiras = { versao: '1.0', tirarColuna: tirarColuna };
+})();
+</script>
+<script id="versao-isis-js">
+/* ===== Versao 1.0 (bloco novo, 23/12/2026): avisa quando o painel tem uma versao nova no ar =====
+   Por que: o painel e uma pagina so. Quem deixa a aba aberta, ou usa um navegador que reabre a pagina guardada (o
+   Firefox faz isso ao abrir de novo), continua na versao antiga depois de uma publicacao, sem saber.
+   - Compara a data da versao desta pagina (document.lastModified, a data com que o servidor a entregou) com a data da
+     que esta no ar agora: um pedido HEAD no mesmo endereco, que traz so o cabecalho e nao baixa a pagina.
+   - Confere ao abrir, ao voltar para a janela, quando a conexao volta e a cada 15 minutos com a aba na frente.
+   - So avisa. Nunca recarrega sozinho, para ninguem perder o que esta digitando.
+   - "Depois" esconde o aviso por 1 hora. Com mudanca nao salva na Costura, pede confirmacao antes (Precos, Metas e a
+     importacao do Portal ja tem a pergunta do proprio navegador).
+   - Sem conexao na hora do clique, nao recarrega: a pagina que esta aberta continua na tela.
+   - Nao ha numero de versao para trocar a cada publicacao: basta estes blocos continuarem na pagina.
+   Para desligar, retire os blocos "versao-isis". */
+(function () {
+  'use strict';
+  var CONFERE_MS = 15 * 60 * 1000;    // com a aba na frente, de quanto em quanto tempo confere
+  var PASSO_MS = 60 * 1000;           // de quanto em quanto tempo olha se ja passou a hora
+  var VOLTA_MS = 60 * 1000;           // ao voltar para a janela: no maximo uma conferida por minuto
+  var DEPOIS_MS = 60 * 60 * 1000;     // quanto tempo o "Depois" esconde o aviso
+  var FOLGA_MS = 60 * 1000;           // diferenca minima entre as duas datas para contar como versao nova
+  var ESPERA_MS = 3 * 60 * 1000;      // atualizou e veio a mesma pagina: quanto espera para avisar de novo
+  var LIMITE_MS = 20 * 1000;          // tempo maximo de uma conferida
+  var FICOU_MS = 8 * 1000;            // mandou recarregar e a pessoa escolheu ficar na pagina: quando o aviso volta ao comeco
+  var CHAVE = 'isis-versao-tentativa';
+  var st = { minha: 0, noAr: 0, ultima: 0, conferindo: false, adiadoAte: 0, tentativa: null, tela: '', ficou: false };
+  var lugar = null, cartao = null;
+
+  function endereco() { return location.pathname + location.search; }
+
+  // "12/21/2026 20:13:13" (mes/dia/ano, no horario do aparelho) -> milissegundos; 0 se vier outra coisa
+  function lerData(texto) {
+    var m = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})$/.exec(String(texto || ''));
+    return m ? new Date(+m[3], m[1] - 1, +m[2], +m[4], +m[5], +m[6]).getTime() : 0;
+  }
+
+  // ---------------------------------------------------------------- avisa ou nao avisa
+  function decidir(e, agora) {
+    if (!(e.minha > 0) || !(e.noAr > 0) || e.noAr - e.minha <= FOLGA_MS) return 'em dia';
+    if (agora < e.adiadoAte) return 'adiado';
+    var t = e.tentativa;
+    if (t && t.para === e.noAr && agora - t.quando < (t.vezes >= 3 ? DEPOIS_MS : ESPERA_MS)) return 'esperando';
+    return 'avisa';
+  }
+
+  // Logo depois de publicar, um servidor pode entregar a pagina antiga por alguns minutos. A tentativa fica anotada nesta
+  // aba: se a pagina voltar igual, o aviso espera 3 minutos (1 hora depois da 3a vez) em vez de insistir na hora.
+  function guardada() { try { return JSON.parse(sessionStorage.getItem(CHAVE) || 'null'); } catch (e) { return null; } }
+  function guardar(t) {
+    try { if (t) sessionStorage.setItem(CHAVE, JSON.stringify(t)); else sessionStorage.removeItem(CHAVE); } catch (e) { /* navegador sem espaco para anotar: segue */ }
+  }
+  function tentativaDeAntes(minha, agora) {
+    var t = guardada();
+    if (!t) return null;
+    if (t.de !== minha) { guardar(null); return null; }        // deu certo: esta pagina ja e outra
+    if (t.pendente) { t.pendente = false; t.vezes = (t.vezes || 0) + 1; t.quando = agora; guardar(t); }
+    return t;
+  }
+
+  // ---------------------------------------------------------------- conferir
+  async function lerNoAr() {          // a data da versao que esta no ar; false quando nao deu para ler
+    var corta = new AbortController(), relogio = setTimeout(function () { corta.abort(); }, LIMITE_MS);
+    try {
+      var r = await fetch(endereco(), { method: 'HEAD', cache: 'no-store', signal: corta.signal });
+      var d = r.ok ? Date.parse(r.headers.get('Last-Modified') || '') : NaN;
+      if (d > st.noAr) st.noAr = d;
+      return d > 0;
+    } catch (e) {
+      return false;
+    } finally {
+      clearTimeout(relogio);
+    }
+  }
+  async function conferir() {
+    if (st.conferindo || st.tela === 'indo' || document.visibilityState !== 'visible' || navigator.onLine === false) return 'nada';
+    st.conferindo = true;
+    st.ultima = Date.now();
+    var leu = await lerNoAr();
+    st.conferindo = false;
+    if (leu && st.tela === 'sem conexao') inicio();
+    return avaliar();
+  }
+  function avaliar() {
+    var r = decidir(st, Date.now());
+    if (r === 'avisa') mostrar(); else if (st.tela !== 'indo') esconder();
+    return r;
+  }
+
+  // ---------------------------------------------------------------- o aviso na tela
+  function el(tag, classe, texto) {
+    var e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto) e.textContent = texto;
+    return e;
+  }
+  function botao(texto, principal, acao) {
+    var b = el('button', 'vs-btn' + (principal ? ' vs-btn-pri' : ''), texto);
+    b.type = 'button';
+    b.addEventListener('click', acao);
+    return b;
+  }
+  function desenhar(tela, titulo, texto, botoes) {
+    var topo = el('div', 'vs-topo'), linha = el('div', 'vs-botoes'), tinhaFoco = cartao.contains(document.activeElement);
+    st.tela = tela;
+    topo.innerHTML = '<svg class="vs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>' +
+      '<path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>';
+    topo.appendChild(el('b', '', titulo));
+    cartao.textContent = '';
+    cartao.appendChild(topo);
+    cartao.appendChild(el('p', 'vs-txt', texto));
+    if (botoes.length) {
+      botoes.forEach(function (b) { linha.appendChild(b); });
+      cartao.appendChild(linha);
+      if (tinhaFoco) botoes[0].focus();       // so segura o foco que ja estava no aviso; nunca tira de onde a pessoa digita
+    }
+  }
+  function mostrar() {
+    if (cartao) return;
+    cartao = el('div', 'vs-cartao');
+    lugar.appendChild(cartao);
+    inicio();
+  }
+  function esconder() {
+    if (cartao) cartao.remove();
+    cartao = null;
+    st.tela = '';
+  }
+  function inicio() {
+    desenhar('aviso', 'Tem versão nova do painel', 'Salve o que estiver fazendo e atualize. Você continua logado.',
+             [botao('Atualizar agora', true, atualizar), botao('Depois', false, depois)]);
+  }
+  function depois() {
+    st.adiadoAte = Date.now() + DEPOIS_MS;
+    esconder();
+  }
+
+  // a Costura em edicao nao tem a pergunta do navegador ao sair da pagina
+  function costuraSemSalvar() {
+    if (document.querySelector('#costura-tbody tr.cs-mudou:not(.cs-nova)')) return true;
+    return Array.prototype.some.call(document.querySelectorAll('#costura-tbody tr.cs-nova input[data-campo]'),
+      function (i) { return i.value.trim() !== ''; });
+  }
+  async function atualizar() {
+    if (st.tela === 'indo') return;
+    if (st.tela !== 'costura' && costuraSemSalvar()) {
+      desenhar('costura', 'Falta salvar na Costura', 'Há mudança que ainda não foi salva. Se atualizar agora, ela se perde.',
+               [botao('Voltar', true, inicio), botao('Atualizar mesmo assim', false, atualizar)]);
+      return;
+    }
+    desenhar('indo', 'Atualizando…', 'O painel abre de novo em alguns segundos.', []);
+    if (!(await lerNoAr())) {
+      desenhar('sem conexao', 'Sem conexão agora', 'Não deu para atualizar. O que está na tela continua aqui.',
+               [botao('Tentar de novo', true, atualizar), botao('Depois', false, depois)]);
+      return;
+    }
+    var t = st.tentativa;
+    guardar({ de: st.minha, para: st.noAr, vezes: t && t.para === st.noAr ? t.vezes : 0, quando: Date.now(), pendente: true });
+    setTimeout(function () { if (st.tela === 'indo') { st.ficou = true; inicio(); } }, FICOU_MS);
+    if (!st.ficou) { location.reload(); return; }
+    // No Firefox, depois que a pessoa responde "ficar na pagina" uma vez, o reload() nao faz mais nada. Entao baixa a
+    // versao nova para o navegador guardar e abre o mesmo endereco.
+    try { await (await fetch(endereco(), { cache: 'reload' })).text(); } catch (e) { /* abre assim mesmo */ }
+    location.replace(endereco());
+  }
+
+  // ---------------------------------------------------------------- quando conferir
+  function voltou() { if (document.visibilityState === 'visible' && Date.now() - st.ultima >= VOLTA_MS) conferir(); }
+  function ligar() {
+    if (lugar) return;
+    lugar = el('div');
+    lugar.id = 'versao-aviso';
+    lugar.setAttribute('role', 'status');
+    document.body.appendChild(lugar);
+    st.minha = lerData(document.lastModified);
+    st.tentativa = tentativaDeAntes(st.minha, Date.now());
+    setTimeout(voltou, 1500);
+    setInterval(function () { if (Date.now() - st.ultima >= CONFERE_MS) conferir(); else avaliar(); }, PASSO_MS);
+    document.addEventListener('visibilitychange', voltou);
+    window.addEventListener('focus', voltou);
+    window.addEventListener('online', voltou);
+  }
+  window.__versao = { versao: '1.0', estado: st, lerData: lerData, decidir: decidir, conferir: conferir, avaliar: avaliar };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
 })();
 </script>
 </body>

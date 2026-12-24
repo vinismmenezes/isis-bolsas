@@ -2544,6 +2544,27 @@ body:has(.fin-rep-barra:not([hidden])) .vs-cartao { bottom:92px; }
 @media (prefers-reduced-motion:reduce) { .vs-cartao { animation:none; } }
 @media print { .vs-cartao { display:none !important; } }
 </style>
+<style id="sessao-isis-css">
+/* ===== Sessao 1.0 (bloco novo, 23/12/2026): a capa "Abrindo o painel" e o recado da tela de login =====
+   A capa fica por cima do formulario de login (que continua la, para o navegador preencher sozinho) e so aparece para
+   quem ja tem o login guardado neste navegador, ou quando falta internet para abrir. */
+.ss-capa { position:absolute; inset:0; z-index:1; display:none; flex-direction:column; align-items:center; justify-content:center;
+  gap:16px; padding:24px; text-align:center; background:var(--t-fundo, #f7f7f8); color:var(--t-texto-2, #334155); }
+#login-overlay.ss-coberto .ss-capa { display:flex; }
+.ss-logo { width:min(296px, 72vw); aspect-ratio:952 / 219; object-fit:contain; opacity:0; transition:opacity .2s ease; }
+.ss-logo[src] { opacity:1; }
+.ss-roda { width:26px; height:26px; box-sizing:border-box; border:3px solid var(--t-borda, #e2e8f0); border-top-color:var(--isis-azul, #1A3580);
+  border-radius:50%; animation:ss-gira .8s linear infinite; }
+#login-overlay.ss-parado .ss-roda { display:none; }
+@keyframes ss-gira { to { transform:rotate(360deg); } }
+.ss-texto { margin:0; max-width:340px; font-size:.95rem; line-height:1.5; }
+.ss-tentar { width:auto; min-width:170px; }
+.ss-recado { margin:0 0 14px; padding:10px 12px; border:1px solid var(--t-borda, #e2e8f0); border-left:3px solid var(--isis-azul, #1A3580);
+  border-radius:8px; background:var(--t-suave, #f1f5f9); color:var(--t-texto-2, #334155); font-size:.86rem; line-height:1.45; text-align:left; }
+.ss-recado[hidden], .ss-tentar[hidden] { display:none; }
+@media (max-width:650px) { .ss-tentar { min-height:44px; } }
+@media (prefers-reduced-motion:reduce) { .ss-roda { animation:none !important; } .ss-logo { transition:none; } }
+</style>
 </head>
 <body>
 <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -2583,8 +2604,29 @@ body:has(.fin-rep-barra:not([hidden])) .vs-cartao { bottom:92px; }
 </svg>
 <!-- ── Login overlay ────────────────────────────────────────────────────── -->
 <div id="login-overlay">
+  <!-- Sessao 1.0: com o login guardado neste navegador a tela ja nasce coberta, sem piscar o formulario de login -->
+  <div class="ss-capa">
+    <img class="ss-logo" id="ss-logo" alt="ISIS Bolsas">
+    <span class="ss-roda" aria-hidden="true"></span>
+    <p class="ss-texto" id="ss-texto" role="status">Abrindo o painel…</p>
+    <button type="button" class="login-btn ss-tentar" id="ss-tentar" hidden>Tentar de novo</button>
+  </div>
+  <script>
+    (function (tela) {
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var chave = localStorage.key(i);
+          if (!/^sb-.+-auth-token$/.test(chave)) continue;
+          tela.className = 'ss-coberto';
+          tela.setAttribute('data-email', JSON.parse(localStorage.getItem(chave)).user.email);
+        }
+      } catch (e) { /* navegador sem armazenamento: fica o formulario de login */ }
+      setTimeout(function () { if (!window.__sessao) tela.className = ''; }, 15000);   // nunca fica presa na capa
+    })(document.getElementById('login-overlay'));
+  </script>
   <div class="login-box">
     <img id="login-logo" style="width:150px;margin-bottom:4px;border-radius:6px" alt="ISIS Bolsas">
+    <div class="ss-recado" id="ss-recado" role="status" hidden></div>
     <input class="login-inp" type="email" id="login-email" placeholder="Email" autocomplete="email"
       onkeydown="if(event.key==='Enter')document.getElementById('login-senha').focus()">
     <input class="login-inp" type="password" id="login-senha" placeholder="Senha"
@@ -2605,7 +2647,7 @@ body:has(.fin-rep-barra:not([hidden])) .vs-cartao { bottom:92px; }
     <div class="header-actions" aria-label="Ações do painel">
       <button class="btn-dashboard" id="btn-dashboard" onclick="dashAbrir()" title="Dashboard" aria-label="Dashboard" style="display:none"><svg class="ui-icon ui-icon-header" aria-hidden="true"><use href="#icon-dashboard"></use></svg></button>
       <span class="header-action-sep" id="btn-admin-sep" style="display:none"></span><button class="btn-admin" id="btn-admin" onclick="admAbrir()" title="Painel Admin" aria-label="Painel Admin" style="display:none"><svg class="ui-icon ui-icon-header" aria-hidden="true"><use href="#icon-settings"></use></svg></button>
-      <span class="header-action-sep"></span><button class="btn-logout" onclick="fazerLogout()" title="Sair" aria-label="Sair"><svg class="ui-icon ui-icon-header" aria-hidden="true"><use href="#icon-log-out"></use></svg></button>
+      <span class="header-action-sep"></span><button class="btn-logout" onclick="sairDoPainel()" title="Sair" aria-label="Sair"><svg class="ui-icon ui-icon-header" aria-hidden="true"><use href="#icon-log-out"></use></svg></button>
     </div>
   </header>
 
@@ -3574,7 +3616,9 @@ body:has(.fin-rep-barra:not([hidden])) .vs-cartao { bottom:92px; }
 // ── Supabase ─────────────────────────────────────────────────────────────
 const SUPA_URL = 'https://vrbgtnewglcwyssflqih.supabase.co';
 const SUPA_KEY = 'sb_publishable_GRVbtV7UupUAyn6zfRbPmg_jhuMIliN';
-const _supa = supabase.createClient(SUPA_URL, SUPA_KEY);
+// Sessao 1.0: todo pedido ao servidor passa pela porta() do bloco sessao-isis (nao le como visitante quando o login caiu)
+// (o login guardado pode renovar antes de o bloco carregar; esse primeiro pedido vai direto)
+const _supa = supabase.createClient(SUPA_URL, SUPA_KEY, { global: { fetch: (...a) => (window.__sessao ? window.__sessao.porta(...a) : fetch(...a)) } });
 const ADMIN_MASTER = 'vinismmenezes@gmail.com';
 let userEmail = '';
 let userPermissoes = [];
@@ -4117,8 +4161,10 @@ let admProdutos = [], admEditIdx = null, admPage = 1;
 const ADM_PAGE_SIZE = 30;
 
 // ── Carrega dados do Supabase ───────────────────────────────────────────────
+// Sessao 1.0: leitura que falha nao apaga a lista que ja estava na tela. Devolve 'leu', 'ficou' (nao leu, mas os valores de
+// antes continuam) ou 'faltou' (nao leu e nao ha o que mostrar: ai aparece o aviso de conexao).
 async function carregarDados() {
-  let falhou = false;
+  let falhou = false, faltou = false;
 
   try {
     const { data: prods, error: e1 } = await _supa
@@ -4128,7 +4174,7 @@ async function carregarDados() {
       ...p,
       preco: p.preco != null ? parseFloat(p.preco).toFixed(2).replace('.', ',') : ''
     }));
-  } catch(e) { console.warn('Erro ao carregar produtos:', e); produtos = []; falhou = true; }
+  } catch(e) { console.warn('Erro ao carregar produtos:', e); falhou = true; faltou = !produtos.length && temPermissao('produtos'); }
 
   try {
     const { data: cost, error: e2 } = await _supa
@@ -4141,73 +4187,19 @@ async function carregarDados() {
       valor: c.valor != null ? parseFloat(c.valor).toFixed(2).replace('.', ',') : '',
       updatedAt: c.updated_at ? new Date(c.updated_at).toLocaleDateString('pt-BR') : ''
     }));
-  } catch(e) { console.warn('Erro ao carregar costura:', e); costuraPadrao = []; falhou = true; }
+  } catch(e) { console.warn('Erro ao carregar costura:', e); falhou = true; faltou = faltou || (!costuraPadrao.length && temPermissao('costura')); }
 
   // Mostrar/esconder aviso de conexão
   const aviso = document.getElementById('avisoConexao');
-  if (aviso) aviso.style.display = falhou ? 'block' : 'none';
+  if (aviso) aviso.style.display = faltou ? 'block' : 'none';
 
   // Re-renderizar se já tiver busca ativa
   filtrar();
   if (document.getElementById('secao-costura').style.display !== 'none') costuraRender();
+  return faltou ? 'faltou' : falhou ? 'ficou' : 'leu';
 }
 
-// ── Supabase Auth ─────────────────────────────────────────────────────────
-async function fazerLogin() {
-  const email = document.getElementById('login-email').value.trim();
-  const senha = document.getElementById('login-senha').value;
-  const btn = document.getElementById('login-btn');
-  const erro = document.getElementById('login-erro');
-  if (!email || !senha) { erro.textContent = 'Preencha email e senha.'; return; }
-  btn.disabled = true; btn.textContent = 'Entrando...'; erro.textContent = '';
-  const { error } = await _supa.auth.signInWithPassword({ email, password: senha });
-  if (error) {
-    erro.textContent = 'Email ou senha incorretos.';
-    btn.disabled = false; btn.textContent = 'Entrar';
-    return;
-  }
-  const { data: { session: s2 } } = await _supa.auth.getSession();
-  await carregarPermissoes(s2.user.email);
-  // Log de login
-  try {
-    const nav = navigator.userAgent.substring(0,120);
-    await _supa.from('log_logins').insert([{ user_email: s2.user.email, navegador: nav }]);
-  } catch(e) { console.warn('log login:', e); }
-  document.getElementById('login-overlay').style.display = 'none';
-  admLogado = true;
-  await carregarDados();
-  aplicarPermissoes();
-}
-
-async function fazerLogout() {
-  await _supa.auth.signOut();
-  admLogado = false;
-  userEmail = '';
-  userPermissoes = [];
-  produtos = []; costuraPadrao = [];
-  document.getElementById('login-overlay').style.display = 'flex';
-  document.getElementById('login-email').value = '';
-  document.getElementById('login-senha').value = '';
-  document.getElementById('login-erro').textContent = '';
-  document.getElementById('resultado').innerHTML = '';
-  document.getElementById('info').innerHTML = '';
-}
-
-document.addEventListener('DOMContentLoaded', async () => {
-  // Copia logo do header para a tela de login
-  const hLogo = document.querySelector('.logo-wrap img');
-  const lLogo = document.getElementById('login-logo');
-  if (hLogo && lLogo) lLogo.src = hLogo.src;
-  const { data: { session } } = await _supa.auth.getSession();
-  if (session) {
-    await carregarPermissoes(session.user.email);
-    document.getElementById('login-overlay').style.display = 'none';
-    admLogado = true;
-    await carregarDados();
-    aplicarPermissoes();
-  }
-});
-
+// ── Entrar, sair e a abertura do painel: bloco sessao-isis, logo depois deste script (Sessao 1.0) ──
 function admFooterClick() {
   _admClicks++;
   if (_admTimer) clearTimeout(_admTimer);
@@ -4616,8 +4608,10 @@ function temPermissao(secao) {
   return userPermissoes.includes(secao);
 }
 
+let permissoesFalhou = false;   // Sessao 1.0: true = nao deu para ler o acesso (a tela diz isso, em vez de abrir sem nenhuma aba)
 async function carregarPermissoes(email) {
   userEmail = email;
+  permissoesFalhou = false;
   if (email === ADMIN_MASTER) {
     userPermissoes = ['produtos', 'costura', 'costureiras', 'admin'];
     return;
@@ -4625,9 +4619,9 @@ async function carregarPermissoes(email) {
   try {
     const { data, error } = await _supa
       .from('permissoes').select('secao').eq('user_email', email);
-    if (!error && data) userPermissoes = data.map(p => p.secao);
-    else userPermissoes = [];
-  } catch(e) { console.warn('Erro ao carregar permissões:', e); userPermissoes = []; }
+    if (error) throw error;
+    userPermissoes = (data || []).map(p => p.secao);
+  } catch(e) { console.warn('Erro ao carregar permissões:', e); userPermissoes = []; permissoesFalhou = true; }
 }
 
 function aplicarPermissoes() {
@@ -6834,6 +6828,380 @@ function moldeResumoPrint() {
   </div>
 </div>
 
+<script id="sessao-isis-js">
+/* ===== Sessao 1.0 (bloco novo, 23/12/2026): entrar, sair e continuar, sem nada sumir calado =====
+   Por que (auditoria de 23/12): "Sair" num aparelho derrubava os outros; com a sessao caida ou sem internet o painel lia
+   o banco como visitante e a lista virava "0 produtos" sem recado; a tela de login aparecia para quem ja estava dentro;
+   sem internet o login dizia "senha incorreta"; e a Costura e o Portal perdiam o que foi digitado ao fechar a pagina.
+   - Abrir: com o login guardado neste navegador, a tela diz "Abrindo o painel" em vez de mostrar o formulario. Sem
+     conexao, diz isso e tenta sozinho; nao abre mais o painel sem nenhuma aba.
+   - Porta: todo pedido ao servidor passa por porta(). O pedido que sairia como visitante (sem o login) nao sai: vira
+     "sem conexao", e cada tela mantem o que ja mostrava.
+   - Sessao que termina no meio do uso: o login aparece por cima; a mesma pessoa entra e continua de onde parou. Se
+     entrar outra, a pagina abre do zero.
+   - Sair: vale so para este aparelho, funciona sem internet e pergunta antes se falta salvar algo.
+   - Fechar ou recarregar com algo digitado e nao salvo: o navegador pergunta antes (o iPhone ignora essa pergunta).
+   Entrar, sair e a abertura moravam no script principal e vieram para ca. As outras trocas do pacote estao marcadas com
+   "Sessao 1.0" em cada bloco. Para desligar, volte o index.html anterior. */
+(function () {
+  'use strict';
+  var DEMORA_MS = 5 * 1000;           // abrindo ha mais que isso: avisa que esta demorando
+  var TENTA_MS = 10 * 1000;           // sem conexao ao abrir: de quanto em quanto tempo tenta sozinho
+  var RESPOSTA_MS = 8 * 1000;         // quanto espera o servidor responder "estou no ar"
+  var SAIR_MS = 4 * 1000;             // "Sair" nao fica preso esperando o servidor
+  var OUTRA_ABA_MS = 300;             // o Firefox leva um instante para mostrar nesta aba o que outra guardou (medido: ate 11 ms)
+  var INSISTE_MS = [5000, 15000, 30000, 60000];
+  var CHAVE_SAIU = 'isis-saiu';       // guardada no "Sair" e apagada ao entrar: conta as outras abas que a pessoa saiu
+  var SEM_CONEXAO = 'Sem conexão com o servidor do painel. Confira a internet: ele abre sozinho quando ela voltar.';
+  var TERMINOU = 'Sua sessão terminou. Entre de novo.';
+  var TERMINOU_NO_USO = 'Sua sessão terminou. Entre de novo para continuar de onde parou.';
+  var OUTRO = 'Outro login entrou no painel em outra aba deste navegador. Para continuar nesta, entre de novo.';
+  // fase: 'abrindo' | 'login' (formulario na tela) | 'dentro' | 'caiu' (login por cima do painel, com tudo embaixo)
+  var st = { fase: 'abrindo', entrando: false, saindo: false, soTela: false, conferindo: false, barrou: false, liberado: false,
+             ouvindo: false, aviso: null, demora: null, acordar: null, produtoMexido: null };
+
+  function $(id) { return document.getElementById(id); }
+  function quemEsta() { try { return typeof userEmail === 'string' ? userEmail : ''; } catch (e) { return ''; } }
+  function mesmo(a, b) { return String(a || '').toLowerCase() === String(b || '').toLowerCase(); }
+  function pausa(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  function temBiblioteca() { try { return !!_supa; } catch (e) { return false; } }   // sem ela, ate typeof _supa da erro
+
+  // ---------------------------------------------------------------- a porta: todo pedido ao servidor passa aqui
+  function semConexao(motivo) {       // nas telas aparece "Sem conexão: <motivo>", no lugar de "TypeError: Failed to fetch"
+    var e = new Error(motivo);
+    e.name = 'Sem conexão';
+    return e;
+  }
+  function comoVisitante(opcoes) {
+    var quem = new Headers((opcoes && opcoes.headers) || {}).get('Authorization');
+    return !quem || quem === 'Bearer ' + SUPA_KEY;
+  }
+  async function porta(endereco, opcoes) {
+    var url = String(endereco && endereco.url ? endereco.url : endereco);
+    if (/\/(rest|storage|functions)\/v1\//.test(url) && comoVisitante(opcoes)) {
+      st.barrou = true;
+      pedirConferencia();
+      throw semConexao('não deu para confirmar o login agora');
+    }
+    try {
+      return await window.fetch(endereco, opcoes);
+    } catch (e) {
+      throw e && e.name === 'TypeError' ? semConexao('o servidor não respondeu') : e;
+    }
+  }
+  // a resposta com erro e passageira (sem conexao, servidor fora, login a renovar) ou e uma recusa de verdade?
+  function passageiro(r) { return !!(r && r.error) && (!r.status || r.status >= 500 || [401, 408, 429].indexOf(r.status) >= 0); }
+
+  // ---------------------------------------------------------------- o login guardado neste navegador
+  function chaveDoLogin() { return 'sb-' + new URL(SUPA_URL).hostname.split('.')[0] + '-auth-token'; }
+  function guardado() { try { return localStorage.getItem(chaveDoLogin()) || ''; } catch (e) { return ''; } }
+  function falhaDeRede(e) { return !!e && (e.name === 'AuthRetryableFetchError' || e.name === 'Sem conexão' || !e.status || e.status >= 500); }
+  // email de quem esta logado; '' = ninguem; null = ha login guardado, mas nao deu para confirmar agora
+  async function lerLogin() {
+    var r;
+    try { r = await _supa.auth.getSession(); } catch (e) { r = { error: e }; }
+    var s = r.data && r.data.session;
+    if (s && s.user && s.user.email) return s.user.email;
+    return r.error && (falhaDeRede(r.error) || guardado()) ? null : '';
+  }
+
+  // ---------------------------------------------------------------- a tela: capa, recado e formulario
+  function capa(texto, comBotao) {    // sem texto: descobre o formulario
+    var tela = $('login-overlay');
+    clearTimeout(st.demora);
+    tela.classList.toggle('ss-coberto', !!texto);
+    tela.classList.toggle('ss-parado', !!texto && !!comBotao);
+    tela.querySelector('.login-box').inert = !!texto;
+    if (texto) $('ss-texto').textContent = texto;
+    $('ss-tentar').hidden = !comBotao;
+  }
+  function capaAbrindo() {
+    capa('Abrindo o painel…');
+    st.demora = setTimeout(function () {
+      capa(navigator.onLine === false ? 'Este aparelho está sem internet. O painel abre sozinho quando ela voltar.'
+                                      : 'Está demorando mais que o normal. Confira a internet.', true);
+    }, DEMORA_MS);
+  }
+  function tentando(sim) { $('ss-tentar').disabled = sim; $('ss-tentar').textContent = sim ? 'Tentando…' : 'Tentar de novo'; }
+  function mostrarLogin(recado, email) {
+    capa('');
+    $('ss-recado').textContent = recado || '';
+    $('ss-recado').hidden = !recado;
+    $('login-erro').textContent = '';
+    if (email) $('login-email').value = email;
+    $('login-overlay').style.display = 'flex';
+    // no computador, o cursor ja cai na senha; no celular isso levantaria o teclado
+    if (email && window.matchMedia('(pointer: fine)').matches) setTimeout(function () { $('login-senha').focus(); }, 30);
+  }
+  function esconderLogin() {
+    capa('');
+    $('login-overlay').style.display = 'none';
+  }
+
+  // ---------------------------------------------------------------- esperar a conexao
+  // acorda no tempo, quando a internet volta ou no toque do botao (acorda recebe a funcao que o botao chama)
+  function esperar(ms, acorda) {
+    return new Promise(function (ok) {
+      function fim() { clearTimeout(relogio); window.removeEventListener('online', fim); if (acorda) acorda(null); ok(); }
+      var relogio = setTimeout(fim, ms);
+      window.addEventListener('online', fim);
+      if (acorda) acorda(fim);
+    });
+  }
+  // recado com o botao; repete tentar() ate ela devolver alguma coisa
+  async function semRede(tentar) {
+    for (;;) {
+      capa(SEM_CONEXAO, true);
+      await esperar(TENTA_MS, function (f) { st.acordar = f; });
+      tentando(true);
+      var deu = await tentar();
+      tentando(false);
+      if (deu) return deu;
+    }
+  }
+  async function noAr(url, opcoes) {
+    var corta = new AbortController(), relogio = setTimeout(function () { corta.abort(); }, RESPOSTA_MS);
+    try {
+      return (await fetch(url, Object.assign({ cache: 'no-store', signal: corta.signal }, opcoes))).ok;
+    } catch (e) { return false; } finally { clearTimeout(relogio); }
+  }
+  // Abre a pagina de novo, mas so com o servidor no ar (sem internet, recarregar trocaria o recado pela tela de erro do
+  // navegador). E preciso recarregar porque a biblioteca guarda a falha por 1 minuto e nao tenta renovar antes disso.
+  async function abrirDeNovo(conferir) {
+    if (!(await noAr(location.pathname + location.search, { method: 'HEAD' })) || !(await conferir())) return;
+    location.reload();
+    await pausa(TENTA_MS);
+  }
+  function loginNoAr() { return noAr(SUPA_URL + '/auth/v1/health', { headers: { apikey: SUPA_KEY } }); }
+  function bibliotecaNoAr() {
+    var s = document.querySelector('script[src*="supabase"]');
+    return s ? noAr(s.src, { method: 'HEAD' }) : false;
+  }
+  // chama ler() ate o servidor responder; devolve undefined se a pessoa saiu ou trocou o login enquanto isso
+  async function insistir(ler, semResposta) {
+    var quem = quemEsta(), vez = 0;
+    for (;;) {
+      var r = await ler();
+      if (quemEsta() !== quem) return undefined;
+      if (!semResposta()) return r;
+      await esperar(INSISTE_MS[Math.min(vez++, INSISTE_MS.length - 1)]);
+      if (quemEsta() !== quem) return undefined;
+    }
+  }
+
+  // ---------------------------------------------------------------- abrir
+  // antes: o email do login que estava guardado quando a pagina abriu (a biblioteca pode apaga-lo antes de chegar aqui)
+  async function abrir(antes) {
+    st.fase = 'abrindo';
+    if (!temBiblioteca()) { await semRede(function () { return abrirDeNovo(bibliotecaNoAr); }); return; }
+    if (!st.ouvindo && _supa.auth.onAuthStateChange) {
+      st.ouvindo = true;
+      _supa.auth.onAuthStateChange(pedirConferencia);     // a biblioteca pede para nao chamar nada dela aqui dentro
+    }
+    if (guardado()) capaAbrindo();
+    var email = await lerLogin();
+    if (email) { await continuar(email); return; }
+    if (email === null) { await semRede(function () { return abrirDeNovo(loginNoAr); }); return; }
+    mudaFase('login');
+    mostrarLogin(antes ? TERMINOU : '', antes);
+  }
+  async function lerAcesso(email) {       // 'leu' | 'acabou' (a sessao terminou) | '' (nao deu para ler agora)
+    await carregarPermissoes(email);
+    if (!permissoesFalhou) return 'leu';
+    return (await lerLogin()) === '' ? 'acabou' : '';
+  }
+  async function continuar(email, acabouDeEntrar) {
+    var acesso = await lerAcesso(email) || await semRede(function () { return lerAcesso(email); });
+    if (acesso === 'acabou') {
+      userEmail = ''; userPermissoes = [];
+      mudaFase('login');
+      mostrarLogin(TERMINOU, email);
+      return;
+    }
+    if (acabouDeEntrar) anotarLogin(email);
+    mudaFase('dentro');
+    st.barrou = false;
+    esconderLogin();
+    admLogado = true;
+    await carregarDados();
+    if (mesmo(email, quemEsta())) aplicarPermissoes();     // saiu enquanto lia: nao ha o que aplicar
+  }
+
+  // ---------------------------------------------------------------- entrar
+  function textoDoErro(e) {
+    var codigo = (e && e.code) || '', numero = e && e.status;
+    if (falhaDeRede(e)) {
+      return numero ? 'O servidor do painel não respondeu agora. Tente de novo em instantes.'
+                    : 'Sem conexão com o servidor. Confira a internet e tente de novo.';
+    }
+    if (numero === 429 || /rate_limit/.test(codigo)) return 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.';
+    if (codigo === 'email_not_confirmed') return 'Este email ainda não foi confirmado. Fale com o Vini.';
+    if (codigo === 'user_banned') return 'Este acesso está bloqueado. Fale com o Vini.';
+    if (numero === 400 || numero === 422) return 'Email ou senha incorretos.';
+    return 'Não deu para entrar agora (' + (codigo || numero) + '). Tente de novo em instantes.';
+  }
+  function anotarLogin(email) {
+    return Promise.resolve(_supa.from('log_logins').insert([{ user_email: email, navegador: navigator.userAgent.substring(0, 120) }]))
+      .catch(function (e) { console.warn('log login:', e); });
+  }
+  window.fazerLogin = async function () {
+    var email = $('login-email').value.trim(), senha = $('login-senha').value, btn = $('login-btn'), erro = $('login-erro');
+    if (st.entrando) return;
+    if (!email || !senha) { erro.textContent = 'Preencha email e senha.'; return; }
+    st.entrando = true;
+    btn.disabled = true; btn.textContent = 'Entrando...'; erro.textContent = '';
+    try {
+      var r = await _supa.auth.signInWithPassword({ email: email, password: senha });
+      if (r.error) throw r.error;
+      try { localStorage.removeItem(CHAVE_SAIU); } catch (e) { /* navegador sem armazenamento */ }
+      var quem = r.data.user.email;
+      if (st.fase !== 'caiu') await continuar(quem, true);
+      else if (mesmo(quem, quemEsta())) { anotarLogin(quem); await retomar(); }
+      else {                              // entrou outra pessoa: abre do zero, sem misturar nada de quem estava
+        await Promise.race([anotarLogin(quem), pausa(SAIR_MS)]);
+        liberarSaida();
+        location.reload();
+      }
+    } catch (e) {
+      console.warn('login:', e);
+      erro.textContent = textoDoErro(e);
+    } finally {
+      st.entrando = false;
+      btn.disabled = false; btn.textContent = 'Entrar';
+    }
+  };
+
+  // ---------------------------------------------------------------- sair (so deste aparelho)
+  window.sairDoPainel = function () {
+    var falta = pendencias();
+    if (falta.length && !window.confirm('Falta salvar: ' + falta.join(', ') + '. Se sair agora, isso se perde. Sair mesmo assim?')) return;
+    window.fazerLogout();
+  };
+  window.fazerLogout = async function () {
+    var soTela = st.soTela;               // quem saiu foi outra aba: aqui so limpa a tela, para nao derrubar um login novo
+    st.soTela = false;
+    st.saindo = true;
+    if (!soTela) {
+      try { localStorage.setItem(CHAVE_SAIU, '1'); } catch (e) { /* navegador sem armazenamento */ }
+      try { await Promise.race([_supa.auth.signOut({ scope: 'local' }), pausa(SAIR_MS)]); } catch (e) { console.warn('sair:', e); }
+      try { localStorage.removeItem(chaveDoLogin()); } catch (e) { /* idem */ }
+    }
+    admLogado = false;
+    userEmail = '';
+    userPermissoes = [];
+    produtos = []; costuraPadrao = [];
+    esquecerDigitado();
+    $('resultado').innerHTML = '';
+    $('info').innerHTML = '';
+    mudaFase('login');
+    mostrarLogin('', '');
+    $('login-email').value = '';
+    $('login-senha').value = '';
+    st.saindo = false;
+  };
+  function esquecerDigitado() {           // o que ficou digitado nao aparece para quem entrar depois neste aparelho
+    var costura = window.__costura, precos = window.__precos;
+    if (costura) { costura.estado.editando = false; $('costura-tbody').innerHTML = ''; }
+    if (precos) { precos.estado.editando = false; precos.estado.sujos = {}; }
+  }
+
+  // ---------------------------------------------------------------- a sessao mudou (nesta aba, em outra aba ou no servidor)
+  // Um aviso so pede para conferir: ele pode chegar atrasado, quando ja vale outro login. Quem manda e o que lerLogin()
+  // diz na hora. Cada mudanca de fase tambem pede, para nao perder o que mudou enquanto a pagina abria ou entrava.
+  function pedirConferencia() { clearTimeout(st.aviso); st.aviso = setTimeout(conferir, OUTRA_ABA_MS); }
+  function mudaFase(fase) { st.fase = fase; pedirConferencia(); }
+  function saiuEmOutraAba() { try { return !!localStorage.getItem(CHAVE_SAIU); } catch (e) { return false; } }
+  async function conferir() {
+    var fase = st.fase;
+    if (fase === 'abrindo') return;
+    if (st.entrando || st.saindo || st.conferindo) { pedirConferencia(); return; }
+    st.conferindo = true;
+    var email = await lerLogin();
+    st.conferindo = false;
+    if (st.fase !== fase || st.entrando || st.saindo) { pedirConferencia(); return; }
+    if (email === null) return;                                       // sem conexao; cada tela ja disse isso
+    if (fase === 'login') { if (email) abrir(); }                     // entrou em outra aba: esta entra junto
+    else if (fase === 'caiu') { if (mesmo(email, quemEsta())) retomar(); }
+    else if (email) {
+      if (!mesmo(email, quemEsta())) caiu(OUTRO);
+      else if (st.barrou) relerTela();                                // o login voltou a renovar
+    } else if (saiuEmOutraAba() && !pendencias().length) {
+      st.soTela = true; window.fazerLogout();
+    } else caiu(TERMINOU_NO_USO);
+  }
+  function caiu(recado) {
+    mudaFase('caiu');
+    $('login-senha').value = '';
+    mostrarLogin(recado, quemEsta());
+  }
+  async function retomar() {              // a mesma pessoa voltou: tudo continua como estava na tela
+    var antes = userPermissoes.slice();
+    mudaFase('dentro');
+    await carregarPermissoes(quemEsta());
+    if (permissoesFalhou) userPermissoes = antes;
+    esconderLogin();
+    if (userPermissoes.slice().sort().join() !== antes.sort().join()) aplicarPermissoes();
+    if (st.barrou) relerTela();
+  }
+  function relerTela() {                  // alguma leitura foi barrada: le de novo a aba que esta na frente
+    st.barrou = false;
+    if (['agenda', 'financeiro', 'portal'].indexOf(modoAtual) >= 0) { if (!pendencias().length) window.setModo(modoAtual); }
+    else if (window.__atualiza) window.__atualiza.conferir(false);
+  }
+
+  // ---------------------------------------------------------------- o que falta salvar
+  function costuraSemSalvar() {
+    if (document.querySelector('#costura-tbody tr.cs-mudou:not(.cs-nova)')) return true;
+    return Array.prototype.some.call(document.querySelectorAll('#costura-tbody tr.cs-nova input[data-campo]'),
+      function (i) { return i.value.trim() !== ''; });
+  }
+  function precosSemSalvar() {
+    var p = window.__precos.estado;
+    return Object.keys(p.sujos).length > 0 || !!(p.form && p.form === st.produtoMexido);
+  }
+  function comRascunho(e) { return e.sujo || e.rascunho; }      // rascunho: guardado enquanto o Portal pede o codigo do celular
+  var PARTES = [
+    ['Costura', costuraSemSalvar],
+    ['Preços', precosSemSalvar],
+    ['ficha do cliente', function () { return comRascunho(window.__portal.estado()); }],
+    ['orçamento ou pedido', function () { return comRascunho(window.__portalPedidos.estado()); }],
+    ['metas do ano', function () { return window.__portalMetas.sujo(); }],
+    ['importação em andamento', function () { return window.__portalTroca.ocupado(); }]
+  ];
+  function pendencias() {                  // os nomes do que falta salvar; uma parte com defeito nunca trava o "Sair"
+    if (st.fase !== 'dentro' && st.fase !== 'caiu') return [];
+    return PARTES.filter(function (p) { try { return p[1](); } catch (e) { return false; } }).map(function (p) { return p[0]; });
+  }
+  // a pessoa ja respondeu (no aviso de versao nova) ou entrou outra: o navegador nao pergunta de novo
+  function liberarSaida() {
+    st.liberado = true;
+    setTimeout(function () { st.liberado = false; }, TENTA_MS);
+  }
+  window.addEventListener('beforeunload', function (ev) {
+    if (st.liberado) { ev.stopImmediatePropagation(); return; }
+    if (pendencias().length) { ev.preventDefault(); ev.returnValue = ''; }
+  }, true);
+  document.addEventListener('input', function (ev) {       // a janela do produto (Precos) so conta depois de mexida
+    if (ev.target.closest && ev.target.closest('#pc-form-ov')) st.produtoMexido = window.__precos.estado.form;
+  }, true);
+
+  // ---------------------------------------------------------------- comeco
+  function comecar() {
+    var logo = document.querySelector('.logo-wrap img');
+    if (logo) { $('login-logo').src = logo.src; $('ss-logo').src = logo.src; }
+    $('ss-tentar').addEventListener('click', function () {
+      if (st.acordar) { st.acordar(); return; }
+      tentando(true);                     // ainda esta abrindo, mas demorou: comeca de novo se a pagina responder
+      noAr(location.pathname + location.search, { method: 'HEAD' }).then(function (sim) { tentando(false); if (sim) location.reload(); });
+    });
+    abrir($('login-overlay').getAttribute('data-email'));
+  }
+  window.__sessao = { versao: '1.0', estado: st, porta: porta, passageiro: passageiro, insistir: insistir, pendencias: pendencias,
+                      liberarSaida: liberarSaida, textoDoErro: textoDoErro };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', comecar); else comecar();
+})();
+</script>
 <script id="agenda-fabrica-js">
 /* ===== Agenda da Fabrica (bloco novo) - versao 1.5, 24/11/2026 (1.4.1, 1.4 e 1.3 em 24 e 19/11; 1.2 em 18/11; 1.1 em 17/11; 1.0 em 16/11) =====
    Le agenda_coleta e agenda_pedidos (o banco so entrega a quem tem a secao 'agenda' ou 'admin') e abre vias e
@@ -7165,7 +7533,7 @@ function moldeResumoPrint() {
     try {
       if (navigator.onLine === false) throw new AgErro('offline', 'Sem conexão com a internet.');
       var ac = await _supa.rpc('agenda_tem_acesso');
-      if (ac.error && /fetch|network|Load failed/i.test(ac.error.message || '')) throw new AgErro('offline', 'Sem conexão com o servidor do painel.');
+      if (ac.error && /fetch|network|Load failed|Sem conexão/i.test(ac.error.message || '')) throw new AgErro('offline', 'Sem conexão com o servidor do painel.');
       if (ac.error) throw new AgErro('leitura', 'Não foi possível conferir o seu acesso (' + ac.error.message + ').');
       if (ac.data !== true) {
         st.semPermissao = true; st.dados = null; st.ultimoBom = null; st.erro = null; st.links.clear();
@@ -7507,7 +7875,7 @@ function moldeResumoPrint() {
     }
     if (/pedido_fora_da_agenda/.test(m)) { st.recarregarDepois = true; return 'Este pedido não está mais na agenda.'; }
     if (/sem_permissao/.test(m)) return 'Seu usuário não pode marcar pedidos na agenda.';
-    if (/fetch|network|Load failed/i.test(m)) return 'Sem conexão: não foi possível salvar. Tente de novo.';
+    if (/fetch|network|Load failed|Sem conexão/i.test(m)) return 'Sem conexão: não foi possível salvar. Tente de novo.';
     return 'Não foi possível salvar (' + m + ').';
   }
 
@@ -8451,14 +8819,20 @@ function moldeResumoPrint() {
         var k = i.getAttribute('data-campo');
         if (k in guarda[id].valores) i.value = guarda[id].valores[k];
       });
-      if (guarda[id].mudou) tr.classList.add('cs-mudou');
+      if (!guarda[id].mudou) return;
+      tr.classList.add('cs-mudou');
+      if (id !== 'nova') estado(tr, 'não salvo', '');      // Sessao 1.0: redesenhar a tabela tirava este aviso da linha
     });
   }
 
   function renderAtual() {
     var todos = itens();
     var q = semAcento(st.busca);
-    var vis = todos.filter(function (x) { return !q || semAcento(x.nome + ' ' + x.obs).indexOf(q) >= 0; });
+    // Sessao 1.0: linha mudada e nao salva fica na tela mesmo fora da busca (antes saia, e a mudanca se perdia calada)
+    var guarda = st.editando ? sujas() : {};
+    var vis = todos.filter(function (x) {
+      return !q || semAcento(x.nome + ' ' + x.obs).indexOf(q) >= 0 || !!(guarda[x.id] && guarda[x.id].mudou);
+    });
     var gs = grupos(vis);
     var ncol = st.editando ? 5 : 4;
     var acabTh = '<span class="cs-l">Com acabamento</span><span class="cs-c" aria-hidden="true">C/ acab.</span>';
@@ -8467,7 +8841,6 @@ function moldeResumoPrint() {
       : [['Bolsa'], ['Valor', 'cs-num'], [acabTh, 'cs-num'], ['Atualizado', 'col-data']]);
     var tabela = document.querySelector('#secao-costura .cs-tabela');
     if (tabela) tabela.classList.toggle('cs-editando', st.editando);
-    var guarda = st.editando ? sujas() : {};
     var h = [];
     if (st.editando) h.push(linhaNova(grupos(todos)));
     gs.forEach(function (g) {
@@ -9167,8 +9540,8 @@ function moldeResumoPrint() {
 
   async function lerSituacao() {
     var r = await _supa.rpc('fin_minha_situacao');
-    if (r.error) return null;
-    return r.data;
+    st.semResposta = window.__sessao.passageiro(r);   // Sessao 1.0: falta de conexao nao e "sem acesso"
+    return r.error ? null : r.data;
   }
 
   // --- codigo do celular (MFA TOTP do Supabase) ----------------------------------------------------------
@@ -9232,6 +9605,10 @@ function moldeResumoPrint() {
     aviso('Carregando…');
     mostra(null);
     st.situacao = await lerSituacao();
+    if (st.semResposta) {
+      aviso('Sem conexão com o servidor agora. Confira a internet e abra esta aba de novo.', 'erro');
+      return;
+    }
     if (!st.situacao || !st.situacao.liberado) {
       aviso('Este login não tem acesso ao Financeiro.', 'erro');
       return;
@@ -9281,6 +9658,7 @@ function moldeResumoPrint() {
       }
       if (!r[1].data.length) {
         if (await codigoVenceu()) return;   // venceu as 12 h
+        if (st.semResposta) { aviso('Não deu para ler os boletos agora. Tente de novo em instantes.', 'erro'); return; }
         st.linhas = []; st.estado = null;
         mostra('conteudo');
         $('fin-resumo').innerHTML = ''; $('fin-lista').innerHTML = ''; $('fin-fonte').textContent = '';
@@ -9395,6 +9773,7 @@ function moldeResumoPrint() {
       }
       if (!est.data.length) {
         if (await codigoVenceu()) return;
+        if (st.semResposta) { aviso('Não deu para ler os pedidos agora. Tente de novo em instantes.', 'erro'); return; }
         st.ped = []; st.estadoRep = null; st.resumos = [];
         mostra('conteudo');
         $('fin-rep-sel').innerHTML = '<option value="">Ainda não chegou a lista de pedidos</option>';
@@ -11580,7 +11959,9 @@ function moldeResumoPrint() {
   window.aplicarPermissoes = function () {
     var r = _aplicarPermissoes.apply(this, arguments);
     var btn = $('btnFinanceiro');
-    lerSituacao().then(function (s) {
+    // Sessao 1.0: sem resposta do servidor, pergunta de novo (antes a aba sumia calada ate a pessoa recarregar a pagina)
+    window.__sessao.insistir(lerSituacao, function () { return st.semResposta; }).then(function (s) {
+      if (s === undefined) return;      // saiu, ou trocou o login, enquanto esperava
       st.situacao = s;
       var tem = !!(s && s.liberado);
       if (btn) btn.style.display = tem ? '' : 'none';
@@ -12088,11 +12469,10 @@ function moldeResumoPrint() {
   function algumaFichaAberta() { return !$('ptl-ficha').hidden || !$('ptl-pf').hidden; }
 
   async function lerSituacao() {
-    try {
-      var r = await _supa.rpc('portal_minha_situacao');
-      if (r.error) return null;
-      return r.data;
-    } catch (e) { return null; }
+    var r;
+    try { r = await _supa.rpc('portal_minha_situacao'); } catch (e) { r = { error: e }; }
+    st.semResposta = window.__sessao.passageiro(r);   // Sessao 1.0: falta de conexao nao e "sem acesso"
+    return r.error ? null : r.data;
   }
 
   // --- codigo do celular (MFA TOTP do Supabase; o mesmo cadastro do Financeiro) ---------------------------------
@@ -12209,9 +12589,10 @@ function moldeResumoPrint() {
   }
 
   async function carregar() {
-    var meu = ++st.pedido;
-    st.situacao = await lerSituacao();
+    var meu = ++st.pedido, sit = await lerSituacao();
     if (meu !== st.pedido || modoAtual !== 'portal') return;
+    if (st.semResposta) { semServidor(''); return; }
+    st.situacao = sit;
     if (!abertoPara(st.situacao)) {
       mostra(null);
       aviso(st.situacao && st.situacao.liberado ? 'O Portal de Pedidos abre para as vendedoras no dia da troca do SuasVendas.'
@@ -12239,9 +12620,18 @@ function moldeResumoPrint() {
       if (st.rascunho) { var r0 = st.rascunho; st.rascunho = null; st.aba = 'clientes'; abrirAba(); abrirFicha(r0.id, r0); }
     } catch (e) {
       if (meu !== st.pedido) return;
-      mostra(null);
-      aviso('Não deu para ler os clientes agora: ' + (e && e.message ? e.message : e) + '. Tente de novo em instantes.', 'erro');
+      semServidor(': ' + (e && e.message ? e.message : e));
     }
+  }
+  // Sessao 1.0: a leitura falhou. A lista que ja tinha sido lida fica na tela, com o horario dela
+  function semServidor(motivo) {
+    if (st.clientes && st.situacao && st.situacao.codigo_valido) {
+      if (!algumaFichaAberta()) abrirAba();
+      aviso('Não deu para atualizar agora' + motivo + '. O que está na tela é de ' + quando(st.carregadoEm) + '.', 'alerta');
+      return;
+    }
+    mostra(null);
+    aviso('Não deu para ler os clientes agora' + motivo + '. Confira a internet e tente de novo em instantes.', 'erro');
   }
 
   // --- lista ---------------------------------------------------------------------------------------------------
@@ -12434,7 +12824,12 @@ function moldeResumoPrint() {
 
   // o banco recusou sem erro (0 linhas): quase sempre e o codigo do celular que venceu
   async function semPermissao(rascunho) {
-    st.situacao = await lerSituacao();
+    var sit = await lerSituacao();
+    if (st.semResposta) {
+      (st.ficha ? avisoFicha : aviso)('Sem conexão com o servidor agora. Nada foi salvo; o que você digitou continua aqui.', 'erro');
+      return true;
+    }
+    st.situacao = sit;
     if (st.situacao && st.situacao.liberado && !st.situacao.codigo_valido) {
       if (rascunho) st.rascunho = rascunho;
       fecharFicha(true);
@@ -13125,7 +13520,8 @@ function moldeResumoPrint() {
   window.aplicarPermissoes = function () {
     var r = _aplicarPermissoes.apply(this, arguments);
     var btn = $('btnPortal');
-    lerSituacao().then(function (s) {
+    window.__sessao.insistir(lerSituacao, function () { return st.semResposta; }).then(function (s) {   // Sessao 1.0
+      if (s === undefined) return;      // saiu, ou trocou o login, enquanto esperava
       st.situacao = s;
       var tem = abertoPara(s);
       if (btn) btn.style.display = tem ? '' : 'none';
@@ -13163,7 +13559,9 @@ function moldeResumoPrint() {
     registrar: function (aba, m) { MODULOS[aba] = m; },
     // o banco recusou: se foi o codigo do celular que venceu, pede de novo (guardar() guarda o que estava na tela)
     codigoVencido: async function (guardar) {
-      st.situacao = await lerSituacao();
+      var sit = await lerSituacao();
+      if (st.semResposta) return false;       // Sessao 1.0: sem conexao, a tela continua sabendo quem e o dono
+      st.situacao = sit;
       if (st.situacao && st.situacao.liberado && !st.situacao.codigo_valido) {
         if (guardar) guardar();
         await pedirCodigo();
@@ -13186,6 +13584,7 @@ function moldeResumoPrint() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
   window.__portal = { versao: '2.4', docOk: docOk, fmtDoc: fmtDoc, titulo: titulo, fmtTel: fmtTel,
                       estado: function () { return { clientes: st.clientes ? st.clientes.length : null, dono: souDono(), ficha: !!st.ficha, aba: st.aba,
+                                                           sujo: !!st.ficha && st.sujo, rascunho: !!st.rascunho,
                                                            recompra: st.rc ? Object.keys(st.rc).length : null }; } };
 })();
 /* ===== Portal de Pedidos 2.0 - bloco Orcamentos e Pedidos (Etapa 3, 20/12/2026) =====
@@ -13388,6 +13787,10 @@ function moldeResumoPrint() {
     } catch (e) {
       if (meu !== ps.pedido) return false;
       if (await N.codigoVencido()) return false;
+      if (ps.pedidos) {   // Sessao 1.0: a lista que ja tinha sido lida fica na tela, com o horario dela
+        N.aviso('Não deu para atualizar agora: ' + msg(e) + '. O que está na tela é de ' + N.quando(ps.carregadoEm) + '.', 'alerta');
+        return true;
+      }
       N.aviso('Não deu para ler os orçamentos e pedidos agora: ' + msg(e) + '. Tente de novo em instantes.', 'erro');
       return false;
     }
@@ -14972,7 +15375,8 @@ function moldeResumoPrint() {
   N.registrar('ajustes', { abrir: abrir, limpar: function () {}, zerar: function () {} });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
   window.__portalPedidos = { versao: '2.4', calcula: calcula, lerNum: lerNum, textoDoBanco: textoDoBanco,
-                             estado: function () { return { pedidos: ps.pedidos ? ps.pedidos.length : null, ficha: ps.f ? ps.f.id : null, sujo: ps.sujo,
+                             estado: function () { return { pedidos: ps.pedidos ? ps.pedidos.length : null, ficha: ps.f ? ps.f.id : null, sujo: !!ps.f && ps.sujo,
+                                                            rascunho: !!ps.rascunho,
                                                             antigos: { ligado: sv.ligado, lidos: sv.base ? sv.base.length : null,
                                                                        abertos: Object.keys(sv.aberto).length } }; } };
 })();
@@ -16080,7 +16484,8 @@ function moldeResumoPrint() {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
   window.__portalTroca = { versao: '2.1', lerCsv: lerCsv, decodificar: decodificar, tipoDoArquivo: tipoDoArquivo, data: data,
-                           numero: numero, formato: formato, padraoVend: padraoVend, planejar: planejar, motivoBr: motivoBr };
+                           numero: numero, formato: formato, padraoVend: padraoVend, planejar: planejar, motivoBr: motivoBr,
+                           ocupado: function () { return ts.ocupado; } };   // Sessao 1.0
 })();
 /* ===== Portal de Pedidos 2.3 (Metas 1.1, 20/12/2026): a aba Metas e o quadro "Metas do ano" em Ajustes =====
    Pedido do Vini (20/12): um painel geral da fabrica, e cada vendedora podendo olhar so a dela (meta individual e meta
@@ -16724,6 +17129,7 @@ function moldeResumoPrint() {
     });
   }
 
+  window.__portalMetas.sujo = function () { return mq.sujo; };   // Sessao 1.0
   N.registrar('metas', { abrir: abrirMetas, limpar: function () { ms.pedido++; }, zerar: zerarMetas });
   // entra na aba Ajustes (registrada pelo bloco Orcamentos e Pedidos) sem mexer nela: so acrescenta o quadro
   var aj = N.modulo && N.modulo('ajustes');
@@ -17818,7 +18224,8 @@ function moldeResumoPrint() {
 })();
 </script>
 <script id="atualiza-isis-js">
-/* ===== Atualiza 1.0 (bloco novo, 24/11/2026): Precos e Costura deixam de ficar com os valores de quando a pagina abriu =====
+/* ===== Atualiza 1.1 (24/11/2026; 1.1 em 23/12/2026): Precos e Costura deixam de ficar com os valores de quando a pagina abriu =====
+   1.1 (Sessao 1.0): quem protege a lista e o proprio carregarDados(), em qualquer leitura, e nao so na automatica.
    Auditoria de 24/11, item G2. Antes, produtos e costura eram lidos uma vez, no login.
    - Com a aba Precos ou Costura na tela, a cada 10 minutos (e ao voltar para a pagina ou a conexao voltar) este bloco
      LE de novo os valores e compara com o que esta na tela. Se nada mudou, so acerta o horario. Se mudou, chama o
@@ -17827,13 +18234,13 @@ function moldeResumoPrint() {
    - Nao atualiza sozinho enquanto alguem esta editando (Costura em edicao, Precos em edicao ou janela aberta) nem com
      o painel Admin, o Dashboard ou a calculadora abertos.
    - Mostra "Atualizado as HH:MM" e um botao para atualizar na hora, em Precos e em Costura.
-   Embrulha carregarDados (so para guardar o horario e proteger a tela). Para desligar, retire os blocos "atualiza-isis". */
+   Embrulha carregarDados (so para guardar o horario e dizer quando os valores sao de antes). Para desligar, retire os blocos "atualiza-isis". */
 (function () {
   'use strict';
   var IDADE_MS = 10 * 60 * 1000;      // de quanto em quanto tempo confere
   var PASSO_MS = 30 * 1000;           // de quanto em quanto tempo olha se ja passou a hora
   var ESPERA_FALHA_MS = 2 * 60 * 1000; // depois de uma leitura que falhou, quanto espera para tentar sozinho de novo
-  var st = { ultima: 0, verificando: false, aviso: '', avisoDeOcupado: false, relogioRecado: null, ligado: false, protegendo: false,
+  var st = { ultima: 0, verificando: false, aviso: '', avisoDeOcupado: false, relogioRecado: null, ligado: false,
              cargaFalhou: false, esperaAte: 0 };
 
   function $(id) { return document.getElementById(id); }
@@ -17911,9 +18318,8 @@ function moldeResumoPrint() {
       }
       if (mudou && ocupado()) { resultado = 'ocupado'; }          // comecou a editar enquanto eu lia: fica para a proxima
       else if (mudou) {
-        st.protegendo = true;
         st.cargaFalhou = false;
-        try { await carregarDados(); } finally { st.protegendo = false; }
+        await carregarDados();
         if (st.cargaFalhou) resultado = 'falhou';                  // o recado ja foi posto pelo embrulho do carregarDados
         else {
           resultado = 'mudou';
@@ -17972,33 +18378,18 @@ function moldeResumoPrint() {
     st.ligado = true;
     setInterval(function () { if (naHora()) conferir(false); }, PASSO_MS);
     document.addEventListener('visibilitychange', function () { if (naHora()) conferir(false); });
-    window.addEventListener('online', function () { if (logado() && abaDeValores() && st.aviso) conferir(false); });
+    window.addEventListener('online', function () { if (logado() && abaDeValores() && (st.aviso || st.cargaFalhou)) conferir(false); });
     desenhar();
   }
 
   // ---------------------------------------------------------------- encaixe no painel
   var _carregarDados = window.carregarDados, _fazerLogout = window.fazerLogout;
   window.carregarDados = async function () {
-    var protege = st.protegendo, antesP = null, antesC = null;
-    if (protege) { try { antesP = produtos; antesC = costuraPadrao; } catch (e) { /* segue */ } }
     var r = await _carregarDados.apply(this, arguments);
-    var aviso = $('avisoConexao'), falhou = !!aviso && aviso.style.display !== 'none';
-    st.cargaFalhou = falhou;
-    if (falhou && protege) {
-      // a leitura automatica falhou no meio: a lista que voltou vazia fica com o que estava na tela, em vez de sumir
-      var sobrou = false;
-      try {
-        if (antesP && antesP.length && !produtos.length) produtos = antesP;
-        if (antesC && antesC.length && !costuraPadrao.length) costuraPadrao = antesC;
-        sobrou = produtos.length > 0 || costuraPadrao.length > 0;
-        if (sobrou) {
-          aviso.style.display = 'none';
-          if (typeof filtrar === 'function') filtrar();
-          if (modo() === 'costura' && typeof costuraRender === 'function') costuraRender();
-        }
-      } catch (e) { /* segue */ }
-      if (sobrou) st.aviso = 'Sem conexão para atualizar agora. Os valores na tela são os das ' + (st.ultima ? hora(st.ultima) : 'últimas leituras') + '.';
-    } else if (!falhou) {
+    st.cargaFalhou = r === 'ficou' || r === 'faltou';
+    if (r === 'ficou') {
+      st.aviso = 'Sem conexão para atualizar agora. Os valores na tela são os das ' + (st.ultima ? hora(st.ultima) : 'últimas leituras') + '.';
+    } else if (!st.cargaFalhou) {
       st.ultima = Date.now();
       st.aviso = '';
       st.esperaAte = 0;
@@ -18009,7 +18400,7 @@ function moldeResumoPrint() {
   if (typeof _fazerLogout === 'function') {
     window.fazerLogout = async function () { st.ultima = 0; st.aviso = ''; st.avisoDeOcupado = false; desenhar(); return _fazerLogout.apply(this, arguments); };
   }
-  window.__atualiza = { versao: '1.0', estado: st, conferir: conferir, IDADE_MS: IDADE_MS };
+  window.__atualiza = { versao: '1.1', estado: st, conferir: conferir, IDADE_MS: IDADE_MS };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
 })();
@@ -18054,15 +18445,15 @@ function moldeResumoPrint() {
 })();
 </script>
 <script id="versao-isis-js">
-/* ===== Versao 1.0 (bloco novo, 23/12/2026): avisa quando o painel tem uma versao nova no ar =====
+/* ===== Versao 1.1 (23/12/2026): avisa quando o painel tem uma versao nova no ar =====
    Por que: o painel e uma pagina so. Quem deixa a aba aberta, ou usa um navegador que reabre a pagina guardada (o
    Firefox faz isso ao abrir de novo), continua na versao antiga depois de uma publicacao, sem saber.
    - Compara a data da versao desta pagina (document.lastModified, a data com que o servidor a entregou) com a data da
      que esta no ar agora: um pedido HEAD no mesmo endereco, que traz so o cabecalho e nao baixa a pagina.
    - Confere ao abrir, ao voltar para a janela, quando a conexao volta e a cada 15 minutos com a aba na frente.
    - So avisa. Nunca recarrega sozinho, para ninguem perder o que esta digitando.
-   - "Depois" esconde o aviso por 1 hora. Com mudanca nao salva na Costura, pede confirmacao antes (Precos, Metas e a
-     importacao do Portal ja tem a pergunta do proprio navegador).
+   - "Depois" esconde o aviso por 1 hora. Com algo digitado e nao salvo em qualquer parte do painel, diz o que falta e pede
+     confirmacao antes (1.1: a lista vem do bloco Sessao; ate a 1.0 era so a Costura).
    - Sem conexao na hora do clique, nao recarrega: a pagina que esta aberta continua na tela.
    - Nao ha numero de versao para trocar a cada publicacao: basta estes blocos continuarem na pagina.
    Para desligar, retire os blocos "versao-isis". */
@@ -18169,7 +18560,10 @@ function moldeResumoPrint() {
     }
   }
   function mostrar() {
-    if (cartao) return;
+    if (cartao) {                       // 1.1: o que faltava ja foi salvo (ou entrou outra pessoa): volta ao aviso normal
+      if (st.tela === 'falta salvar' && !window.__sessao.pendencias().length) inicio();
+      return;
+    }
     cartao = el('div', 'vs-cartao');
     lugar.appendChild(cartao);
     inicio();
@@ -18188,16 +18582,11 @@ function moldeResumoPrint() {
     esconder();
   }
 
-  // a Costura em edicao nao tem a pergunta do navegador ao sair da pagina
-  function costuraSemSalvar() {
-    if (document.querySelector('#costura-tbody tr.cs-mudou:not(.cs-nova)')) return true;
-    return Array.prototype.some.call(document.querySelectorAll('#costura-tbody tr.cs-nova input[data-campo]'),
-      function (i) { return i.value.trim() !== ''; });
-  }
   async function atualizar() {
     if (st.tela === 'indo') return;
-    if (st.tela !== 'costura' && costuraSemSalvar()) {
-      desenhar('costura', 'Falta salvar na Costura', 'Há mudança que ainda não foi salva. Se atualizar agora, ela se perde.',
+    var falta = window.__sessao.pendencias();
+    if (st.tela !== 'falta salvar' && falta.length) {
+      desenhar('falta salvar', 'Falta salvar: ' + falta.join(', '), 'Há mudança que ainda não foi salva. Se atualizar agora, ela se perde.',
                [botao('Voltar', true, inicio), botao('Atualizar mesmo assim', false, atualizar)]);
       return;
     }
@@ -18210,6 +18599,7 @@ function moldeResumoPrint() {
     var t = st.tentativa;
     guardar({ de: st.minha, para: st.noAr, vezes: t && t.para === st.noAr ? t.vezes : 0, quando: Date.now(), pendente: true });
     setTimeout(function () { if (st.tela === 'indo') { st.ficou = true; inicio(); } }, FICOU_MS);
+    window.__sessao.liberarSaida();      // o que faltava salvar ja foi perguntado aqui: o navegador nao pergunta de novo
     if (!st.ficou) { location.reload(); return; }
     // No Firefox, depois que a pessoa responde "ficar na pagina" uma vez, o reload() nao faz mais nada. Entao baixa a
     // versao nova para o navegador guardar e abre o mesmo endereco.
@@ -18233,7 +18623,7 @@ function moldeResumoPrint() {
     window.addEventListener('focus', voltou);
     window.addEventListener('online', voltou);
   }
-  window.__versao = { versao: '1.0', estado: st, lerData: lerData, decidir: decidir, conferir: conferir, avaliar: avaliar };
+  window.__versao = { versao: '1.1', estado: st, lerData: lerData, decidir: decidir, conferir: conferir, avaliar: avaliar };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
 })();

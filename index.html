@@ -2070,6 +2070,86 @@ tr.pc-var td:first-child { padding-left:34px; }
   .rj-item .rj-marca { flex:1 1 100%; }
   .rj-rodape { padding-bottom:max(12px, env(safe-area-inset-bottom)); }
 }
+
+/* foto das bolsas (1.3) */
+.ft-mini { flex:0 0 auto; display:block; width:52px; height:52px; padding:0; overflow:hidden; border:1px solid var(--t-borda, #e2e8f0);
+  border-radius:10px; background:var(--t-suave, #f1f5f9); cursor:pointer; }
+.ft-mini img { display:block; width:100%; height:100%; object-fit:cover; }
+.ft-mini img:not([src]) { visibility:hidden; }
+.ft-mini:focus-visible, .ft-x:focus-visible, .btn-clip[data-ft]:focus-visible, .ft-corpo input:focus-visible { outline:3px solid var(--isis-rosa, #E5007D); outline-offset:2px; }
+.ft-nome { display:flex; align-items:center; gap:12px; }
+.ft-nome .pc-fam-btn { display:block; line-height:1.35; }
+.ft-nome .pc-fam-btn b { margin-right:6px; }
+.ft-nome .pc-seta, .ft-nome .pc-var-n { display:inline-block; }
+.prod-card.ft-tem { display:grid; grid-template-columns:76px minmax(0, 1fr); column-gap:12px; }
+.prod-card.ft-tem > .ft-mini { width:76px; height:76px; grid-row:1 / span 4; }
+.prod-card.ft-tem > .clip-wrap, .prod-card.ft-tem > .pc-preco-ed { grid-column:1 / -1; }
+.prod-card.ft-tem > .pc-preco-ed { margin-top:10px; }
+.prod-card.ft-tem > .pc-data { margin:-6px 0 8px; }
+.pc-fam-card.ft-tem { align-items:center; padding-left:14px; }
+.pc-fam-card.ft-tem > .ft-mini { grid-row:1; }
+.pc-fam-card.ft-tem .pc-fam-btn { padding-left:0; }
+.ft-bts { flex-wrap:wrap; }
+.ft-par { display:flex; gap:5px; }           /* a lixeira sempre ao lado de "Trocar foto": sozinha pareceria apagar a bolsa */
+.prod-card .ft-par { flex:1 1 53px; gap:7px; }
+.prod-card .btn-clip.ft-so { flex:0 0 46px; }
+.ft-bts .btn-clip[disabled] { opacity:.55; cursor:default; }
+.ft-perg { flex:1 0 100%; font-size:.8rem; font-weight:700; color:var(--t-texto-2, #334155); }
+.btn-clip.ft-sim { border:1px solid #fca5a5; background:#fef2f2; color:#b91c1c; }
+
+/* a foto grande */
+.ft-ver { position:fixed; inset:0; z-index:1250; display:flex; align-items:center; justify-content:center; padding:16px; background:#0f1a33; }
+.ft-ver[hidden], .ft-ver [hidden], .ft-ov [hidden] { display:none !important; }
+.ft-ver-meio { display:flex; flex-direction:column; align-items:center; gap:14px; max-width:100%; max-height:100%; }
+#ft-ver-img { width:min(92vw, 1100px, calc(70vh * var(--ft-forma, 1))); height:auto; aspect-ratio:var(--ft-forma, 1); border-radius:14px; background:#fff; }
+.ft-ver-txt { display:flex; flex-direction:column; gap:4px; width:100%; max-width:560px; color:#fff; font-size:.88rem; line-height:1.4; }
+.ft-ver-txt b { font-size:1.02rem; }
+.ft-ver-txt span { color:#c9d6ea; }
+.ft-ver-txt p { margin:6px 0 0; }
+.ft-aviso { padding:10px 13px; border-radius:10px; background:#fff4d6; color:#6b4a00; font-weight:600; }
+.ft-x { position:absolute; top:14px; right:14px; z-index:1; width:44px; height:44px; border:0; border-radius:50%; background:#fff; color:var(--isis-azul, #1A3580);
+  font-size:1.5rem; line-height:1; cursor:pointer; }
+
+/* por ou trocar a foto */
+.ft-modal h3 { outline:none; text-wrap:balance; }
+.ft-modal .pc-x { flex:0 0 auto; }
+.ft-corpo { display:flex; flex-direction:column; gap:12px; padding:6px 18px 18px; }
+.ft-previa { display:grid; grid-template-columns:120px 1fr; gap:14px; align-items:center; }
+.ft-previa img { width:120px; height:120px; object-fit:contain; border:1px solid var(--t-borda, #e2e8f0); border-radius:12px; background:var(--t-suave, #f1f5f9); }
+.ft-previa img:not([src]) { visibility:hidden; }
+.ft-previa p, .ft-dica { margin:0; font-size:.84rem; line-height:1.45; color:var(--t-suave-texto, #64748b); }
+.ft-escolher { display:flex; gap:8px; }
+.ft-escolher .pc-btn { flex:1 1 0; min-height:46px; }
+.ft-dica { margin-top:-4px; font-size:.78rem; }
+.ft-marca { display:grid; grid-template-columns:1fr 1fr; gap:8px; min-width:0; margin:0; padding:0; border:0; }
+.ft-marca legend { margin-bottom:8px; padding:0; font-size:.92rem; font-weight:700; color:var(--t-texto, #0f172a); }
+.ft-marca label { display:flex; align-items:center; justify-content:center; gap:8px; min-height:46px; border:1px solid #cbd5e1; border-radius:10px;
+  font-size:.9rem; font-weight:600; color:var(--t-texto, #0f172a); cursor:pointer; }
+.ft-marca label:has(input:checked) { border-color:var(--isis-azul, #1A3580); background:#e8eefa; color:var(--isis-azul, #1A3580); }
+.ft-corpo input[type="radio"], .ft-corpo input[type="checkbox"] { flex:0 0 auto; width:20px; height:20px; margin:0; accent-color:var(--isis-azul, #1A3580); }
+.ft-outras { display:flex; align-items:flex-start; gap:10px; font-size:.88rem; line-height:1.4; color:var(--t-texto, #0f172a); cursor:pointer; }
+.ft-outras small { display:block; font-size:.78rem; color:var(--t-suave-texto, #64748b); }
+.ft-corpo .pc-form-erro { margin-top:0; }
+.ft-corpo .pc-form-acoes { margin-top:0; }
+/* a tabela nao pode ir mais para o lado do que ia sem as fotos (com margem ligada ela ja ocupa a largura toda): o espaco da foto, 64 px, sai de entre as colunas */
+@media (min-width:1024px) {
+  .table-wrap:has(.ft-mini) :is(th, td):not(:first-child) { padding-left:7px; }
+  .table-wrap:has(.ft-mini) :is(th, td):not(:last-child) { padding-right:7px; }
+}
+@media (min-width:651px) and (max-width:1023px) {      /* tablet e celular deitado: a foto em cima do nome */
+  .ft-nome { flex-direction:column; align-items:flex-start; gap:6px; }
+  .table-wrap:has(.ft-mini, .ft-bts) :is(th, td) { padding-left:7px; padding-right:7px; }
+}
+@media (max-height:500px) {            /* celular deitado: o nome e o aviso ao lado da foto grande */
+  .ft-ver-meio { flex-direction:row; gap:18px; }
+  #ft-ver-img { width:min(58vw, calc(88vh * var(--ft-forma, 1))); }
+  .ft-ver-txt { flex:0 1 250px; width:auto; }
+}
+@media (max-width:650px) {
+  .ft-ov { align-items:flex-end; padding:0; }
+  .ft-modal { max-width:none; border-radius:18px 18px 0 0; }
+  .ft-corpo { padding-bottom:max(18px, env(safe-area-inset-bottom)); }
+}
 </style>
 <style id="atualiza-isis-css">
 /* ===== Atualiza 1.0 (bloco novo, 24/11/2026): "Atualizado as HH:MM" em Precos e em Costura ===== */
@@ -7216,7 +7296,7 @@ function moldeResumoPrint() {
   }
   function precosSemSalvar() {
     var p = window.__precos.estado;
-    return Object.keys(p.sujos).length > 0 || !!(p.form && p.form === st.produtoMexido) || !!(p.reajuste && p.reajuste.mexeu);
+    return Object.keys(p.sujos).length > 0 || !!(p.form && p.form === st.produtoMexido) || !!(p.reajuste && p.reajuste.mexeu) || !!(p.foto && p.foto.mexeu);
   }
   function comRascunho(e) { return e.sujo || e.rascunho; }      // rascunho: guardado enquanto o Portal pede o codigo do celular
   var PARTES = [
@@ -17467,6 +17547,8 @@ function moldeResumoPrint() {
       das tabelas que existem no banco.
    1.2 (24/12/2026): "Reajustar precos" (so o Vini): uma porcentagem para todas as bolsas marcadas, com antes e depois e
       "Desfazer tudo". O ano no nome da tabela e so de onde a bolsa veio: muda o preco das mesmas bolsas. Precisa do SQL 18.
+   1.3 (27/12/2026): foto das bolsas. Pequena ao lado do nome, grande ao tocar; quem edita precos poe, troca e remove. A foto
+      so existe nesta aba: nao vai para orcamento, pedido, PDF nem mensagem copiada (regra do Vini). Precisa do SQL 20.
    A janela de produto nao usa a etiqueta de formulario do HTML, de proposito (nenhum envio de formulario acontece).
    Para desligar, basta retirar os blocos marcados "precos-isis". */
 (function () {
@@ -17483,7 +17565,8 @@ function moldeResumoPrint() {
   var FICHAS = Object.create(null);
   var st = { editando: false, limite: POR_VEZ, abertos: {}, sujos: {}, salvando: {}, estados: {}, conferir: {},
              grupos: [], regAberto: false, registro: null, regErro: '', semRegistro: false, ligado: false, timer: null,
-             form: null, dono: null, toast: null, reajuste: null, regReajustes: [] };
+             form: null, dono: null, toast: null, reajuste: null, regReajustes: [],
+             fotos: ftVazio(), foto: null, vendo: null, fotoNova: '', fotoTirando: '', fotoVolta: null };
   var mq = window.matchMedia ? window.matchMedia('(max-width: 650px)') : { matches: false };
 
   // ---------------------------------------------------------------- utilidades
@@ -17656,20 +17739,21 @@ function moldeResumoPrint() {
   }
   function acoes(p, nome) {
     if (st.editando) {
-      return '\x3cdiv class="clip-wrap">\x3cbutton type="button" class="btn-clip msg" data-dados="' + esc(p.id) +
-        '" title="Corrigir nome, tabela, material ou medidas">' + ic('pencil', true) + 'Dados\x3c/button>\x3c/div>';
+      return '\x3cdiv class="clip-wrap ft-bts" data-ft-caixa="' + esc(p.id) + '">' + (st.fotoTirando === String(p.id) ? ftPergunta(p)
+        : '\x3cbutton type="button" class="btn-clip msg" data-dados="' + esc(p.id) +
+        '" title="Corrigir nome, tabela, material ou medidas">' + ic('pencil', true) + 'Dados\x3c/button>' + ftBotoes(p)) + '\x3c/div>';
     }
     var venda = precoVenda(p), valor = venda || ('R$ ' + (p.preco == null ? '' : p.preco));
     var msg = 'Segue valor da ' + nome + (p.medidas ? ' (' + p.medidas + ')' : '') + ' ' + valor;
     return '\x3cdiv class="clip-wrap">\x3cbutton type="button" class="btn-clip msg" data-copiar="' + esc(msg) +
       '" title="Copiar mensagem completa">' + ic('message-square-text', true) + 'Mensagem\x3c/button>' +
       '\x3cbutton type="button" class="btn-clip val" data-copiar="' + esc(valor) + '" title="Copiar só o valor">' +
-      ic('circle-dollar-sign', true) + 'Valor\x3c/button>\x3c/div>';
+      ic('circle-dollar-sign', true) + 'Valor\x3c/button>' + (st.fotoNova === String(p.id) && podeEditar() ? ftBotoes(p) : '') + '\x3c/div>';
   }
   function linha(p, nome, termos, grupo) {
     var et = etiqueta(p.tabela), venda = precoVenda(p);
     return '\x3ctr' + (grupo == null ? '' : ' class="pc-var" data-de="' + grupo.i + '"' + (grupo.aberto ? '' : ' hidden')) + '>' +
-      '\x3ctd>' + realce(nome, termos) + '\x3c/td>' +
+      '\x3ctd>' + ftAoLado(p, realce(nome, termos)) + '\x3c/td>' +
       '\x3ctd>\x3cspan class="badge ' + et[0] + '">' + esc(et[1]) + '\x3c/span>\x3c/td>' +
       '\x3ctd>\x3cspan class="b-mat">' + esc(p.material || '—') + '\x3c/span>\x3c/td>' +
       '\x3ctd>' + (p.medidas ? '\x3cspan class="b-med">' + esc(p.medidas) + '\x3c/span>' : '\x3cspan class="pc-dica">—\x3c/span>') + '\x3c/td>' +
@@ -17683,8 +17767,9 @@ function moldeResumoPrint() {
       : (margemAtiva > 0 ? '\x3cspan class="preco-label">custo\x3c/span>\x3cspan class="preco-custo">R$ ' + esc(p.preco) + '\x3c/span>' +
           '\x3cspan class="preco-venda">' + esc(venda || '-') + '\x3c/span>\x3cspan class="preco-label">+' + esc(margemAtiva) + '%\x3c/span>'
         : '\x3cspan class="preco-custo">R$ ' + esc(p.preco) + '\x3c/span>');
-    return '\x3cdiv class="prod-card' + (grupo == null ? '' : ' pc-var-card') + '"' +
-      (grupo == null ? '' : ' data-de="' + grupo.i + '"' + (grupo.aberto ? '' : ' hidden')) + '>' +
+    var mini = ftMini(p);
+    return '\x3cdiv class="prod-card' + (grupo == null ? '' : ' pc-var-card') + (mini ? ' ft-tem' : '') + '"' +
+      (grupo == null ? '' : ' data-de="' + grupo.i + '"' + (grupo.aberto ? '' : ' hidden')) + '>' + mini +
       '\x3cdiv class="prod-card-nome">' + realce(nome, termos) + '\x3c/div>' +
       '\x3cdiv class="prod-card-badges">\x3cspan class="badge ' + et[0] + '">' + esc(et[1]) + '\x3c/span>' +
       (p.material ? '\x3cspan class="b-mat">' + esc(p.material) + '\x3c/span>' : '') +
@@ -17701,16 +17786,17 @@ function moldeResumoPrint() {
   function cabecaGrupo(e, termos, g, emCartao) {
     var et = etiqueta(e.tabela), n = e.itens.length + ' variações';
     var seta = '\x3cspan class="pc-seta" aria-hidden="true">' + (g.aberto ? '▾' : '▸') + '\x3c/span>';
+    var comFoto = ftComFoto(e.itens), mini = comFoto ? ftMini(comFoto) : '';
     if (emCartao) {
-      return '\x3cdiv class="prod-card pc-fam-card">\x3cbutton type="button" class="pc-fam-btn" data-abrir="' + g.i +
+      return '\x3cdiv class="prod-card pc-fam-card' + (mini ? ' ft-tem' : '') + '">' + mini + '\x3cbutton type="button" class="pc-fam-btn" data-abrir="' + g.i +
         '" aria-expanded="' + (g.aberto ? 'true' : 'false') + '">\x3cspan class="prod-card-nome">' + seta + ' ' + realce(e.nome, termos) +
         '\x3c/span>\x3cspan class="prod-card-badges">\x3cspan class="badge ' + et[0] + '">' + esc(et[1]) + '\x3c/span>\x3cspan class="b-mat">' + n +
         '\x3c/span>\x3c/span>\x3cspan class="prod-card-preco">\x3cspan class="preco-custo pc-apartir">' + esc(menorPreco(e.itens)) +
         '\x3c/span>\x3c/span>\x3c/button>\x3c/div>';
     }
-    return '\x3ctr class="pc-fam" data-grupo="' + g.i + '">\x3ctd>\x3cbutton type="button" class="pc-fam-btn" data-abrir="' + g.i +
+    return '\x3ctr class="pc-fam" data-grupo="' + g.i + '">\x3ctd>' + ftAoLado(comFoto, '\x3cbutton type="button" class="pc-fam-btn" data-abrir="' + g.i +
       '" aria-expanded="' + (g.aberto ? 'true' : 'false') + '">' + seta + '\x3cb>' + realce(e.nome, termos) + '\x3c/b>\x3cspan class="pc-var-n">' + n +
-      '\x3c/span>\x3c/button>\x3c/td>\x3ctd>\x3cspan class="badge ' + et[0] + '">' + esc(et[1]) + '\x3c/span>\x3c/td>\x3ctd>\x3cspan class="pc-dica">—\x3c/span>\x3c/td>' +
+      '\x3c/span>\x3c/button>') + '\x3c/td>\x3ctd>\x3cspan class="badge ' + et[0] + '">' + esc(et[1]) + '\x3c/span>\x3c/td>\x3ctd>\x3cspan class="pc-dica">—\x3c/span>\x3c/td>' +
       '\x3ctd>\x3cspan class="pc-dica">—\x3c/span>\x3c/td>\x3ctd class="preco-custo pc-apartir">' + esc(menorPreco(e.itens)) + '\x3c/td>' +
       (margemAtiva > 0 ? '\x3ctd>\x3c/td>' : '') + '\x3ctd>\x3cspan class="pc-dica">toque para ver\x3c/span>\x3c/td>\x3c/tr>';
   }
@@ -17746,16 +17832,19 @@ function moldeResumoPrint() {
       st.dono = quem; st.editando = false; st.sujos = {}; st.estados = {}; st.conferir = {}; st.abertos = {};
       st.registro = null; st.regAberto = false; st.semRegistro = false; st.regReajustes = [];
       fecharReajuste(true);
+      ftEsquecer();
       aviso('');
     }
     barra();
+    if (ftFaltaLer()) lerFotos();
     sincronizarFiltros();
     desenharRegistro();
     var r = procurar();
     if (r.vazio) {
       info.innerHTML = 'Total de \x3cspan>' + r.total + '\x3c/span> produtos disponíveis — digite para buscar';
       resultado.innerHTML = typeof estadoBuscaVazio === 'function' ? estadoBuscaVazio() : '';
-      if (st.editando && !pendentes().length) aviso('Editando: busque o produto, mude o preço e aperte Enter (ou toque no visto verde).');
+      if (st.editando && !pendentes().length) aviso('Editando: busque o produto, mude o preço e aperte Enter (ou toque no visto verde).' +
+        (st.fotos.tem ? ' Para pôr a foto, toque em + Foto.' : ''));
       return;
     }
     if (st.editando && !pendentes().length) aviso('');
@@ -17784,8 +17873,9 @@ function moldeResumoPrint() {
     } else {
       resultado.innerHTML = '\x3cdiv class="table-wrap pc-lista">\x3ctable>\x3cthead>\x3ctr>\x3cth>Produto\x3c/th>\x3cth>Tabela\x3c/th>\x3cth>Material\x3c/th>' +
         '\x3cth>Medidas\x3c/th>\x3cth>Preço Custo\x3c/th>' + (margemAtiva > 0 ? '\x3cth>Preço Venda (+' + esc(margemAtiva) + '%)\x3c/th>' : '') +
-        '\x3cth>' + (st.editando ? 'Dados' : 'Copiar') + '\x3c/th>\x3c/tr>\x3c/thead>\x3ctbody>' + h.join('') + '\x3c/tbody>\x3c/table>\x3c/div>' + mais;
+        '\x3cth>' + (!st.editando ? 'Copiar' : st.fotos.tem ? 'Dados e foto' : 'Dados') + '\x3c/th>\x3c/tr>\x3c/thead>\x3ctbody>' + h.join('') + '\x3c/tbody>\x3c/table>\x3c/div>' + mais;
     }
+    ftMostrar();
   }
 
   function botaoFiltro(classe, atributo, valor, funcao, texto) {
@@ -17915,7 +18005,7 @@ function moldeResumoPrint() {
       render();
       return;
     }
-    st.editando = false; st.estados = {}; st.conferir = {};
+    st.editando = false; st.estados = {}; st.conferir = {}; st.fotoTirando = ''; st.fotoVolta = null;
     aviso('');
     render();
   }
@@ -18037,6 +18127,7 @@ function moldeResumoPrint() {
         var campo = $('busca');
         if (campo) campo.value = v.nome;
         st.limite = POR_VEZ;
+        st.fotoNova = String(novo.id);           // o botao da foto ja aparece nela
         render();
         avisar('✓ ' + v.nome + ' entrou');
       } else {
@@ -18503,6 +18594,450 @@ function moldeResumoPrint() {
     else if (!ev.shiftKey && k === f.length - 1) { ev.preventDefault(); f[0].focus(); }
   }
 
+  // ---------------------------------------------------------------- foto das bolsas (1.3, 27/12/2026)
+  // Foto pequena ao lado do nome; tocar abre grande. Quem edita precos poe, troca e remove, com "Editar precos" ligado.
+  // Regra do Vini: a foto so existe nesta aba. Nao vai para orcamento, pedido, PDF nem mensagem copiada, porque pode ter a marca
+  // de outro cliente. Bolsa sem foto fica como sempre foi. Sem o SQL 20 no banco, nada disto aparece.
+  // O arquivo fica na pasta fechada FT_PASTA (Storage), em dois tamanhos feitos aqui no aparelho; regravar a imagem tambem tira a
+  // localizacao que o celular guarda dentro dela. st.fotos: o que foi lido; st.foto: a janela de por a foto; st.vendo: a foto grande.
+  var FT_PASTA = 'produtos-fotos';
+  var FT_LINK_S = 3600;                 // cada link assinado vale 1 hora...
+  var FT_LINK_MS = 50 * 60000;          // ...e a tela pede outro antes disso
+  var FT_LOTE = 200;                    // quantos links pede de uma vez
+  var FT_MB = 15;                       // maior arquivo aceito, antes de reduzir
+  var FT_GRANDE = [1600, 350 * 1024], FT_PEQUENA = [240, 25 * 1024];      // [lado maior, tamanho do arquivo]
+  var FT_PRAZO_MS = 60000;              // internet lenta: depois disso avisa, com a foto ainda na janela
+  var FT_DE_NOVO_MS = 30000;            // leitura que falhou: espera isso para tentar outra vez
+  function ftVazio() { return { tem: false, em: 0, vez: 0, de: {}, links: {}, pedindo: {} }; }
+
+  // ------------------------------ ler
+  function ftDe(id) { return st.fotos.de[id] || null; }                 // a foto que vale nesta bolsa: { id, produto_id, arquivo, marca_cliente }
+  function ftRetrato(de) { return Object.keys(de).sort().map(function (k) { return de[k].id; }).join(); }
+  function ftFaltaLer() { return !st.fotos.tem && lista().length > 0 && Date.now() - st.fotos.em > FT_DE_NOVO_MS; }
+  async function lerFotos() {
+    var ft = st.fotos, vez = ft.vez, de = {}, l;
+    ft.em = Date.now();
+    try {
+      l = await lerEmPaginas(function () {
+        return _supa.from('produtos_fotos').select('id,produto_id,arquivo,marca_cliente').eq('ativa', true).order('id');
+      });
+    } catch (e) {                       // sem conexao: ficam as fotos que estavam. Sem o SQL 20: nao pergunta de novo a cada busca
+      if (rjSemBanco(e)) ft.em = Infinity;
+      return;
+    }
+    if (st.fotos !== ft || ft.vez !== vez) return;        // trocou o login, ou mexeram numa foto aqui, enquanto lia
+    l.forEach(function (f) { de[f.produto_id] = f; });
+    var mudou = ftRetrato(de) !== ftRetrato(ft.de) || (!ft.tem && st.editando);
+    ft.tem = true; ft.de = de;
+    if (mudou && !(document.activeElement && document.activeElement.classList.contains('pc-in'))) render();
+  }
+  function ftEsquecer() {               // saiu ou trocou o login
+    ftFechar(true);
+    ftFecharVista();
+    st.fotos = ftVazio();
+    st.fotoNova = ''; st.fotoTirando = ''; st.fotoVolta = null;
+  }
+
+  // ------------------------------ links assinados
+  function ftCaminho(f, qual) { return f.arquivo + '/' + qual + '.jpg'; }
+  function ftLink(caminho) { var l = st.fotos.links[caminho]; return l && l.ate > Date.now() ? l.url : ''; }
+  async function ftPedirLinks(ft, caminhos) {
+    try {
+      var r = await _supa.storage.from(FT_PASTA).createSignedUrls(caminhos, FT_LINK_S);
+      (r.data || []).forEach(function (x) { if (x.signedUrl) ft.links[x.path] = { url: x.signedUrl, ate: Date.now() + FT_LINK_MS }; });
+    } catch (e) { /* sem conexao: fica o quadrinho; a proxima busca pede de novo */ }
+  }
+  function ftSemLink() { return Array.from(document.querySelectorAll('#resultado img[data-ft-arq]:not([src])')); }
+  async function ftMostrar() {          // as fotos pequenas que estao na tela e ainda nao abriram
+    var ft = st.fotos, faltam = [];
+    ftSemLink().forEach(function (i) {
+      var c = i.getAttribute('data-ft-arq');
+      if (!ft.pedindo[c]) { ft.pedindo[c] = true; faltam.push(c); }
+    });
+    while (faltam.length) {
+      var parte = faltam.splice(0, FT_LOTE);
+      await ftPedirLinks(ft, parte);
+      parte.forEach(function (c) { delete ft.pedindo[c]; });
+      if (st.fotos !== ft) return;
+      ftSemLink().forEach(function (i) { var l = ftLink(i.getAttribute('data-ft-arq')); if (l) i.src = l; });
+    }
+  }
+  function ftNaoAbriu(i) {              // link vencido ou falha no caminho: pede outro, uma vez so
+    delete st.fotos.links[i.getAttribute('data-ft-arq')];
+    i.removeAttribute('src');
+    if (i.hasAttribute('data-ft-vez')) return;
+    i.setAttribute('data-ft-vez', '1');
+    ftMostrar();
+  }
+
+  // ------------------------------ na lista
+  function ftMini(p) {                  // a foto pequena, ou nada
+    var f = ftDe(p.id);
+    if (!f) return '';
+    var c = ftCaminho(f, 'pequena'), l = ftLink(c);
+    return '\x3cbutton type="button" class="ft-mini" data-foto="' + esc(p.id) + '" aria-label="Ver a foto de ' + esc(nomeDe(p)) + '">' +
+      '\x3cimg alt="" loading="lazy" decoding="async" data-ft-arq="' + esc(c) + '"' + (l ? ' src="' + esc(l) + '"' : '') + '>\x3c/button>';
+  }
+  function ftComFoto(itens) { return itens.filter(function (p) { return ftDe(p.id); })[0]; }      // a familia mostra a da primeira variacao que tem
+  function ftAoLado(p, html) {          // na tabela do computador: foto e nome lado a lado; sem foto, so o nome, como sempre
+    var mini = p ? ftMini(p) : '';
+    return mini ? '\x3cdiv class="ft-nome">' + mini + '\x3cdiv>' + html + '\x3c/div>\x3c/div>' : html;
+  }
+  function ftBotao(acao, id, icone, texto, classe, dica) {       // sem texto: so o desenho, com a dica para quem para o mouse e para o leitor de tela
+    return '\x3cbutton type="button" class="btn-clip ' + (classe || 'val') + '"' + (dica ? ' title="' + dica + '" aria-label="' + dica + '"' : '') +
+      ' data-ft="' + acao + '" data-ft-id="' + esc(id) + '">' + (icone ? ic(icone, !!texto) : '') + texto + '\x3c/button>';
+  }
+  function ftBotoes(p) {                // os botoes da foto ao lado de "Dados"
+    if (!st.fotos.tem) return '';
+    var id = String(p.id), f = ftDe(id);
+    if (!f) return ftBotao('por', id, 'plus', 'Foto') + (st.fotoVolta && st.fotoVolta.id === id ? ftBotao('volta', id, 'undo-2', 'Desfazer') : '');
+    return '\x3cspan class="ft-par">' + ftBotao('por', id, 'refresh-cw', 'Trocar foto') + ftBotao('tirar', id, 'trash-2', '', 'val ft-so', 'Remover a foto') + '\x3c/span>';
+  }
+  function ftPergunta(p) {              // "Remover" tocado: confirma no mesmo lugar
+    var id = String(p.id), n = ftIguais(p).length;
+    return '\x3cspan class="ft-perg">Remover a foto?\x3c/span>' + (n > 1 ? ftBotao('so', id, '', 'Só desta', 'ft-sim') + ftBotao('todas', id, '', 'Das ' + n + ' que usam', 'ft-sim')
+      : ftBotao('so', id, '', 'Remover', 'ft-sim')) + ftBotao('nao', id, '', 'Voltar');
+  }
+  function ftIguais(p) {                // esta bolsa (sempre na frente) e as variacoes que usam a mesma foto
+    var k = chaveFam(p), f = ftDe(p.id);
+    return [p].concat(!k || !f ? [] : lista().filter(function (x) {
+      var y = String(x.id) !== String(p.id) && chaveFam(x) === k && ftDe(x.id);
+      return !!y && y.arquivo === f.arquivo;
+    }));
+  }
+  function ftSemFoto(p) {
+    var k = chaveFam(p);
+    return k ? lista().filter(function (x) { return String(x.id) !== String(p.id) && chaveFam(x) === k && !ftDe(x.id); }) : [];
+  }
+  function ftEstado(id, texto, tipo) {  // o recado da foto nao pode esconder um preco digitado e ainda nao salvo
+    var sujo = Object.prototype.hasOwnProperty.call(st.sujos, String(id));
+    estado(id, sujo ? texto + ' · preço não salvo' : texto, sujo ? 'aviso' : tipo);
+  }
+  function ftFocar(id) {                // o foco volta para a bolsa: no botao da foto ou, sem botao, na propria foto
+    var x = '="' + String(id).replace(/"/g, '') + '"]', b = document.querySelector('#resultado [data-ft-id' + x) || document.querySelector('#resultado [data-foto' + x);
+    if (b) b.focus();
+  }
+  function ftRefazer(id) {              // redesenha so os botoes desta bolsa
+    if (!st.editando) return;
+    var p = porId(id), caixa = document.querySelector('#resultado [data-ft-caixa="' + String(id).replace(/"/g, '') + '"]');
+    if (p && caixa) caixa.outerHTML = acoes(p, nomeDe(p));
+    ftFocar(id);
+  }
+
+  // ------------------------------ ver grande
+  async function ftVer(id, gatilho) {
+    var p = porId(id), f = ftDe(id);
+    if (!p || !f) return;
+    var v = st.vendo = { id: String(id), volta: gatilho }, img = $('ft-ver-img'), recado = $('ft-ver-recado');
+    $('ft-ver-nome').textContent = nomeDe(p);
+    $('ft-ver-det').textContent = [p.material, p.medidas].filter(Boolean).join(' · ');
+    $('ft-ver-marca').hidden = !f.marca_cliente;
+    recado.textContent = 'Abrindo a foto…';
+    img.alt = 'Foto de ' + nomeDe(p);
+    img.removeAttribute('src');
+    img.hidden = true;
+    var pequena = ftLink(ftCaminho(f, 'pequena')), c = ftCaminho(f, 'grande');
+    if (pequena) img.src = pequena;     // a pequena segura o lugar enquanto a grande vem
+    $('ft-ver').hidden = false;
+    $('ft-ver-x').focus();
+    if (window.CloseWatcher) {          // Android: o "voltar" do celular fecha a foto, em vez de sair do painel
+      v.vigia = new window.CloseWatcher();
+      v.vigia.onclose = function () { if (st.vendo === v) ftFecharVista(); };
+    }
+    if (!ftLink(c)) await ftPedirLinks(st.fotos, [c]);
+    if (st.vendo !== v) return;
+    var g = new Image(), url = ftLink(c);
+    g.onload = function () { if (st.vendo === v) { img.src = url; recado.textContent = ''; } };
+    g.onerror = function () {
+      delete st.fotos.links[c];
+      if (st.vendo === v) recado.textContent = 'Não deu para abrir a foto grande agora. Confira a internet e abra de novo.';
+    };
+    if (url) g.src = url; else g.onerror();
+  }
+  function ftFecharVista() {
+    var v = st.vendo;
+    if (!v) return;
+    st.vendo = null;
+    if (v.vigia) v.vigia.destroy();
+    $('ft-ver').hidden = true;
+    $('ft-ver-img').removeAttribute('src');
+    if (v.volta && document.body.contains(v.volta)) v.volta.focus();
+    else ftFocar(v.id);
+  }
+
+  // ------------------------------ a janela de por ou trocar
+  function ftNoCelular() { return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); }
+  function ftAbrir(p, gatilho) {
+    if (!podeEditar() || !st.fotos.tem || st.foto) return;
+    var f = ftDe(p.id);
+    st.foto = { p: p, volta: gatilho, antes: f, nova: null, arquivo: f ? f.arquivo : '', marca: f ? f.marca_cliente : null, todas: true, lendo: false, salvando: false, subiu: {}, mexeu: false };
+    $('ft-titulo').textContent = 'Foto de ' + nomeDe(p);
+    $('ft-img').removeAttribute('src');
+    ftErro('');
+    ftDesenhar();
+    $('ft-ov').hidden = false;
+    $('ft-titulo').focus();
+    if (f) ftVerAtual(st.foto, f);
+    else if (!ftNoCelular()) $('ft-in').click();          // no computador a escolha do arquivo ja abre
+  }
+  async function ftVerAtual(j, f) {     // a foto de hoje, dentro da janela
+    var c = ftCaminho(f, 'grande');
+    if (!ftLink(c)) await ftPedirLinks(st.fotos, [c]);
+    if (st.foto === j && !j.nova && ftLink(c)) $('ft-img').src = ftLink(c);
+  }
+  function ftFechar(semVoltar) {
+    var j = st.foto;
+    if (!j || (j.salvando && !semVoltar)) return;
+    st.foto = null;
+    if (j.nova) URL.revokeObjectURL(j.nova.url);
+    $('ft-ov').hidden = true;
+    $('ft-img').removeAttribute('src');
+    if (semVoltar) return;
+    if (j.volta && document.body.contains(j.volta)) j.volta.focus(); else ftFocar(j.p.id);
+  }
+  function ftErro(texto) { $('ft-erro').textContent = texto || ''; $('ft-erro').hidden = !texto; }
+  function ftNomes(l) {                 // "P, M, G e mais 2"
+    var n = l.slice(0, 6).map(function (x) { return x.nome || '?'; }), mais = l.length - n.length;
+    return n.join(', ') + (mais > 0 ? ' e mais ' + mais : '');
+  }
+  function ftOutras(j) {                // quem mais recebe a foto nova: variacao sem foto ou com a mesma que esta saindo
+    return j.nova ? ftSemFoto(j.p).concat(ftIguais(j.p).slice(1)) : [];
+  }
+  function ftDesenhar() {
+    var j = st.foto, ocupada = j.lendo || j.salvando, tem = !!(j.nova || j.antes), outras = ftOutras(j), n = outras.length;
+    var sem = ftSemFoto(j.p).length, qual = !sem ? ' com esta mesma foto' : sem === n ? ' sem foto' : ' (sem foto ou com esta mesma foto)';
+    j.mexeu = !!j.nova || (!!j.antes && j.marca !== j.antes.marca_cliente);
+    $('ft-previa').hidden = !tem;
+    if (j.nova && $('ft-img').getAttribute('src') !== j.nova.url) $('ft-img').src = j.nova.url;
+    $('ft-camera').hidden = !ftNoCelular();
+    $('ft-camera').disabled = $('ft-galeria').disabled = $('ft-fechar').disabled = $('ft-cancelar').disabled = ocupada;
+    $('ft-galeria').textContent = ftNoCelular() ? 'Escolher da galeria' : tem ? 'Escolher outra foto' : 'Escolher a foto';
+    $('ft-dica').textContent = j.lendo ? 'Preparando a foto…' : 'JPG ou PNG, até ' + FT_MB + ' MB.';
+    $('ft-marca').hidden = !tem;
+    $('ft-marca').disabled = ocupada;
+    $('ft-marca-nao').checked = j.marca === false;
+    $('ft-marca-sim').checked = j.marca === true;
+    $('ft-outras').hidden = !n;
+    $('ft-todas').checked = j.todas;
+    $('ft-todas').disabled = ocupada;
+    $('ft-outras-txt').textContent = 'Usar também ' + (n === 1 ? 'na outra variação' : 'nas outras ' + n + ' variações') + qual;
+    $('ft-outras-nomes').textContent = n ? ftNomes(outras) : '';
+    $('ft-salvar').hidden = !tem;
+    $('ft-salvar').disabled = ocupada || !j.mexeu;
+    $('ft-salvar').textContent = j.salvando ? 'Salvando…' : 'Salvar foto';
+  }
+
+  // ------------------------------ preparar o arquivo no aparelho
+  async function ftReduzir(de, largura, altura, limite) {
+    if (!largura || !altura) throw new Error('imagem sem tamanho');
+    for (var lado = limite[0]; ; lado = Math.round(lado * 0.8)) {
+      var k = Math.min(1, lado / Math.max(largura, altura)), tela = document.createElement('canvas'), g = tela.getContext('2d');
+      tela.width = Math.max(1, Math.round(largura * k));
+      tela.height = Math.max(1, Math.round(altura * k));
+      g.fillStyle = '#fff';             // PNG transparente fica com fundo branco
+      g.fillRect(0, 0, tela.width, tela.height);
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(de, 0, 0, tela.width, tela.height);
+      for (var q = 85; q >= 55; q -= 10) {
+        var blob = await new Promise(function (ok) { tela.toBlob(ok, 'image/jpeg', q / 100); });
+        if (!blob) throw new Error('o aparelho não gravou a imagem');
+        if (blob.size <= limite[1]) return { blob: blob, tela: tela };
+      }
+    }
+  }
+  async function ftPreparar(arq) {      // o navegador ja abre a foto em pe, pela marcacao que o celular poe nela
+    var url = URL.createObjectURL(arq), img = new Image();
+    try {
+      await new Promise(function (ok, nao) { img.onload = ok; img.onerror = nao; img.src = url; });
+      var g = await ftReduzir(img, img.naturalWidth, img.naturalHeight, FT_GRANDE);
+      var p = await ftReduzir(g.tela, g.tela.width, g.tela.height, FT_PEQUENA);
+      return { grande: g.blob, pequena: p.blob, url: URL.createObjectURL(g.blob) };
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function ftEscolheu(campo) {
+    var arq = campo.files && campo.files[0], j = st.foto, nova = null;
+    campo.value = '';                   // escolher o mesmo arquivo de novo tambem vale
+    if (!arq || !j || j.lendo || j.salvando) return;
+    ftErro('');
+    if (arq.size > FT_MB * 1048576) { ftErro('Esta foto tem ' + Math.ceil(arq.size / 1048576) + ' MB. O limite é ' + FT_MB + ' MB.'); return; }
+    j.lendo = true;
+    ftDesenhar();
+    try { nova = await ftPreparar(arq); } catch (e) { console.warn('foto:', e); }
+    if (st.foto !== j) { if (nova) URL.revokeObjectURL(nova.url); return; }
+    j.lendo = false;
+    if (nova) {
+      if (j.nova) URL.revokeObjectURL(j.nova.url);
+      j.nova = nova; j.arquivo = crypto.randomUUID(); j.subiu = {};
+      j.marca = null;                   // foto nova, pergunta de novo
+    } else ftErro('Não consegui abrir este arquivo como foto. Use uma foto em JPG ou PNG.');
+    ftDesenhar();
+  }
+
+  // ------------------------------ salvar
+  function ftPrazo(pedido) {
+    return Promise.race([pedido, new Promise(function (ok, nao) { setTimeout(function () { nao(new Error('demorou demais')); }, FT_PRAZO_MS); })]);
+  }
+  async function ftConfere(pedido) {    // devolve o que o banco respondeu, ou da erro
+    var r = await ftPrazo(pedido);
+    if (r.error) { if (!r.error.status && r.status) r.error.status = r.status; throw r.error; }
+    return r.data;
+  }
+  function ftTextoErro(e, comFoto) {
+    var numero = Number(e && (e.statusCode || e.status)) || 0;
+    if (rjSemBanco(e)) return 'O banco ainda não está preparado para as fotos (falta o SQL 20).';
+    if (!numero || numero >= 500 || [401, 408, 429].indexOf(numero) >= 0) return 'Sem conexão com o servidor agora. ' + (comFoto ? 'A foto continua aqui: toque em Salvar foto de novo.' : 'Tente de novo.');
+    if (numero === 403) return 'Este login não pode mudar as fotos.';
+    return 'Não salvou: ' + ((e && e.message) || e);
+  }
+  async function ftSubir(j) {
+    await Promise.all(['pequena', 'grande'].map(async function (qual) {
+      if (j.subiu[qual]) return;
+      var r = await ftPrazo(_supa.storage.from(FT_PASTA).upload(ftCaminho(j, qual), j.nova[qual], { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false }));
+      if (r.error && String(r.error.statusCode) !== '409') throw r.error;          // 409: ja tinha chegado na tentativa de antes
+      j.subiu[qual] = true;
+    }));
+  }
+  async function ftGravar(ids, arquivo, marca, antes) {        // devolve quantas bolsas usam a foto; 0 = ela mudou em outro lugar
+    var d = await ftConfere(_supa.rpc('precos_foto_por', { p_produtos: ids, p_arquivo: arquivo, p_marca: marca, p_antes: antes }));
+    if (!d.ok) { await lerFotos(); return 0; }
+    st.fotos.vez++;
+    d.fotos.forEach(function (f) { st.fotos.de[f.produto_id] = f; });
+    return d.fotos.length;
+  }
+  function ftEm(n) { return n > 1 ? ' em ' + n + ' variações' : ''; }
+  async function ftSalvar() {
+    var j = st.foto, id;
+    if (!j || j.salvando || j.lendo || !j.mexeu) return;
+    if (j.marca === null) { ftErro('Falta responder: aparece a marca de algum cliente?'); $('ft-marca-nao').focus(); return; }
+    id = j.p.id;
+    // so a resposta mudou: vale para todas que usam a mesma foto
+    var outras = !j.nova ? ftIguais(j.p).slice(1) : j.todas ? ftOutras(j) : [];
+    j.salvando = true;
+    ftErro('');
+    ftDesenhar();
+    try {
+      if (j.nova) await ftSubir(j);
+      var n = await ftGravar([id].concat(outras.map(function (x) { return x.id; })), j.arquivo, j.marca, j.antes ? j.antes.id : null);
+      if (st.foto !== j) return;        // saiu do painel no meio
+      j.salvando = false;
+      if (!n) {
+        var f = j.antes = ftDe(id);
+        if (!j.nova) {                  // so corrigia a resposta: a janela passa a mostrar a foto que vale agora
+          j.arquivo = f ? f.arquivo : '';
+          j.marca = f ? f.marca_cliente : null;
+          $('ft-img').removeAttribute('src');
+          if (f) ftVerAtual(j, f);
+        }
+        ftErro('A foto desta bolsa mudou em outro lugar. ' + (j.nova ? 'Toque em Salvar foto de novo para ficar com a sua.' : f ? 'Esta é a de agora: confira a resposta.' : 'Ela foi removida.'));
+        ftDesenhar();
+        return;
+      }
+      st.fotoVolta = null;
+      if (st.fotoNova === String(id)) st.fotoNova = '';
+      ftFechar(true);
+      render();
+      if (st.editando) ftEstado(id, '✓ foto salva' + ftEm(n), 'ok'); else avisar('✓ Foto salva' + ftEm(n));
+      ftFocar(id);
+    } catch (e) {
+      console.warn('foto:', e);
+      if (st.foto !== j) return;
+      j.salvando = false;
+      ftErro(ftTextoErro(e, !!j.nova));
+      ftDesenhar();
+    }
+  }
+  async function ftRemover(p, todas) {
+    var id = String(p.id), f = ftDe(id), quais = todas ? ftIguais(p) : [p];
+    if (!f) return;
+    st.fotoTirando = '';
+    ftEstado(id, 'Removendo a foto…', '');
+    try {
+      var d = await ftConfere(_supa.rpc('precos_foto_tirar', { p_fotos: quais.map(function (x) { return ftDe(x.id).id; }) }));
+      st.fotos.vez++;
+      quais.forEach(function (x) { delete st.fotos.de[x.id]; });
+      st.fotoVolta = d.removidas === quais.length ? { id: id, ids: quais.map(function (x) { return x.id; }), arquivo: f.arquivo, marca: f.marca_cliente } : null;
+      if (!st.fotoVolta) await lerFotos();                   // alguma ja tinha mudado em outro lugar: mostra como esta la
+      render();
+      ftEstado(id, d.removidas ? '✓ foto removida' + (d.removidas > 1 ? ' de ' + d.removidas + ' variações' : '') : 'Esta foto já tinha mudado em outro lugar.', d.removidas ? 'ok' : 'aviso');
+    } catch (e) {
+      console.warn('foto:', e);
+      ftEstado(id, ftTextoErro(e), 'erro');
+    }
+    ftRefazer(id);
+  }
+  async function ftDesfazer(p) {        // a foto removida volta para as mesmas bolsas
+    var id = String(p.id), v = st.fotoVolta;
+    if (!v || v.id !== id) return;
+    ftEstado(id, 'Voltando a foto…', '');
+    try {
+      var n = await ftGravar(v.ids, v.arquivo, v.marca, null);
+      st.fotoVolta = null;
+      render();
+      ftEstado(id, n ? '✓ a foto voltou' + ftEm(n) : 'Esta bolsa já ganhou outra foto em outro lugar.', n ? 'ok' : 'aviso');
+    } catch (e) {
+      console.warn('foto:', e);
+      ftEstado(id, ftTextoErro(e), 'erro');
+    }
+    ftRefazer(id);
+  }
+  function ftClique(b) {                // um botao da foto, na lista
+    var acao = b.getAttribute('data-ft'), id = b.getAttribute('data-ft-id'), p = porId(id);
+    if (!p || !podeEditar()) return;
+    if (acao === 'por') { ftAbrir(p, b); return; }
+    if (acao === 'tirar' || acao === 'nao') { st.fotoTirando = acao === 'tirar' ? id : ''; ftRefazer(id); return; }
+    b.closest('.clip-wrap').querySelectorAll('button').forEach(function (x) { x.disabled = true; });       // um toque so
+    if (acao === 'volta') ftDesfazer(p); else ftRemover(p, acao === 'todas');
+  }
+
+  // ------------------------------ montar as duas janelas (uma vez)
+  function ligarFotos() {
+    var ov = document.createElement('div'), ver = document.createElement('div');
+    ov.className = 'pc-ov ft-ov'; ov.id = 'ft-ov'; ov.hidden = true;
+    ov.innerHTML = '\x3cdiv class="pc-modal ft-modal" role="dialog" aria-modal="true" aria-labelledby="ft-titulo">\x3cdiv class="pc-modal-cab">\x3ch3 id="ft-titulo" tabindex="-1">\x3c/h3>' +
+      '\x3cbutton type="button" class="pc-x" id="ft-fechar" aria-label="Fechar">×\x3c/button>\x3c/div>\x3cdiv class="ft-corpo">' +
+      '\x3cdiv class="ft-previa" id="ft-previa">\x3cimg id="ft-img" alt="A foto escolhida">\x3cp>A foto aparece só aqui em Preços. Não vai para o orçamento.\x3c/p>\x3c/div>' +
+      '\x3cdiv class="ft-escolher">\x3cbutton type="button" class="pc-btn" id="ft-camera">Abrir a câmera\x3c/button>\x3cbutton type="button" class="pc-btn" id="ft-galeria">\x3c/button>\x3c/div>' +
+      '\x3cp class="ft-dica" id="ft-dica" role="status">\x3c/p>' +
+      '\x3cfieldset class="ft-marca" id="ft-marca">\x3clegend>Aparece a marca de algum cliente?\x3c/legend>' +
+      '\x3clabel>\x3cinput type="radio" name="ft-marca" id="ft-marca-nao">Não\x3c/label>\x3clabel>\x3cinput type="radio" name="ft-marca" id="ft-marca-sim">Sim\x3c/label>\x3c/fieldset>' +
+      '\x3clabel class="ft-outras" id="ft-outras">\x3cinput type="checkbox" id="ft-todas">\x3cspan>\x3cspan id="ft-outras-txt">\x3c/span>\x3csmall id="ft-outras-nomes">\x3c/small>\x3c/span>\x3c/label>' +
+      '\x3cdiv class="pc-form-erro" id="ft-erro" role="alert" hidden>\x3c/div>' +
+      '\x3cdiv class="pc-form-acoes">\x3cbutton type="button" class="pc-btn" id="ft-cancelar">Cancelar\x3c/button>\x3cbutton type="button" class="pc-btn pc-btn-pri" id="ft-salvar">\x3c/button>\x3c/div>' +
+      '\x3cinput type="file" id="ft-in-camera" accept="image/jpeg,image/png" capture="environment" hidden>\x3cinput type="file" id="ft-in" accept="image/jpeg,image/png" hidden>\x3c/div>\x3c/div>';
+    ver.className = 'ft-ver'; ver.id = 'ft-ver'; ver.hidden = true;
+    ver.setAttribute('role', 'dialog'); ver.setAttribute('aria-modal', 'true'); ver.setAttribute('aria-labelledby', 'ft-ver-nome');
+    ver.innerHTML = '\x3cbutton type="button" class="ft-x" id="ft-ver-x" aria-label="Fechar">×\x3c/button>\x3cdiv class="ft-ver-meio">\x3cimg id="ft-ver-img" alt="">' +
+      '\x3cdiv class="ft-ver-txt">\x3cb id="ft-ver-nome">\x3c/b>\x3cspan id="ft-ver-det">\x3c/span>\x3cp class="ft-aviso" id="ft-ver-marca" hidden>Tem a marca de um cliente: não mande para outro.\x3c/p>' +
+      '\x3cp id="ft-ver-recado" role="status">\x3c/p>\x3c/div>\x3c/div>';
+    document.body.append(ov, ver);
+
+    $('ft-fechar').addEventListener('click', function () { ftFechar(); });
+    $('ft-cancelar').addEventListener('click', function () { ftFechar(); });
+    $('ft-camera').addEventListener('click', function () { $('ft-in-camera').click(); });
+    $('ft-galeria').addEventListener('click', function () { $('ft-in').click(); });
+    $('ft-in-camera').addEventListener('change', function (ev) { ftEscolheu(ev.target); });
+    $('ft-in').addEventListener('change', function (ev) { ftEscolheu(ev.target); });
+    $('ft-salvar').addEventListener('click', ftSalvar);
+    $('ft-marca').addEventListener('change', function () { st.foto.marca = $('ft-marca-sim').checked; ftErro(''); ftDesenhar(); });
+    $('ft-todas').addEventListener('change', function (ev) { st.foto.todas = ev.target.checked; });
+    ov.addEventListener('click', function (ev) { if (ev.target === ov && st.foto && !st.foto.mexeu) ftFechar(); });      // com foto escolhida, so pelos botoes
+    ov.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); ftFechar(); return; }
+      prenderTab(ov, ev);
+    });
+
+    $('ft-ver-img').addEventListener('load', function (ev) {       // a pequena e a grande ocupam o mesmo lugar: nada pula quando troca
+      ev.target.style.setProperty('--ft-forma', ev.target.naturalWidth / ev.target.naturalHeight);
+      ev.target.hidden = false;
+    });
+    ver.addEventListener('click', function (ev) { if (ev.target === ver || ev.target.id === 'ft-ver-x' || ev.target.className === 'ft-ver-meio') ftFecharVista(); });
+    ver.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); ftFecharVista(); return; }
+      prenderTab(ver, ev);
+    });
+    $('resultado').addEventListener('error', function (ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-ft-arq')) ftNaoAbriu(ev.target); }, true);
+  }
+
   // ---------------------------------------------------------------- eventos (uma vez)
   function ligar() {
     if (st.ligado) return;
@@ -18554,6 +19089,7 @@ function moldeResumoPrint() {
     });
     $('pc-novo').addEventListener('click', function (ev) { abrirForm(null, ev.currentTarget); });
     ligarReajuste();
+    ligarFotos();
     $('pc-alteracoes').addEventListener('click', function () {
       st.regAberto = !st.regAberto;
       if (st.regAberto) carregarRegistro();
@@ -18578,6 +19114,8 @@ function moldeResumoPrint() {
       else if (b.hasAttribute('data-copiar')) copiar(b);
       else if (b.hasAttribute('data-salvar')) salvarPreco(b.getAttribute('data-salvar'));
       else if (b.hasAttribute('data-dados')) abrirForm(b.getAttribute('data-dados'), b);
+      else if (b.hasAttribute('data-foto')) ftVer(b.getAttribute('data-foto'), b);
+      else if (b.hasAttribute('data-ft')) ftClique(b);
       else if (b.hasAttribute('data-mais')) { st.limite += POR_VEZ; render(); }
     });
     resultado.addEventListener('input', function (ev) {
@@ -18669,7 +19207,7 @@ function moldeResumoPrint() {
       if (typeof dashAtualizar === 'function') dashAtualizar();
     };
   }
-  window.__precos = { versao: '1.2', estado: st, norm: norm, num: num, esquecer: function () { fecharReajuste(true); } };
+  window.__precos = { versao: '1.3', estado: st, norm: norm, num: num, lerFotos: lerFotos, esquecer: function () { fecharReajuste(true); ftEsquecer(); } };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
 })();
@@ -18707,7 +19245,7 @@ function moldeResumoPrint() {
     try {
       var c = window.__costura && window.__costura.estado, p = window.__precos && window.__precos.estado;
       if (c && c.editando) return 'Costura em edição';
-      if (p && (p.editando || p.form || p.reajuste || Object.keys(p.sujos || {}).length)) return 'Preços em edição';
+      if (p && (p.editando || p.form || p.reajuste || p.foto || Object.keys(p.sujos || {}).length)) return 'Preços em edição';
     } catch (e) { /* segue */ }
     if (visivel('#adm-overlay') || visivel('#dash-overlay') || visivel('#molde-overlay') || visivel('#adm-pw-overlay')) return 'janela aberta';
     return '';
@@ -18759,6 +19297,7 @@ function moldeResumoPrint() {
       var mudou = false;
       if (tem('produtos')) {
         var rp = await lerListaDePrecos();                                                   // a mesma leitura do painel
+        window.__precos.lerFotos();                                                          // sem esperar: a foto nunca atrasa o preco
         if (retratoProdutos(rp, false) !== retratoProdutos(produtos, true)) mudou = true;
       }
       if (!mudou && tem('costura')) {

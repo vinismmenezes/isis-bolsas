@@ -1821,6 +1821,26 @@ input, select, textarea { transition: border-color .16s ease, box-shadow .16s ea
 .fin-cm-veio b { color:var(--fin-tinta); overflow-wrap:anywhere; }
 .fin-cm-veio .fin-btn-mini { margin-left:6px; }
 .fin-miudo.fin-cm-ajuda { margin:-4px 0 10px; }
+/* 1.7: Para conferir (pode ser da CM, trocou de representante, valor errado na fabrica) */
+.fin .card.fin-cm-conf-card { border:1px solid #fcd34d; }
+.fin-cm-conf-sec + .fin-cm-conf-sec { margin-top:18px; }
+.fin-cm-conf-tit { margin:0; font-size:.9rem; font-weight:800; color:var(--fin-tinta); }
+.fin-cm-conf-sec > .fin-miudo { margin:2px 0 0; max-width:640px; }
+.fin-cm-conf-linha { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:8px 16px; align-items:center;
+                     padding:12px 4px; border-bottom:1px dashed #e2e8f0; overflow-wrap:break-word; }
+.fin-cm-conf-linha:last-child { border-bottom:0; padding-bottom:2px; }
+.fin-cm-conf-bts { display:flex; gap:8px; }
+.fin-cm-nao { margin-top:12px; }
+.fin-cm-nao summary { padding:10px 4px; font-size:.84rem; font-weight:700; color:var(--fin-azul); cursor:pointer; }
+.fin-cm-nao summary:focus-visible { outline:3px solid var(--fin-rosa); outline-offset:2px; }
+.fin-tag.fin-cm-tag-rep { white-space:normal; border-radius:10px; overflow-wrap:anywhere; }
+.fin-cm-acoes-ped [data-cm-decide] { font-size:.76rem; padding:3px 10px; min-height:28px; }
+.fin-res-tab.fin-cm-bolsas .fin-cm-item-erro td { background:var(--fin-ambar-fundo); }
+.fin-res-tab.fin-cm-bolsas .fin-cm-ruim { color:var(--fin-ambar); font-weight:800; }
+.fin-cm-conta { display:block; margin-top:2px; font-size:.78rem; font-weight:700; color:var(--fin-ambar); }
+.fin-miudo.fin-cm-relendo { margin:8px 4px; font-weight:700; color:var(--fin-ambar); }
+.fin-cm-pdf-ruins + .fin-txt { margin-top:14px; }
+.fin-cm-pdf-ruins { margin:0; padding-left:20px; font-size:.88rem; color:#334155; line-height:1.6; }
 .fin-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 @media (max-width:600px) {
   .fin-res-tab.fin-cm-tab, .fin-res-tab.fin-cm-bolsas { table-layout:auto; }
@@ -1831,6 +1851,8 @@ input, select, textarea { transition: border-color .16s ease, box-shadow .16s ea
   .fin-cm-pag { grid-template-columns:minmax(0, 1fr) auto; }
   .fin-cm-pag-data { grid-column:1 / -1; }
   .fin-cm-botoes { flex-direction:column; align-items:flex-end; }
+  .fin-cm-conf-linha { grid-template-columns:minmax(0, 1fr); }   /* 1.7 */
+  .fin-cm-conf-bts .fin-btn { flex:1 1 0; }
 }
 </style>
 <style id="menu-isis-css">
@@ -3253,6 +3275,10 @@ body:has(.fin-rep-barra:not([hidden])) .vs-cartao { bottom:92px; }
         </div>
         <div class="fin-resumo" id="fin-cm-cartoes"></div>
       </div>
+      <div class="card fin-cm-conf-card" id="fin-cm-conf-card" hidden>
+        <h3 class="fin-h3">Para conferir</h3>
+        <div id="fin-cm-conf"></div>
+      </div>
       <div class="card">
         <h3 class="fin-h3">Por prefeitura</h3>
         <p class="fin-miudo fin-cm-ajuda">No nome, mostra só os pedidos dela; no lápis, corrige o nome; em Pagar, lança um pagamento dela.</p>
@@ -3269,6 +3295,10 @@ body:has(.fin-rep-barra:not([hidden])) .vs-cartao { bottom:92px; }
           <button type="button" class="fin-btn" id="fin-cm-limpar">Desmarcar todos</button>
         </div>
         <div id="fin-cm-lista" class="fin-rep-lista" aria-live="polite"></div>
+        <details class="fin-cm-nao" id="fin-cm-nao" hidden>
+          <summary id="fin-cm-nao-n"></summary>
+          <div id="fin-cm-nao-lista"></div>
+        </details>
         <p class="fin-fonte" id="fin-cm-fonte"></p>
       </div>
       <div class="card">
@@ -9703,7 +9733,15 @@ function moldeResumoPrint() {
 })();
 </script>
 <script id="financeiro-isis-js">
-/* ===== Financeiro (bloco novo) - versao 1.6, 21/12/2026 (1.5 de 21/12; 1.4 de 23/11; 1.3, 1.2 e 1.1 de 23 e 22/11; 1.0 de 19/11) =====
+/* ===== Financeiro (bloco novo) - versao 1.7, 28/12/2026 (1.6 e 1.5 de 21/12; 1.4 de 23/11; 1.3, 1.2 e 1.1 de 23 e 22/11; 1.0 de 19/11) =====
+   1.7: CONTAS CM 1.2 (pedido do Vini em 28/12, depois do 15474, que a fabrica cadastrou como FABRICA e so depois passou
+   para a CM). O cartao "Para conferir" junta o que precisa de uma pessoa: pedido com cara de CM que na fabrica esta com
+   outro representante ("É da CM" / "Não é"), pedido da CM que trocou de representante ("Continua da CM" / "Não é mais")
+   e pedido com item sem preco ou com a soma errada no sistema da fabrica (o PDF com um desses avisa antes de baixar).
+   Pedido que a fabrica mudou e a aba ainda nao releu inteiro (lista e bolsas chegam em horas diferentes) nao entra
+   nessa conta: aparece como "mudou na fábrica, relendo".
+   As respostas ficam no banco e dao para mudar; nada disso escreve no sistema da fabrica. Banco:
+   21_contas_cm_decisao.sql (sem ele a aba segue como a 1.6, so com os avisos de valor).
    1.6: CONTAS CM 1.1 (pedido do Vini em 21/12, depois do 15469, que veio com a propria CM como cliente). A prefeitura
    de cada pedido vem do cadastro fin_cm_prefeituras: o cliente do pedido ou, quando o cliente e a propria CM, a
    observacao depois de "GRUPO CM/". O nome e editavel (lapis ao lado do nome; o nome de outra da lista junta as duas;
@@ -9755,7 +9793,7 @@ function moldeResumoPrint() {
   var COLUNAS_FECH_ITEM = 'id_item,id_pedido,data_saida,produto,cliente,quantidade,unit_fabrica,total_fabrica,obs';
   var COLUNAS_FECH_VALE = 'id_vale,data,valor';
   var COLUNAS_FECH_LANC = 'id_lanc,debcre,forma,descricao,observacao,data,valor';
-  var COLUNAS_CM_PED = 'id_pedido,cliente_id,cliente,tipo,nr_controle,data_pedido,data_entrega,quantidade,' +  // 1.5
+  var COLUNAS_CM_PED = 'id_pedido,representante,cliente_id,cliente,tipo,nr_controle,data_pedido,data_entrega,quantidade,' +  // 1.5
     'valor_total,valor_desconto,total_pedido,observacao,itens,via_coletado_em,via_confere,na_lista,visto_em,' +
     'fora_da_soma,fora_motivo,fora_por,fora_em,prefeitura_id,prefeitura_texto,prefeitura_manual';   // 1.6: a prefeitura
   var COLUNAS_CM_PAG = 'id,data,valor,id_pedido,cliente_id,cliente,observacao,criado_por,criado_em,cancelado_em,' +
@@ -11140,12 +11178,18 @@ function moldeResumoPrint() {
     ['prefeitura que nao esta', 'Essa prefeitura não está nas contas da CM.'],
     ['escreva o motivo', 'Escreva o motivo (de 3 a 300 letras).'],
     ['ja cancelado', 'Esse pagamento não existe mais ou já foi cancelado.'],
-    ['diga se tira', 'Diga se o pedido sai ou volta para a soma.']];
+    ['diga se tira', 'Diga se o pedido sai ou volta para a soma.'],
+    ['diga se o pedido e da cm', 'Escolha se o pedido é da CM ou não.'],   // 1.7
+    ['fora da lista da fabrica', 'Esse pedido não está mais na lista do sistema da fábrica (pode ter sido entregue ou ' +
+      'cancelado). Use Atualizar.'],
+    ['ja esta com a cm', 'Na fábrica esse pedido já está com a CM. Use Atualizar para ver.']];
+  var CM_SINAIS = { cm: 'o cliente ou a observação fala na CM', cliente: 'esse cliente costuma comprar pela CM',   // 1.7
+                    prefeitura: 'o cliente ou a observação fala em prefeitura ou secretaria' };
 
   function cmSemAcento(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   function cmTitulo(s) {
     return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim().split(' ').map(function (w, i) {
-      return i && CM_MIUDAS[w] ? w : w.charAt(0).toUpperCase() + w.slice(1);
+      return w === 'cm' ? 'CM' : i && CM_MIUDAS[w] ? w : w.charAt(0).toUpperCase() + w.slice(1);   // 1.7: CM, e nao Cm
     }).join(' ');
   }
   function cmNome(cliente) {   // "PREFEITURA MUNICIPAL DE BETA DO SUL" -> "Beta do Sul"
@@ -11175,6 +11219,42 @@ function moldeResumoPrint() {
   }
   function cmNaSoma(p) { return !p.fora_da_soma; }
   function cmSemBolsas(p) { return !(p.itens && p.itens.length); }
+  // 1.7: a fabrica mudou o pedido e a aba so releu uma parte (o total vem da lista; as bolsas, da Via Cliente, uma hora
+  // depois). Enquanto as duas nao batem, nao da para dizer se ha erro: metade e de antes e metade e de agora.
+  function cmRelendo(p) { return !cmSemBolsas(p) && p.via_confere === false; }
+  // 1.7: o valor que a fabrica tem errado. Item sem preco: preco e total zerados. Soma errada: o total do item nao e
+  // quantidade x preco (a tela da fabrica so refaz a conta quando se sai do campo do preco). So para quem esta na soma.
+  function cmErroItem(i) {   // '' | 'preco' | 'soma'
+    var q = Number(i.quantidade || 0), u = Number(i.preco_unit || 0), t = Number(i.total || 0);
+    if (!q) return '';
+    if (!u && !t) return 'preco';
+    return Math.abs(q * u - t) >= 0.0099 ? 'soma' : '';
+  }
+  function cmErros(p) {
+    var e = { preco: 0, soma: 0, n: 0, dif: 0 };
+    if (!cmNaSoma(p) || cmRelendo(p)) return e;
+    (p.itens || []).forEach(function (i) {
+      var x = cmErroItem(i);
+      if (!x) return;
+      e[x]++; e.n++;
+      if (x === 'soma') e.dif += Number(i.quantidade || 0) * Number(i.preco_unit || 0) - Number(i.total || 0);
+    });
+    e.dif = centavos(e.dif);
+    return e;
+  }
+  function cmItens(n) { return n + (n === 1 ? ' item' : ' itens'); }
+  function cmErrosTxt(e) {   // "4 itens sem preço e 1 com a soma errada"
+    return [e.preco ? cmItens(e.preco) + ' sem preço' : '',
+            e.soma ? (e.preco ? e.soma : cmItens(e.soma)) + ' com a soma errada' : ''].filter(function (s) { return s; }).join(' e ');
+  }
+  // 1.7: quem e da CM. O pedido entra sozinho quando o representante na fabrica e a CM; os outros so com uma resposta daqui.
+  function cmRepDaCm(p) { return p.representante == null || cmSemAcento(p.representante).trim().indexOf('cm distribui') === 0; }
+  function cmRepTxt(r) { r = String(r || '').trim(); return r ? 'com ' + r : 'sem representante'; }
+  function cmDuvidas(caso) { return ((st.cmSinc || {}).duvidas || []).filter(function (d) { return d.caso === caso; }); }
+  function cmResposta(id) {   // { decisao: 'cm' | 'nao', ... } ou null
+    return ((st.cmSinc || {}).decididos || []).filter(function (d) { return d.id_pedido === Number(id); })[0] || null;
+  }
+  function cmDisse(id, o_que) { var r = cmResposta(id); return !!r && r.decisao === o_que; }
   function cmPagos() { return (st.cmPag || []).filter(function (g) { return !g.cancelado_em; }); }
   function cmQuem(email) { return String(email || '?').split('@')[0]; }
   function cmPedido(id) { return (st.cm || []).filter(function (p) { return p.id_pedido === Number(id); })[0] || null; }
@@ -11265,7 +11345,7 @@ function moldeResumoPrint() {
     aviso('A aba Contas CM ainda não foi ligada no banco (falta rodar o passo do banco).', 'alerta');
   }
 
-  async function carregarCm(semSinc) {
+  async function carregarCm(semSinc, recado) {   // 1.7: recado = o que acabou de ser gravado, para dizer no lugar dos "novos"
     if (st.ocupado && !$('fin-codigo').hidden) return;
     $('fin-atualizar').disabled = true;
     try {
@@ -11276,7 +11356,8 @@ function moldeResumoPrint() {
         if (s.error) {
           if (cmSemAcesso(s.error) && await codigoVenceu()) return;
           if (cmSemBanco(s.error)) { cmSemTabelas(); return; }
-          alerta = 'Não deu para buscar os pedidos novos da CM agora; mostrando o que já está registrado.';
+          alerta = (recado ? 'Resposta gravada. ' : '') + 'Não deu para buscar os pedidos novos da CM agora; mostrando o que já ' +
+            'está registrado.';
         } else st.cmSinc = s.data || {};
       }
       var r = await Promise.all([cmLerTudo('fin_cm_pedidos', COLUNAS_CM_PED, 'id_pedido'),
@@ -11291,6 +11372,10 @@ function moldeResumoPrint() {
       st.cm = r[0].data; st.cmPag = r[1].data; st.cmCarregadoEm = Date.now();
       st.cmPrefs = {};
       r[2].data.forEach(function (pf) { st.cmPrefs[String(pf.id)] = pf; });
+      // 1.7: quem foi respondido "nao e da CM" sai da lista (fica no fim dela, para poder voltar), menos se ja tem pagamento
+      var comPag = {};
+      cmPagos().forEach(function (x) { if (x.id_pedido != null) comPag[x.id_pedido] = true; });
+      st.cm = st.cm.filter(function (p) { return !(p.fora_da_soma && !comPag[p.id_pedido] && cmDisse(p.id_pedido, 'nao')); });
       // marcados que sairam da soma (ou sumiram) saem da selecao; filtro de prefeitura que nao existe mais volta a "todas"
       var pode = {};
       st.cm.forEach(function (p) { if (cmNaSoma(p)) pode[p.id_pedido] = true; });
@@ -11298,6 +11383,7 @@ function moldeResumoPrint() {
       if (st.cmPref !== '' && !cmGrupos().por[st.cmPref]) st.cmPref = '';
       var si = st.cmSinc || {};
       if (alerta) aviso(alerta, 'alerta');
+      else if (recado) aviso(recado);
       else if (!semSinc) {
         if (si.sem_lista) {
           aviso('Ainda não chegou nenhuma lista de pedidos do sistema da fábrica; mostrando o que já está registrado.', 'alerta');
@@ -11327,26 +11413,32 @@ function moldeResumoPrint() {
       'quando o cliente é a própria CM, o que vem depois de "GRUPO CM/" na observação; o nome se corrige no lápis. ' +
       'Os pagamentos não estão no sistema da fábrica: são lançados aqui.';
     var conferir = st.cm.filter(function (p) {
-      return cmNaSoma(p) && (!Number(p.total_pedido || 0) || cmSemBolsas(p) || p.via_confere === false);
+      return cmNaSoma(p) && (!Number(p.total_pedido || 0) || cmSemBolsas(p) || p.via_confere === false || cmErros(p).n);
     });
+    var entra = cmDuvidas('entra').length, sai = cmDuvidas('sai').length;   // 1.7
     // 1.6: prefeitura com o nome tirado da observacao, ainda nao conferido (some quando alguem salva o nome no lapis)
     var nomes = g.lista.filter(function (x) { return x.conferir && x.pedidos.some(cmNaSoma); });
     var partes = [], n;
+    if (entra) partes.push(entra + (entra === 1 ? ' pode ser da CM' : ' podem ser da CM'));
+    if (sai) partes.push(sai + (sai === 1 ? ' trocou de representante' : ' trocaram de representante'));
     n = conferir.filter(function (p) { return !Number(p.total_pedido || 0); }).length;
     if (n) partes.push(n + ' sem preço');
+    n = conferir.filter(function (p) { return Number(p.total_pedido || 0) && cmErros(p).n; }).length;
+    if (n) partes.push(n + ' com valor errado na fábrica');
     n = conferir.filter(cmSemBolsas).length;
     if (n) partes.push(n + ' sem as bolsas lidas ainda');
-    n = conferir.filter(function (p) { return !cmSemBolsas(p) && p.via_confere === false; }).length;
-    if (n) partes.push(n + ' com bolsas que não batem com o total');
+    n = conferir.filter(cmRelendo).length;   // 1.7: era "com bolsas que não batem com o total"
+    if (n) partes.push(n + (n === 1 ? ' mudou na fábrica e está sendo relido' : ' mudaram na fábrica e estão sendo relidos'));
     if (nomes.length) partes.push(nomes.length + (nomes.length === 1 ? ' nome de prefeitura tirado da observação' :
       ' nomes de prefeitura tirados da observação'));
-    var nConf = conferir.length + nomes.length;
+    var nConf = conferir.length + nomes.length + entra + sai;
     $('fin-cm-cartoes').innerHTML =
       cmCartao('Em aberto', brl(t.aberto), 'a receber menos o que já foi pago', 'fin-cm-destaque') +
       cmCartao('A receber', brl(t.total), t.nPed + ' pedido' + (t.nPed === 1 ? '' : 's') + ' · ' + pecas(t.bolsas) + ' bolsas') +
       cmCartao('Pago', brl(t.pago), t.nPags + (t.nPags === 1 ? ' pagamento lançado' : ' pagamentos lançados')) +
       cmCartao('Prefeituras', String(g.lista.filter(function (x) { return x.pedidos.length; }).length), 'com pedido no registro') +
       (nConf ? cmCartao('Para conferir', String(nConf), partes.join(' · '), 'fin-atencao') : '');
+    renderCmConf();
     renderCmPref(g);
     renderCmLista(g);
     renderCmPags();
@@ -11354,6 +11446,62 @@ function moldeResumoPrint() {
     $('fin-cm-fonte').textContent = (si.coletado_em ? 'Lista do sistema da fábrica conferida em ' + quando(si.coletado_em) +
       '. ' : '') + 'O valor de cada pedido é o total digitado no sistema (já com desconto). Amostras entram fora da soma ' +
       'sozinhas; qualquer pedido pode sair ou voltar para a soma.';
+  }
+
+  // 1.7: o cartao "Para conferir" (some quando nao ha nada para responder nem para corrigir)
+  function cmBotaoResp(id, resp, texto, pri, rotulo) {
+    return '<button type="button" class="fin-btn' + (pri ? ' fin-btn-pri' : '') + '" data-cm-decide="' + id + '" data-cm-resp="' +
+      resp + '" aria-label="' + esc('Pedido nº ' + id + ': ' + (rotulo || texto)) + '">' + esc(texto) + '</button>';
+  }
+  function cmConfLinha(titulo, linhas, botoes) {
+    return '<div class="fin-cm-conf-linha"><div><div class="fin-ped-cli">' + esc(titulo) + '</div>' + linhas.map(function (s) {
+      return s ? '<div class="fin-ped-det">' + esc(s) + '</div>' : '';
+    }).join('') + '</div><div class="fin-cm-conf-bts">' + botoes + '</div></div>';
+  }
+  function cmConfSec(titulo, ajuda, linhas) {
+    return linhas.length ? '<div class="fin-cm-conf-sec"><h4 class="fin-cm-conf-tit">' + esc(titulo) + '</h4><p class="fin-miudo">' +
+      esc(ajuda) + '</p>' + linhas.join('') + '</div>' : '';
+  }
+  function cmNumeros(d) {
+    return [d.data_entrega ? 'entrega ' + dataBR(d.data_entrega) : '', pecas(d.quantidade) + ' bolsas',
+            Number(d.total_pedido || 0) ? brl(d.total_pedido) : 'sem preço'].filter(function (s) { return s; }).join(' · ');
+  }
+  function renderCmConf() {
+    var entra = cmDuvidas('entra').map(function (d) {
+      return cmConfLinha('nº ' + d.id_pedido + ' · ' + (cmTitulo(d.cliente) || '(sem cliente)'),
+        ['Na fábrica está ' + cmRepTxt(d.representante) + ' · ' + cmNumeros(d), d.observacao ? 'Observação: ' + d.observacao : '',
+         CM_SINAIS[d.sinal] ? 'Apareceu porque ' + CM_SINAIS[d.sinal] + '.' : ''],
+        cmBotaoResp(d.id_pedido, 'cm', 'É da CM', true) + cmBotaoResp(d.id_pedido, 'nao', 'Não é', false, 'não é da CM'));
+    });
+    var sai = cmDuvidas('sai').map(function (d) {
+      return cmConfLinha('nº ' + d.id_pedido + ' · ' + (cmTitulo(d.cliente) || '(sem cliente)'),
+        ['Agora na fábrica está ' + cmRepTxt(d.representante) + ' · ' + cmNumeros(d), d.observacao ? 'Observação: ' + d.observacao : ''],
+        cmBotaoResp(d.id_pedido, 'cm', 'Continua da CM', true) + cmBotaoResp(d.id_pedido, 'nao', 'Não é mais', false, 'não é mais da CM'));
+    });
+    var valor = st.cm.filter(function (p) { return cmErros(p).n; }).map(function (p) {
+      var e = cmErros(p), v = Number(p.total_pedido || 0);
+      return cmConfLinha('nº ' + p.id_pedido + ' · ' + cmNomeDoPedido(p), [cmErrosTxt(e) + '.', e.soma ? 'Na fábrica o total é ' +
+        brl(v) + '; com a conta certa seria ' + brl(v + e.dif) + (e.preco ? ', fora o que está sem preço.' : '.') : ''],
+        '<button type="button" class="fin-btn" data-cm-abre="' + p.id_pedido + '" aria-label="Ver as bolsas do pedido nº ' +
+        p.id_pedido + '">Ver as bolsas</button>');
+    });
+    var ult = (st.cmSinc || {}).coletado_em;
+    $('fin-cm-conf').innerHTML =
+      cmConfSec('Pode ser da CM', 'Na fábrica estão com outro representante. Ficam fora da soma até alguém responder.', entra) +
+      cmConfSec('Trocou de representante', 'Estavam com a CM e na fábrica mudaram. Continuam na soma até alguém responder.', sai) +
+      cmConfSec('Valor para corrigir na fábrica', 'O sistema da fábrica está com item sem preço ou com a soma errada nestes pedidos. ' +
+        'Corrija lá: abra o item, confira a quantidade e o preço e veja se o total mudou antes de salvar. Aqui o valor muda ' +
+        'sozinho na próxima leitura' + (ult ? ' (a última foi em ' + quando(ult) + ')' : '') + '.', valor);
+    $('fin-cm-conf-card').hidden = !(entra.length || sai.length || valor.length);
+    // quem foi respondido "nao e da CM", no fim da lista de pedidos: da para voltar atras enquanto a fabrica tiver o pedido
+    var nao = ((st.cmSinc || {}).decididos || []).filter(function (d) { return d.decisao === 'nao' && d.na_lista; });
+    $('fin-cm-nao').hidden = !nao.length;
+    $('fin-cm-nao-n').textContent = 'Pedidos que não são da CM (' + nao.length + ')';
+    $('fin-cm-nao-lista').innerHTML = nao.map(function (d) {
+      return cmConfLinha('nº ' + d.id_pedido + ' · ' + (cmTitulo(d.cliente) || '(sem cliente)'), ['Na fábrica está ' +
+        cmRepTxt(d.representante) + ' · respondido por ' + cmQuem(d.quem) + ' em ' + quando(d.quando)],
+        cmBotaoResp(d.id_pedido, 'cm', 'É da CM', false));
+    }).join('');
   }
 
   function cmMini(nPed, bolsas, total, pago) {   // a linha pequena embaixo do nome (so aparece no celular)
@@ -11433,15 +11581,21 @@ function moldeResumoPrint() {
 
   function cmTabelaBolsas(p) {   // 1.6: so o produto e o material (as colunas PRODUTO e MATERIAL da Via Cliente)
     var linhas = (p.itens || []).map(function (i) {
-      var b = cmBolsa(i);
-      return '<tr><td class="fin-cm-nome"><b>' + esc(b.produto || '(sem produto)') + '</b>' +
+      var b = cmBolsa(i), erro = cmNaSoma(p) && !cmRelendo(p) ? cmErroItem(i) : '';   // 1.7: marca o item sem preco ou com a soma errada
+      var unit = erro === 'preco' ? 'sem preço' : brl(i.preco_unit), conta = pecas(i.quantidade) + ' × ' + unit;
+      return '<tr' + (erro ? ' class="fin-cm-item-erro"' : '') + '><td class="fin-cm-nome"><b>' + esc(b.produto || '(sem produto)') + '</b>' +
         (b.material ? '<br><small>' + esc(b.material) + '</small>' : '') +
-        '<span class="fin-cm-mini">' + esc(pecas(i.quantidade) + ' × ' + brl(i.preco_unit)) + '</span>' +
-        '</td><td class="fin-num fin-cm-opc">' + esc(pecas(i.quantidade)) + '</td><td class="fin-num fin-cm-opc">' +
-        esc(brl(i.preco_unit)) + '</td><td class="fin-num">' + esc(brl(i.total)) + '</td></tr>';
+        '<span class="fin-cm-mini">' + esc(conta) + '</span>' +
+        (erro === 'soma' ? '<span class="fin-cm-conta">' + esc(conta + ' dá ' + brl(centavos(Number(i.quantidade || 0) *
+          Number(i.preco_unit || 0))) + '; na fábrica está ' + brl(i.total)) + '</span>' : '') +
+        '</td><td class="fin-num fin-cm-opc">' + esc(pecas(i.quantidade)) + '</td><td class="fin-num fin-cm-opc' +
+        (erro === 'preco' ? ' fin-cm-ruim' : '') + '">' + esc(unit) + '</td><td class="fin-num' + (erro ? ' fin-cm-ruim' : '') + '">' +
+        (erro === 'preco' ? '—' : esc(brl(i.total))) + '</td></tr>';
     }).join('');
     var desconto = Number(p.valor_desconto || 0);
-    return '<table class="fin-res-tab fin-cm-bolsas"><thead><tr><th>Produto e material</th><th class="fin-num fin-cm-opc">Qtd</th>' +
+    return (cmRelendo(p) ? '<p class="fin-miudo fin-cm-relendo">A fábrica mudou este pedido e a aba ainda não releu tudo: o total e ' +
+      'as bolsas abaixo não batem. Ela relê sozinha, em geral em até uma hora.</p>' : '') +
+      '<table class="fin-res-tab fin-cm-bolsas"><thead><tr><th>Produto e material</th><th class="fin-num fin-cm-opc">Qtd</th>' +
       '<th class="fin-num fin-cm-opc">Unit.</th><th class="fin-num">Total</th></tr></thead><tbody>' + linhas +
       (desconto ? '<tr><td class="fin-cm-nome">Desconto do pedido</td><td class="fin-cm-opc"></td><td class="fin-cm-opc"></td>' +
         '<td class="fin-num">' + esc('- ' + brl(desconto)) +
@@ -11454,9 +11608,14 @@ function moldeResumoPrint() {
       var dentro = cmNaSoma(p), marc = dentro && !!st.cmSel[p.id_pedido], aberto = !!st.cmAbertos[p.id_pedido];
       var v = Number(p.total_pedido || 0), tags = '';
       if (!dentro) tags += '<span class="fin-tag fin-tag-velho">fora da soma</span>';
+      var er = cmErros(p), deFora = !cmRepDaCm(p), naoE = !dentro && cmDisse(p.id_pedido, 'nao');   // 1.7
       if (dentro && !v) tags += '<span class="fin-tag fin-tag-sem">sem preço</span>';
+      else if (er.preco) tags += '<span class="fin-tag fin-tag-sem">' + esc(cmItens(er.preco)) + ' sem preço</span>';
+      if (er.soma) tags += '<span class="fin-tag fin-tag-sem">soma errada na fábrica</span>';
+      if (deFora) tags += '<span class="fin-tag fin-cm-tag-rep ' + (cmResposta(p.id_pedido) ? 'fin-tag-velho' : 'fin-tag-sem') +
+        '">na fábrica está ' + esc(cmRepTxt(p.representante)) + '</span>';
       if (cmSemBolsas(p)) tags += '<span class="fin-tag fin-tag-sem">bolsas ainda não lidas</span>';
-      else if (p.via_confere === false) tags += '<span class="fin-tag fin-tag-sem">bolsas não batem com o total</span>';
+      else if (cmRelendo(p)) tags += '<span class="fin-tag fin-tag-sem">mudou na fábrica, relendo</span>';
       if (p.na_lista === false) tags += '<span class="fin-tag fin-tag-velho">saiu da lista do sistema</span>';
       if (g.pagoPed[p.id_pedido]) tags += '<span class="fin-tag fin-tag-res">pago ' + esc(brl(g.pagoPed[p.id_pedido])) + '</span>';
       if (p.prefeitura_manual) tags += '<span class="fin-tag fin-tag-velho" title="A prefeitura deste pedido foi mudada na ' +
@@ -11475,8 +11634,10 @@ function moldeResumoPrint() {
         esc(det.join(' · ')) + '</div><div class="fin-cm-acoes-ped">' +
         (n ? '<button type="button" class="fin-btn fin-btn-mini" data-cm-bolsas="' + p.id_pedido + '" aria-expanded="' +
           (aberto ? 'true' : 'false') + '">' + (aberto ? 'Esconder as bolsas' : 'Ver as bolsas (' + n + ')') + '</button>' : '') +
-        '<button type="button" class="fin-btn fin-btn-mini" data-cm-soma="' + p.id_pedido + '">' +
-        (dentro ? 'Tirar da soma' : 'Voltar para a soma') + '</button></div>' + (aberto && n ? cmTabelaBolsas(p) : '') +
+        (naoE ? cmBotaoResp(p.id_pedido, 'cm', 'É da CM', false) : '<button type="button" class="fin-btn fin-btn-mini" ' +
+          'data-cm-soma="' + p.id_pedido + '">' + (dentro ? 'Tirar da soma' : 'Voltar para a soma') + '</button>') +
+        (dentro && deFora && cmDisse(p.id_pedido, 'cm') ? cmBotaoResp(p.id_pedido, 'nao', 'Não é da CM', false) : '') + '</div>' +
+        (aberto && n ? cmTabelaBolsas(p) : '') +
         '</div><div class="fin-ped-dir"><span class="fin-ped-valor">' + (v ? esc(brl(v)) : '—') + '</span>' +
         '<span class="fin-ped-pc">' + esc(pecas(p.quantidade)) + ' bolsas</span></div></div>';
     });
@@ -11519,12 +11680,14 @@ function moldeResumoPrint() {
   }
 
   function cmLimparTela() {
-    ['fin-cm-cartoes', 'fin-cm-pref', 'fin-cm-lista', 'fin-cm-pags', 'fin-cm-filtro'].forEach(function (id) {
+    ['fin-cm-cartoes', 'fin-cm-conf', 'fin-cm-nao-lista', 'fin-cm-pref', 'fin-cm-lista', 'fin-cm-pags', 'fin-cm-filtro'].forEach(function (id) {
       if ($(id)) $(id).innerHTML = '';
     });
     if ($('fin-cm-fonte')) $('fin-cm-fonte').textContent = '';
     if ($('fin-cm-regra')) $('fin-cm-regra').textContent = '';
     if ($('fin-cm-barra')) $('fin-cm-barra').hidden = true;
+    if ($('fin-cm-conf-card')) $('fin-cm-conf-card').hidden = true;
+    if ($('fin-cm-nao')) { $('fin-cm-nao').hidden = true; $('fin-cm-nao').open = false; }
   }
 
   function limparCm() {
@@ -11534,6 +11697,51 @@ function moldeResumoPrint() {
     cmLimparTela();
     if ($('fin-cm-busca')) $('fin-cm-busca').value = '';
     if ($('fin-cm-cancelados')) $('fin-cm-cancelados').checked = false;
+  }
+
+  // --- 1.7: responder "e da CM" / "nao e" (fin_cm_decidir; vale ate alguem mudar ou a fabrica passar o pedido para a CM) -----
+  function cmTravaResp(sim) {
+    document.querySelectorAll('#fin-cm [data-cm-decide]').forEach(function (b) { b.disabled = sim; });
+  }
+  function cmMostraAviso() {   // a resposta pode ter sido dada la embaixo, com o aviso fora da tela
+    var a = $('fin-aviso');
+    if (!a || a.hidden || !a.scrollIntoView) return;
+    var r = a.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) a.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  async function cmDecidir(id, resp) {
+    if (st.cmGravando || !st.cm) return;
+    var antes = cmPedido(id), estava = !!antes && cmNaSoma(antes), recado;
+    if (resp === 'cm') recado = 'Pedido nº ' + id + (estava ? ' continua' : ' entrou') + ' nas contas da CM.';
+    else {
+      var pago = cmPagos().some(function (x) { return x.id_pedido === id; });
+      recado = 'Pedido nº ' + id + (estava ? ' saiu das contas da CM' : ' não é da CM') + (pago ? ', mas continua na lista porque tem ' +
+        'pagamento lançado.' : '. Se precisar mudar, ele está no fim da lista de pedidos.');
+    }
+    st.cmGravando = true; cmTravaResp(true);
+    try {
+      var r = await _supa.rpc('fin_cm_decidir', { p_id_pedido: id, p_decisao: resp });
+      if (r.error) {
+        if (cmSemAcesso(r.error) && await codigoVenceu()) return;
+        aviso(cmMsg(r.error), 'erro');
+      } else {
+        if (resp === 'nao') delete st.cmSel[id];
+        await carregarCm(false, recado);
+      }
+      cmMostraAviso();
+    } catch (e) {
+      aviso('Não deu para gravar agora (' + ((e && e.message) || 'sem conexão') + '). Tente de novo.', 'erro');
+      cmMostraAviso();
+    } finally { st.cmGravando = false; cmTravaResp(false); }
+  }
+  function cmAbrePedido(id) {   // "Ver as bolsas" do cartao Para conferir: abre o pedido na lista e vai ate ele
+    var p = cmPedido(id);
+    if (!p) return;
+    st.cmAbertos[id] = true;
+    if (cmVisiveis().indexOf(p) < 0) { st.cmPref = ''; st.cmBusca = ''; $('fin-cm-busca').value = ''; renderCm(); } else renderCmLista(cmGrupos());
+    var linha = document.querySelector('#fin-cm-lista .fin-ped[data-id="' + id + '"]'), b = linha && linha.querySelector('[data-cm-bolsas]');
+    if (b) b.focus({ preventScroll: true });
+    if (linha && linha.scrollIntoView) linha.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   // --- lancar pagamento, cancelar, tirar/voltar da soma (sempre pelas funcoes do banco) -----------------------
@@ -11653,8 +11861,24 @@ function moldeResumoPrint() {
         '<p class="fin-miudo">Escrever o nome de outra prefeitura da lista junta as duas (pedidos e pagamentos). Os ' +
           'pedidos novos com o mesmo texto do sistema já entram com o nome salvo.</p>';
       extra = { pref: xN.pf.id, ped: pedN ? pedN.id_pedido : null };
+    } else if (modo === 'pdf') {   // 1.7: alvo = { tipo, alvo, pedidos } (os que vao no PDF com valor errado na fabrica ou relendo)
+      var errados = alvo.pedidos.filter(function (y) { return cmErros(y).n; }), relendo = alvo.pedidos.filter(cmRelendo);
+      var lis = function (l, fim) {
+        return '<ul class="fin-cm-pdf-ruins">' + l.map(function (y) {
+          return '<li><b>' + esc('nº ' + y.id_pedido + ' · ' + cmNomeDoPedido(y)) + '</b>' + esc(fim(y)) + '</li>';
+        }).join('') + '</ul>';
+      };
+      titulo = errados.length ? 'Este PDF tem valor errado' : 'Este PDF vai sair sem algumas bolsas'; botao = 'Baixar assim mesmo';
+      corpo = (errados.length ? '<p class="fin-txt">No sistema da fábrica, ' + (errados.length === 1 ? 'um pedido deste PDF está' :
+        errados.length + ' pedidos deste PDF estão') + ' com item sem preço ou com a soma errada. O PDF sai com o valor que ' +
+        'está lá.</p>' + lis(errados, function (y) { return ': ' + cmErrosTxt(cmErros(y)); }) : '') +
+        (relendo.length ? '<p class="fin-txt">A fábrica mudou ' + (relendo.length === 1 ? 'um pedido deste PDF e a aba ainda não releu ' +
+        'tudo. Ele sai' : relendo.length + ' pedidos deste PDF e a aba ainda não releu tudo. Eles saem') + ' só com a quantidade e o ' +
+        'total, sem as bolsas. Em geral, em até uma hora já sai completo.</p>' + lis(relendo, function () { return ''; }) : '');
+      extra = { pdf: { tipo: alvo.tipo, alvo: alvo.alvo } };
     } else return;
-    st.cmModal = { modo: modo, alvo: modo === 'cancelar' ? x.id : (p ? p.id_pedido : null), pref: extra.pref, ped: extra.ped };
+    st.cmModal = { modo: modo, alvo: modo === 'cancelar' ? x.id : (p ? p.id_pedido : null), pref: extra.pref, ped: extra.ped,
+                   pdf: extra.pdf };
     st.voltaFocoCm = document.activeElement;
     $('fin-cm-modal-titulo').textContent = titulo;
     $('fin-cm-form-corpo').innerHTML = corpo;
@@ -11687,6 +11911,7 @@ function moldeResumoPrint() {
     ev.preventDefault();
     var m = st.cmModal, nome, args, ok, motivo;
     if (!m || st.cmGravando) return;
+    if (m.modo === 'pdf') { fecharCm(); pdfCm(m.pdf.tipo, m.pdf.alvo, true); return; }   // 1.7
     if (m.modo === 'pagar') {
       var data = $('fin-cm-p-data').value, valor = cmValor($('fin-cm-p-valor').value);
       var pref = $('fin-cm-p-pref').value, ped = $('fin-cm-p-ped').value, obs = $('fin-cm-p-obs').value.trim();
@@ -11961,13 +12186,17 @@ function moldeResumoPrint() {
     });
   }
 
-  async function pdfCm(tipo, alvo) {
+  async function pdfCm(tipo, alvo, sabendo) {   // 1.7: sabendo = ja viu o aviso de valor errado
     if (st.pdf || !st.cm) return;
     var d = cmDadosPdf(tipo, alvo);
     if (!d) {
       aviso(tipo === 'marcados' ? 'Marque pelo menos um pedido que esteja na soma.' : 'Não há pedidos na soma para este PDF.', 'alerta');
       return;
     }
+    var ruins = [];
+    if (!sabendo) d.secoes.forEach(function (s) { s.pedidos.forEach(function (p) { if (cmErros(p).n || cmRelendo(p)) ruins.push(p); }); });
+    ruins.sort(function (a, b) { return a.id_pedido - b.id_pedido; });
+    if (ruins.length) { abrirCm('pdf', { tipo: tipo, alvo: alvo, pedidos: ruins }); return; }
     st.pdf = true; cmBotoesPdf(true);
     aviso('Montando o PDF…');
     try {
@@ -11988,6 +12217,13 @@ function moldeResumoPrint() {
     $('fin-cm-balanco').addEventListener('click', function () { pdfCm('balanco'); });
     $('fin-cm-pdf-sel').addEventListener('click', function () { pdfCm('marcados'); });
     $('fin-cm-filtro').addEventListener('change', function (ev) { st.cmPref = ev.target.value; renderCm(); });
+    // 1.7: as respostas valem no cartao Para conferir, na lista de pedidos e no fim dela
+    $('fin-cm').addEventListener('click', function (ev) {
+      var d = ev.target.closest('[data-cm-decide]');
+      if (d) { cmDecidir(Number(d.getAttribute('data-cm-decide')), d.getAttribute('data-cm-resp')); return; }
+      var v = ev.target.closest('[data-cm-abre]');
+      if (v) cmAbrePedido(Number(v.getAttribute('data-cm-abre')));
+    });
     $('fin-cm-busca').addEventListener('input', function (ev) {
       st.cmBusca = ev.target.value;
       if (st.cm) renderCmLista(cmGrupos());
@@ -12024,7 +12260,7 @@ function moldeResumoPrint() {
       }
       var s = ev.target.closest('[data-cm-soma]');
       if (s) { var ps = cmPedido(s.getAttribute('data-cm-soma')); if (ps) abrirCm(ps.fora_da_soma ? 'volta' : 'fora', ps.id_pedido); return; }
-      if (ev.target.closest('.fin-cm-bolsas')) return;
+      if (ev.target.closest('.fin-cm-bolsas, [data-cm-decide]')) return;   // 1.7: a resposta nao marca o pedido
       var linha = ev.target.closest('.fin-ped');
       if (!linha) return;
       var idp = Number(linha.getAttribute('data-id')), p = cmPedido(idp);

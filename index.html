@@ -2695,6 +2695,153 @@ body:has(.fin-rep-barra:not([hidden])) .vs-cartao { bottom:92px; }
 @media (max-width:650px) { .ss-tentar { min-height:44px; } }
 @media (prefers-reduced-motion:reduce) { .ss-roda { animation:none !important; } .ss-logo { transition:none; } }
 </style>
+<style id="telas-do-meio-css" media="screen">
+/* ===== Telas do meio 1.0 (28/12/2026): iPhone Duo aberto (669 de largura) e tablet em pe =====
+   O painel so conhecia dois tamanhos: celular (ate 650) e computador. No meio, as partes largas ficavam cortadas ou uma por
+   cima da outra. Este bloco so mexe na aparencia: nenhum dado, botao ou funcao muda, e o computador fica como estava.
+   Tirar este bloco (e voltar para 650 a linha "var mq" do bloco precos-isis-js) = volta o visual de antes.
+   So vale na tela (media="screen" na etiqueta): o papel sai como antes. Os dois limites: 819 (cabecalho e Contas CM) e 900 (Precos, Costura editando e as telas que abrem por cima). */
+
+/* cabecalho: a logo no lugar do texto, como no celular. No celular a logo cede espaco para o botao Sair nao ser cortado */
+@media (max-width:819px) { .header-text { display:none; } }
+@media (min-width:651px) and (max-width:819px) { .logo-wrap img { height:58px; } }
+@media (max-width:650px) {
+  .logo-wrap { flex:0 1 auto; min-width:0; }
+  .logo-wrap img { min-width:0; max-width:100%; }
+}
+
+/* agenda: o botao Buscar nao encolhe; no Duo aberto a busca ganha a linha dela e "9 pedidos" cabe numa linha so */
+.ag-busca .ag-btn { flex:0 0 auto; }
+@media (min-width:651px) and (max-width:819px) {
+  .ag-filtro label { display:none; }
+  .ag-filtro .ag-sel { flex:1 1 200px; min-width:0; }
+  .ag-filtro .ag-busca { order:1; flex:1 1 100%; }
+  .ag-dia { padding-left:5px; padding-right:5px; }
+  .ag-dia .ag-qtd { font-size:.66rem; padding-left:5px; padding-right:5px; white-space:nowrap; }
+}
+
+/* precos: cada bolsa numa linha larga, com o preco e os botoes de copiar sempre na tela; os quatro botoes de cima numa linha */
+@media (min-width:651px) and (max-width:819px) { .pc-acoes .pc-btn { padding-left:10px; padding-right:10px; } }
+@media (min-width:651px) and (max-width:900px) {
+  .cards-wrap.pc-lista { --pc-preco:128px; --pc-bts:190px; display:flex; gap:8px; }
+  .cards-wrap.pc-lista:has(.pc-in) { --pc-preco:172px; --pc-bts:182px; }
+  .pc-lista .prod-card:not(.pc-fam-card) { display:grid; grid-template-columns:minmax(0, 1fr) var(--pc-preco) var(--pc-bts);
+    column-gap:14px; align-items:center; padding:12px 14px; }
+  .pc-lista .prod-card.ft-tem:not(.pc-fam-card) { grid-template-columns:56px minmax(0, 1fr) var(--pc-preco) var(--pc-bts); }
+  .pc-lista .prod-card > .ft-mini { grid-column:1; grid-row:1 / span 2; width:56px; height:56px; }
+  .pc-lista .prod-card > .prod-card-nome { grid-column:-4; grid-row:1; align-self:end; margin-bottom:5px; }
+  .pc-lista .prod-card > .prod-card-badges { grid-column:-4; grid-row:2; align-self:start; margin-bottom:0; }
+  .pc-lista .prod-card > .prod-card-preco { grid-column:-3; grid-row:1; align-self:end; flex-wrap:wrap; gap:0 8px; margin:0; }
+  .pc-lista .prod-card > .pc-data { grid-column:-3; grid-row:2; align-self:start; margin:3px 0 0; }
+  .pc-lista .prod-card:not(:has(> .pc-data)) > .prod-card-preco { grid-row:1 / span 2; align-self:center; }
+  .pc-lista .prod-card:has(> .prod-card-preco > .preco-venda) > .prod-card-nome { align-self:center; }
+  .pc-lista .prod-card > .clip-wrap { grid-column:-2; grid-row:1 / span 2; flex-wrap:wrap; }
+  .pc-lista .pc-fam-card.ft-tem { grid-template-columns:56px minmax(0, 1fr); }
+  .pc-lista .pc-fam-card > .pc-fam-btn { display:grid; grid-template-columns:minmax(0, 1fr) calc(var(--pc-preco) + 14px + var(--pc-bts));
+    column-gap:14px; align-items:center; padding:12px 14px; }
+  .pc-lista .pc-fam-card.ft-tem > .pc-fam-btn { padding-left:0; }
+  .pc-lista .pc-fam-btn > .prod-card-nome { grid-column:1; grid-row:1; align-self:end; margin-bottom:5px; }
+  .pc-lista .pc-fam-btn > .prod-card-badges { grid-column:1; grid-row:2; align-self:start; margin-bottom:0; }
+  .pc-lista .pc-fam-btn > .prod-card-preco { grid-column:2; grid-row:1 / span 2; }
+}
+
+/* costura editando: cada bolsa em duas linhas (no celular, tres), para o nome inteiro caber. O texto so para leitor de tela
+   do cabecalho nao pode alargar a pagina (qualquer largura) */
+.cs-tabela th { position:relative; }
+@media (min-width:651px) and (max-width:819px) {
+  .cs-acoes { flex-wrap:nowrap; width:100%; }
+  .cs-filtro { flex:1 1 0; min-width:0; }
+  .cs-sel { width:100%; }
+}
+@media (max-width:900px) {
+  .cs-tabela.cs-editando { min-width:0; }
+  .cs-tabela.cs-editando, .cs-editando > thead, .cs-editando > tbody { display:block; }
+  .cs-editando tr:not(.cs-secao) { display:grid; grid-template-columns:minmax(0, 1fr) 92px 92px 38px;
+    gap:6px 10px; align-items:center; padding:9px 14px; }
+  .cs-editando .cs-secao, .cs-editando .cs-secao > td { display:block; }
+  .cs-editando .cs-vazio { grid-column:1 / -1; }
+  .cs-editando tr > th { padding:0; border:0; }
+  .cs-editando tr > th:nth-child(n+4), .cs-editando .cs-l { display:none; }
+  .cs-editando .cs-c { display:inline; }
+  .cs-editando :is(.cs-ed, .cs-nova) > td { padding:0; background:none; }
+  .cs-tabela.cs-editando tr.cs-mudou { background:#fffbeb; }
+  .cs-tabela.cs-editando tr.cs-nova { background:#eef4ff; }
+  .cs-editando .cs-in-num { width:100%; }
+  .cs-editando :is(.cs-ed, .cs-nova) > td:nth-child(4) { grid-column:1; grid-row:2; display:flex; align-items:center; gap:8px; }
+  .cs-editando :is(.cs-ed, .cs-nova) > td:nth-child(4)::before { content:"Obs."; flex:0 0 auto; font-size:.74rem; color:var(--cs-cinza); }
+  .cs-editando .cs-acoes-col { display:contents; }
+  .cs-editando .cs-estado { grid-column:2 / -1; grid-row:2; min-width:0; white-space:normal; overflow-wrap:anywhere; }
+  .cs-editando .cs-apagar { grid-column:4; grid-row:1; min-height:36px; padding:6px 0; }
+  .cs-editando .cs-nova > td { align-self:start; }
+  .cs-editando .cs-add { grid-column:2 / -1; grid-row:2; min-height:36px; }
+  .cs-editando .cs-nova .cs-estado { grid-column:1 / -1; grid-row:3; }
+  .cs-editando .cs-estado:empty { display:none; }
+}
+@media (max-width:650px) {
+  .cs-editando > thead { display:none; }
+  .cs-editando tr:not(.cs-secao) { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) 38px; padding:9px 10px; }
+  .cs-editando :is(.cs-ed, .cs-nova) > td:nth-child(1) { grid-column:1 / span 2; }
+  .cs-editando .cs-nova > td:nth-child(1) { grid-column:1 / -1; }
+  .cs-editando .cs-apagar { grid-column:3; }
+  .cs-editando :is(.cs-ed, .cs-nova) > td.cs-num { grid-row:2; display:flex; align-items:center; gap:6px; }
+  .cs-editando :is(.cs-ed, .cs-nova) > td:nth-child(3) { grid-column:2 / -1; }
+  .cs-editando :is(.cs-ed, .cs-nova) > td.cs-num::before { content:"Valor"; flex:0 0 auto; font-size:.74rem; color:var(--cs-cinza); }
+  .cs-editando :is(.cs-ed, .cs-nova) > td.cs-num:nth-child(3)::before { content:"C/ acab."; }
+  .cs-editando :is(.cs-ed, .cs-nova) > td:nth-child(4) { grid-column:1 / -1; grid-row:3; }
+  .cs-editando .cs-estado { grid-column:1 / -1; grid-row:4; }
+  .cs-editando .cs-add { grid-column:1 / -1; grid-row:4; }
+  .cs-editando .cs-nova .cs-estado { grid-row:5; }
+}
+
+/* contas CM: pedidos, bolsas, a receber e pago vao para baixo do nome, como no celular, e o Pagar e o PDF ficam na tela */
+.fin-cm-tab th { position:relative; }
+@media (min-width:601px) and (max-width:819px) {
+  .fin-res-tab.fin-cm-tab { min-width:0; }
+  .fin-cm-tab .fin-cm-opc { display:none; }
+  .fin-cm-tab .fin-cm-mini { display:block; margin-top:2px; font-size:.76rem; font-weight:400; font-style:normal; color:var(--fin-cinza); }
+}
+@media (max-width:600px) { .fin-res-tab .fin-c-pc { width:44px; } }
+@media (min-width:651px) and (max-width:819px) {      /* quatro cartoes: dois e dois, em vez de tres e um sozinho */
+  .fin-resumo:has(> :nth-child(4):last-child) { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
+
+/* telas que abrem por cima (administrador, Dashboard, calculadora): o titulo numa linha e os botoes embaixo, todos na tela */
+@media (max-width:1023px) { .dash-row2 { grid-template-columns:minmax(0, 1fr); } }
+@media (min-width:651px) and (max-width:900px) {
+  .adm-header, .dash-header { flex-wrap:wrap; gap:8px 14px; }
+  :is(.adm-header, .dash-header) h2 { flex:1 0 auto; max-width:100%; }
+  .adm-header-btns, .dash-header-btns { flex-wrap:wrap; justify-content:flex-end; margin-left:auto; }
+  /* Historico do administrador: data e usuario em duas linhas, para a coluna "Detalhe" (o que mudou) aparecer sem arrastar */
+  #adm-historico-section th { width:auto !important; }
+  #adm-historico-section :is(th, td) { padding-left:8px; padding-right:8px; }
+  #adm-historico-section td:nth-child(-n+2) { white-space:normal !important; overflow-wrap:anywhere; }
+  #adm-historico-section td:nth-child(5) { min-width:110px; }
+  #adm-historico-section td:last-child { width:34%; }
+}
+@media (min-width:651px) and (max-width:979px) {      /* a calculadora tem sete botoes: o titulo so cabe ao lado deles depois disso */
+  .molde-header { flex-wrap:wrap; gap:8px 14px; }
+  .molde-header h2 { flex:1 0 auto; max-width:100%; }
+  .molde-header-btns { flex-wrap:wrap; justify-content:flex-end; margin-left:auto; }
+}
+@media (max-width:900px) { .adm-table td > span { display:inline-block; } }
+@media (max-width:650px) {
+  .adm-header { flex-wrap:wrap; }
+  .adm-header h2 { flex:1 1 150px; min-width:0; }
+  .adm-header-btns { width:100%; flex-wrap:wrap; gap:6px; }
+}
+
+/* portal no celular fechado: as cinco abas cabem na linha */
+@media (max-width:400px) {
+  .ptl-abas { justify-content:space-between; }
+  .ptl-aba { padding:10px 4px 9px; font-size:.8rem; }
+}
+
+/* iPhone: tocar num campo com letra menor que 16 faz a pagina ampliar sozinha. So iPhone e iPad entendem esta condicao */
+@supports (-webkit-touch-callout:none) {
+  input:not([type=checkbox], [type=radio], [type=range], [type=file]), select, textarea { font-size:16px !important; }
+  .ptl-mq-tab .ptl-mq-in { padding-left:4px; padding-right:4px; }
+}
+</style>
 </head>
 <body>
 <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -17567,7 +17714,8 @@ function moldeResumoPrint() {
              grupos: [], regAberto: false, registro: null, regErro: '', semRegistro: false, ligado: false, timer: null,
              form: null, dono: null, toast: null, reajuste: null, regReajustes: [],
              fotos: ftVazio(), foto: null, vendo: null, fotoNova: '', fotoTirando: '', fotoVolta: null };
-  var mq = window.matchMedia ? window.matchMedia('(max-width: 650px)') : { matches: false };
+  // cartoes ate 900 na tela (o mesmo limite do bloco telas-do-meio-css); no papel, ate 650, como antes
+  var mq = window.matchMedia ? window.matchMedia('screen and (max-width: 900px), (max-width: 650px)') : { matches: false };
 
   // ---------------------------------------------------------------- utilidades
   function $(id) { return document.getElementById(id); }
